@@ -24,13 +24,15 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (!isUuid(id) || (role !== "owner" && role !== "admin")) notFound();
   const supabase = await createClient();
   const [docQ, linesQ, payQ, totalsQ] = await Promise.all([
-    supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name), from_quote:documents!documents_business_id_from_quote_id_fkey(id, number)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate").eq("document_id", id).order("position"),
     supabase.from("document_payments").select("id, amount, paid_on, method").eq("document_id", id).order("paid_on"),
     supabase.from("document_totals").select("paid, balance").eq("id", id).maybeSingle(),
   ]);
   const doc = docQ.data as unknown as Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!doc) notFound();
+  // The data API can't follow the invoice → quote link directly, so look the quote up separately.
+  if (doc.from_quote_id) doc.from_quote = (await supabase.from("documents").select("id, number").eq("id", doc.from_quote_id).maybeSingle()).data;
   const lines = ((linesQ.data ?? []) as unknown as Line[]).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) }));
   const payments = (payQ.data ?? []) as unknown as { id: string; amount: number; paid_on: string; method: string | null }[];
   const t = totals(lines);
