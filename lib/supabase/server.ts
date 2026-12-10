@@ -1,0 +1,40 @@
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
+import { SUPABASE_KEY, SUPABASE_URL } from "./config";
+
+export type Role = "owner" | "admin" | "manager" | "employee";
+export type Member = { role: Role; full_name: string; business: { id: string; name: string } | null };
+
+/** Supabase client for server code. It acts as the logged-in user, so database security rules apply. */
+export async function createClient() {
+  const cookieStore = await cookies();
+  return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        } catch {
+          // Called from a Server Component, which can't set cookies. proxy.ts refreshes the session instead.
+        }
+      },
+    },
+  });
+}
+
+/** The logged-in user and their business membership, or null if nobody is logged in. Cached per request. */
+export const getCurrentMember = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims(); // verifies the login token, not just reads the cookie
+  const userId = data?.claims?.sub;
+  if (!userId) return null;
+  const { data: member } = await supabase
+    .from("members")
+    .select("role, full_name, business:businesses(id, name)")
+    .eq("user_id", userId)
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
+  return { userId, email: String(data.claims.email ?? ""), member: member as unknown as Member | null };
+});

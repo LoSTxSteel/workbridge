@@ -4,8 +4,10 @@ import { FinanceOverview } from "@/components/FinanceOverview";
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
 import { getDemoData } from "@/lib/demo-data";
+import { getCurrentMember } from "@/lib/supabase/server";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const me = await getCurrentMember();
   const today = new Date();
   const { jobs, hires, employees, reminders } = getDemoData(today);
 
@@ -15,7 +17,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">
-            {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Essex Groundworks Ltd
+            {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {me?.member?.business?.name}
           </p>
         </div>
         <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20">

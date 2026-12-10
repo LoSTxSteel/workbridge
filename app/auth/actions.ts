@@ -1,0 +1,85 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type FormState = { error?: string; message?: string; values?: Record<string, string> } | undefined;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
+const password = (fd: FormData, name: string) => String(fd.get(name) ?? "");
+
+function passwordProblem(pw: string): string | undefined {
+  if (pw.length < 8) return "Password must be at least 8 characters.";
+  if (pw.length > 72) return "Password must be 72 characters or fewer.";
+}
+
+// Supabase only sends people to addresses on its approved list, so a faked Host header can't redirect elsewhere.
+async function siteUrl() {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+}
+
+export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
+  const values = { full_name: text(fd, "full_name"), business_name: text(fd, "business_name"), email: text(fd, "email").toLowerCase() };
+  const pw = password(fd, "password");
+  const error =
+    !values.full_name || values.full_name.length > 120 ? "Please enter your name." :
+    values.business_name.length < 2 || values.business_name.length > 120 ? "Please enter your business name (2–120 characters)." :
+    !EMAIL.test(values.email) ? "Please enter a valid email address." :
+    passwordProblem(pw);
+  if (error) return { error, values };
+
+  const supabase = await createClient();
+  const { data, error: err } = await supabase.auth.signUp({
+    email: values.email,
+    password: pw,
+    options: {
+      emailRedirectTo: `${await siteUrl()}/auth/confirm`,
+      data: { full_name: values.full_name, business_name: values.business_name },
+    },
+  });
+  if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  if (data.session) redirect("/"); // email confirmation is switched off
+  return { message: "Nearly there! We've emailed you a link to confirm your address. Open it to finish setting up Workbridge." };
+}
+
+export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
+  const values = { email: text(fd, "email").toLowerCase() };
+  if (!EMAIL.test(values.email)) return { error: "Please enter a valid email address.", values };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: password(fd, "password") });
+  if (error) {
+    return {
+      error: error.code === "email_not_confirmed" ? "Please confirm your email first — check your inbox for our link." : "Email or password is incorrect.",
+      values,
+    };
+  }
+  redirect("/");
+}
+
+export async function forgotPassword(_: FormState, fd: FormData): Promise<FormState> {
+  const email = text(fd, "email").toLowerCase();
+  if (!EMAIL.test(email)) return { error: "Please enter a valid email address.", values: { email } };
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset-password` });
+  // Same reply whether or not the account exists, so nobody can use this form to check who has an account.
+  return { message: "If that email has a Workbridge account, we've sent a link to reset the password. Open it on this device." };
+}
+
+export async function updatePassword(_: FormState, fd: FormData): Promise<FormState> {
+  const pw = password(fd, "password");
+  const error = passwordProblem(pw) ?? (pw !== password(fd, "confirm") ? "The two passwords don't match." : undefined);
+  if (error) return { error };
+  const supabase = await createClient();
+  const { error: err } = await supabase.auth.updateUser({ password: pw });
+  if (err) return { error: "Your reset link has expired. Please request a new one from the login page." };
+  redirect("/");
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

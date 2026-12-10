@@ -8,9 +8,9 @@ A business management platform for construction, groundworks, civil engineering,
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Built, waiting for the first Vercel deploy |
-| 2 | Database (Supabase), sign-up, login, password reset, roles, data separation | ⏳ Next |
-| 3 | Jobs, customers, employees, machinery, timesheets, finances | |
+| 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Built (Vercel build to be confirmed) |
+| 2 | Database (Supabase), sign-up, login, password reset, roles, data separation | 🔨 Built, security test passing; waiting for a live sign-up test |
+| 3 | Jobs, customers, employees (incl. inviting staff), machinery, timesheets, finances | ⏳ Next |
 | 4 | Automatic reminders and notifications | |
 | 5 | Quotes, invoices and PDFs | |
 | 6 | Reports and analytics | |
@@ -23,13 +23,28 @@ A business management platform for construction, groundworks, civil engineering,
 - Every section in the menu opens a "coming soon" page that says which phase builds it.
 - **All figures are demonstration data** from `lib/demo-data.ts`. Nothing is saved yet.
 
+## Phase 2: accounts and security
+
+- **Sign up** (`/signup`) creates a business and makes you its **owner**.
+- **Log in, log out, forgot password and reset password** all work through Supabase Auth.
+- **Roles:** owner, admin, manager, employee. Only owners and admins can change the business or the team.
+- **Data separation** is enforced inside the database (Row Level Security), not just by hiding buttons.
+- **Audit log:** changes to the business and the team are recorded automatically.
+- **Security test:** `supabase/tests/business_isolation_test.sql` tries to read and change another business's data as different users. It must end with `ALL SECURITY CHECKS PASSED`.
+- **Database changes** are kept in `supabase/migrations/`.
+
 ## Where things live
 
 | Path | What it is |
 |---|---|
-| `app/page.tsx` | The dashboard page |
-| `app/layout.tsx` | The frame around every page (sidebar and top bar) |
-| `app/[section]/page.tsx` | The "coming soon" page for sections that aren't built yet |
+| `app/(app)/` | Pages for logged-in members: the dashboard and "coming soon" sections |
+| `app/(app)/layout.tsx` | Checks you're logged in, then draws the sidebar and top bar |
+| `app/(auth)/` | Log in, sign up, forgot password and reset password pages |
+| `app/auth/actions.ts` | What happens when those forms are submitted (with input checks) |
+| `app/auth/confirm/route.ts` | Where links in emails land |
+| `lib/supabase/` | The connection to the database |
+| `proxy.ts` | Keeps people logged in by renewing their session |
+| `supabase/` | Database changes and the security test |
 | `components/` | The building blocks of the dashboard (panels, cards, badges) |
 | `lib/demo-data.ts` | The pretend business data |
 | `lib/finance.ts` | The money calculations (cash flow and estimated profit are kept separate) |

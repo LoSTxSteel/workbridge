@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, Menu, X } from "lucide-react";
+import { Bell, LogOut, Menu, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
+import { signOut } from "@/app/auth/actions";
 
-export function AppShell({ alertCount, children }: { alertCount: number; children: React.ReactNode }) {
+type User = { name: string; role: string; businessName: string };
+
+export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
+  const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]); // close the mobile menu after navigating
@@ -37,11 +41,18 @@ export function AppShell({ alertCount, children }: { alertCount: number; childre
       </ul>
       <div className="border-t border-navy-700 p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">CG</div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">Chloe Grant</p>
-            <p className="truncate text-xs text-slate-400">Essex Groundworks Ltd</p>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">{initials}</div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-white">{user.name}</p>
+            <p className="truncate text-xs text-slate-400">
+              {user.businessName} · <span className="capitalize">{user.role}</span>
+            </p>
           </div>
+          <form action={signOut}>
+            <button aria-label="Log out" title="Log out" className="rounded-md p-2 text-slate-400 hover:bg-navy-800 hover:text-white">
+              <LogOut className="h-4 w-4" />
+            </button>
+          </form>
         </div>
       </div>
     </nav>
@@ -99,7 +110,7 @@ export function AppShell({ alertCount, children }: { alertCount: number; childre
   );
 }
 
-function Logo() {
+export function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
       <rect width="32" height="32" rx="8" fill="#2f7cf6" />
