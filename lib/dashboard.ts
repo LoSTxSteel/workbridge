@@ -23,7 +23,7 @@ export const getDashboard = cache(async () => {
   const today = new Date();
   const weekAgo = addDays(today, -7).toISOString();
 
-  const [jobsQ, hiresQ, staffQ, timeQ, moneyQ, dueQ, doneQ] = await Promise.all([
+  const [jobsQ, hiresQ, staffQ, timeQ, moneyQ, dueQ, doneQ, owedQ] = await Promise.all([
     supabase.from("jobs").select("id, name, site_address, start_date, due_date, status, value, customer:customers(company_name), job_assignments(employee:employees(full_name))")
       .eq("archived", false).in("status", ["planned", "in_progress", "on_hold"]).order("due_date", { nullsFirst: false }).limit(50),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period, job:jobs(name)").is("actual_return", null).limit(100),
@@ -33,6 +33,7 @@ export const getDashboard = cache(async () => {
       .gte("date", addDays(today, -400).toISOString().slice(0, 10)).limit(5000),
     supabase.from("due_items").select("source_key, category, title, detail, href, due_date").lte("due_date", addDays(today, REMIND_DAYS).toISOString().slice(0, 10)).limit(500),
     supabase.from("notifications").select("source_key").not("completed_at", "is", null).limit(5000),
+    supabase.from("document_totals").select("issue_date, due_date, balance").eq("kind", "invoice").eq("status", "sent").gt("balance", 0).limit(2000),
   ]);
 
   const jobs: Job[] = ((jobsQ.data ?? []) as unknown as Rows).map((j) => {
@@ -71,6 +72,10 @@ export const getDashboard = cache(async () => {
   });
 
   const money: MoneyRow[] = ((moneyQ.data ?? []) as unknown as Rows).map((t) => ({ date: t.date, direction: t.direction, amount: Number(t.amount), status: t.status, due_date: t.due_date }));
+  // What's still owed on sent invoices (payments already received are in the transactions above).
+  for (const d of (owedQ.data ?? []) as unknown as Rows) {
+    money.push({ date: d.issue_date, direction: "in", amount: Number(d.balance), status: "unpaid", due_date: d.due_date });
+  }
 
   // ---------- Needs your attention ----------
   // Everything with a due date comes from the database's central due_items list (the same list the daily
