@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (status) update.billing_status = status;
     if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString();
     const id = businessId ?? sub.metadata?.business_id;
-    const q = db.from("businesses").update(update).neq("billing_status", "comped"); // never overwrite complimentary accounts
+    const q = db!.from("businesses").update(update).neq("billing_status", "comped"); // never overwrite complimentary accounts
     const { data, error } = id ? await q.eq("id", id).select("id") : await q.eq("stripe_customer_id", sub.customer).select("id");
     if (error) throw new Error(error.message);
     if (!data?.length) await log("no matching business", undefined, `business ${id ?? "?"} customer ${sub.customer} status ${sub.status} price ${price}`);
