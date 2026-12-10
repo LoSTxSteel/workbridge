@@ -9,13 +9,19 @@ type Sub = { id: string; customer: string; status: string; metadata?: { business
 // Every message is checked against the webhook secret before anything changes.
 export async function POST(request: Request) {
   const raw = await request.text();
-  if (!verifyStripeSignature(raw, request.headers.get("stripe-signature"), process.env.STRIPE_WEBHOOK_SECRET ?? "")) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Server-only admin connection: this message comes from Stripe, not from a logged-in user.
+  const db = serviceKey ? createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } }) : null;
+  // Short diagnostic note per message (no card or personal details).
+  const log = async (outcome: string, event_type?: string, detail?: string) => {
+    await db?.from("webhook_log").insert({ outcome, event_type, detail: detail?.slice(0, 500) });
+  };
+  const header = request.headers.get("stripe-signature");
+  if (!verifyStripeSignature(raw, header, process.env.STRIPE_WEBHOOK_SECRET ?? "")) {
+    await log("bad signature", undefined, `secret set: ${Boolean(process.env.STRIPE_WEBHOOK_SECRET)}, header present: ${Boolean(header)}, body starts: ${raw.slice(0, 60)}`);
     return new NextResponse("Invalid signature", { status: 400 });
   }
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return new NextResponse("Not configured", { status: 500 });
-  // Server-only admin connection: this message comes from Stripe, not from a logged-in user.
-  const db = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } });
+  if (!db) return new NextResponse("Not configured", { status: 500 });
   const event = JSON.parse(raw) as { type: string; data: { object: Record<string, unknown> } };
 
   async function apply(sub: Sub, businessId?: string) {
@@ -29,8 +35,9 @@ export async function POST(request: Request) {
     if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString();
     const id = businessId ?? sub.metadata?.business_id;
     const q = db.from("businesses").update(update).neq("billing_status", "comped"); // never overwrite complimentary accounts
-    const { error } = id ? await q.eq("id", id) : await q.eq("stripe_customer_id", sub.customer);
+    const { data, error } = id ? await q.eq("id", id).select("id") : await q.eq("stripe_customer_id", sub.customer).select("id");
     if (error) throw new Error(error.message);
+    if (!data?.length) await log("no matching business", undefined, `business ${id ?? "?"} customer ${sub.customer} status ${sub.status} price ${price}`);
   }
 
   try {
@@ -41,8 +48,9 @@ export async function POST(request: Request) {
       await apply(event.data.object as unknown as Sub);
     }
   } catch (e) {
-    console.error("Stripe webhook failed", e);
+    await log("error", event.type, String(e));
     return new NextResponse("Error", { status: 500 }); // Stripe will retry
   }
+  await log("ok", event.type);
   return NextResponse.json({ received: true });
 }
