@@ -13,6 +13,7 @@ function friendly(message: string, code?: string) {
   if (code === "PGRST116") return "Not found, or you don't have permission to change it.";
   if (code === "42501") return "You don't have permission to do that.";
   if (code === "23503") return "That links to a record that doesn't exist (or belongs to someone else), or other records still depend on this one.";
+  if (message.includes("Your plan includes")) return message;
   if (code === "23514") return "Some of the details aren't allowed — please check dates and amounts.";
   return `Couldn't save: ${message}`;
 }

@@ -6,7 +6,7 @@ export default function SignupPage() {
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Create your Workbridge account</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">You&apos;ll be the owner of your business&apos;s account and can invite your team later.</p>
+      <p className="mb-6 mt-1 text-sm text-slate-500">Free for 14 days once your account is approved — no card needed. You&apos;ll be the owner and can invite your team later. <a href="/pricing" className="font-medium text-brand-600 hover:text-brand-500">See prices</a></p>
       <AuthForm
         action={signUp}
         submitLabel="Create account"

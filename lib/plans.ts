@@ -1,0 +1,42 @@
+// Workbridge subscription plans. Prices exclude VAT. Yearly = 10 x monthly (2 months free).
+// The database enforces the same limits (staff numbers, quotes & invoices) — see the billing migration.
+
+export type PlanKey = "starter" | "professional" | "business";
+export type Interval = "month" | "year";
+
+export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: number; staff: number | null; features: string[] }> = {
+  starter: {
+    name: "Starter",
+    monthly: 29,
+    yearly: 290,
+    staff: 5,
+    features: ["Up to 5 staff", "Jobs, customers and timesheets", "Machinery hire and vehicles", "Finances and dashboard", "Automatic reminders"],
+  },
+  professional: {
+    name: "Professional",
+    monthly: 59,
+    yearly: 590,
+    staff: 20,
+    features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "CSV exports"],
+  },
+  business: {
+    name: "Business",
+    monthly: 99,
+    yearly: 990,
+    staff: null,
+    features: ["Unlimited staff", "Everything in Professional", "Priority support"],
+  },
+};
+
+export const TRIAL_DAYS = 14;
+
+export type Billing = { plan: string; billing_status: string; trial_ends_at: string | null; current_period_end?: string | null; billing_interval?: string | null };
+
+/** Where a business stands: can it use Workbridge, and what should we tell the owner? */
+export function billingState(b: Billing, now = new Date()) {
+  const trialLeft = b.trial_ends_at ? Math.ceil((new Date(b.trial_ends_at).getTime() - now.getTime()) / 86_400_000) : null;
+  const inTrial = b.billing_status === "trialing" && trialLeft !== null && trialLeft > 0;
+  const ok = ["active", "past_due", "comped"].includes(b.billing_status) || inTrial;
+  const hasDocuments = b.billing_status === "comped" || ["trial", "professional", "business"].includes(b.plan);
+  return { ok, inTrial, trialLeft: inTrial ? trialLeft : 0, pastDue: b.billing_status === "past_due", comped: b.billing_status === "comped", hasDocuments };
+}

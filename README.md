@@ -89,7 +89,28 @@ Done:
 - [ ] Supabase Pro (about $25/month) for daily backups before real customers rely on it.
 - [ ] Approve the database change that stops sent invoices being deleted (prepared, waiting for your OK).
 - [ ] Complete the privacy notice and terms; register with the ICO if required.
-- [ ] Choose prices and set up Stripe for subscriptions (`businesses.plan` is ready for this).
+- [ ] Stripe: see **Subscriptions** below.
+- [ ] Netlify Pro (about $19/month) and ask Netlify to move functions to **Frankfurt** (next to the database). This is the biggest speed improvement left.
+
+## Subscriptions
+
+| Plan | Monthly | Yearly | Staff | Includes |
+|---|---|---|---|---|
+| Starter | £29 | £290 | 5 | Jobs, customers, timesheets, machinery, vehicles, finances, reminders |
+| Professional | £59 | £590 | 20 | + quotes, invoices, reports, CSV exports |
+| Business | £99 | £990 | Unlimited | + priority support |
+
+- **14-day free trial**, starting when Workbridge approves the business. Prices exclude VAT; yearly = 2 months free.
+- Enforced in the database: when a trial ends or a subscription is cancelled, the business's data is locked (owners can still reach **Plan & billing**); Starter can't create quotes/invoices and is limited to 5 staff, Professional to 20. A failed payment gets a grace period while Stripe retries.
+- Workbridge admins can give a business **free access** from `/admin` (your own business has it).
+- Payments go through **Stripe Checkout** (card, Apple Pay, Google Pay, and UK Direct Debit once enabled). Customers manage or cancel in Stripe's billing portal. Stripe tells Workbridge about changes through `/api/stripe/webhook`, and every message is signature-checked.
+
+**To switch on payments** (in Stripe, then Netlify → Site configuration → Environment variables):
+1. Create the 3 products with a monthly and a yearly GBP price each (6 prices).
+2. Add: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_STARTER_MONTH`, `STRIPE_PRICE_STARTER_YEAR`, `STRIPE_PRICE_PROFESSIONAL_MONTH`, `STRIPE_PRICE_PROFESSIONAL_YEAR`, `STRIPE_PRICE_BUSINESS_MONTH`, `STRIPE_PRICE_BUSINESS_YEAR`.
+3. Add a webhook endpoint `https://<your site>/api/stripe/webhook` for `checkout.session.completed` and `customer.subscription.*` events, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+4. Add `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Settings → API keys, the *secret* key). This must only ever go in Netlify's environment variables.
+5. Optional: `STRIPE_VAT_RATE_ID` (a 20% UK VAT rate) once VAT-registered; `STRIPE_BACS=1` once Stripe has approved Direct Debit; turn on Apple Pay / Google Pay and the customer portal in Stripe settings.
 
 ## Where things live
 

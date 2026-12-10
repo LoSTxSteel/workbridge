@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { billingState } from "@/lib/plans";
 import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
@@ -22,12 +25,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     return <Notice title="This account isn't active">The Workbridge account for {business.name} is {business.status}. Please contact Workbridge support if you think this is a mistake.</Notice>;
   }
 
-  const alertCount = me.member!.role === "employee" ? 0 : unread;
+  const role = me.member!.role;
+  const billing = billingState(business);
+  const path = (await headers()).get("x-pathname") ?? "/";
+  // Trial over or subscription ended: the database already hides the data; here we explain and point to billing.
+  if (!billing.ok && !path.startsWith("/billing") && !path.startsWith("/account")) {
+    if (role !== "owner" && role !== "admin") {
+      return <Notice title="Workbridge is paused for your business">{business.name}&apos;s subscription needs renewing. Please ask the business owner to choose a plan.</Notice>;
+    }
+    redirect("/billing");
+  }
+  const alertCount = role === "employee" ? 0 : unread;
   return (
     <AppShell
       alertCount={alertCount}
       user={{ name: me.member!.full_name || me.email, role: me.member!.role, businessName: business.name }}
     >
+      {billing.inTrial && billing.trialLeft <= 7 && (role === "owner" || role === "admin") && (
+        <p className="mb-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-slate-700">
+          {billing.trialLeft} day{billing.trialLeft === 1 ? "" : "s"} left in your free trial.{" "}
+          <Link href="/billing" className="font-semibold text-brand-600 hover:text-brand-500">Choose a plan</Link>
+        </p>
+      )}
+      {billing.pastDue && (role === "owner" || role === "admin") && (
+        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Your last payment failed. <Link href="/billing" className="font-semibold underline">Update payment details</Link> to keep access.
+        </p>
+      )}
       {children}
     </AppShell>
   );

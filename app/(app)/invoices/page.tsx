@@ -5,6 +5,7 @@ import { Badge, Card, Stat } from "@/components/ui";
 import { STATUS_TONE } from "./data";
 import { toDate } from "@/components/records/display";
 import { formatDate, formatPence } from "@/lib/dates";
+import { billingState } from "@/lib/plans";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 type Doc = { id: string; kind: string; number: string; status: string; issue_date: string; due_date: string | null; total: number; balance: number; customer: { company_name: string } | null };
@@ -40,9 +41,13 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
             ))}
           </nav>
         </div>
+        {!billingState(me!.member!.business!).hasDocuments ? (
+          <Link href="/billing" className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-brand-600">Quotes and invoices are on the Professional plan — upgrade</Link>
+        ) : (
         <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
           <Plus className="h-4 w-4" aria-hidden /> New {kind}
         </Link>
+        )}
       </div>
 
       {kind === "invoice" && (

@@ -4,6 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 // Runs before every page: keeps the user's login session fresh by renewing expired tokens.
 export async function proxy(request: NextRequest) {
+  request.headers.set("x-pathname", request.nextUrl.pathname); // lets layouts know which page is open
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {

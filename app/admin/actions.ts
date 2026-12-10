@@ -14,3 +14,11 @@ export async function reviewBusiness(fd: FormData) {
   await supabase.rpc("review_business", { bid: id, new_status: status });
   revalidatePath("/admin");
 }
+
+export async function setComplimentary(fd: FormData) {
+  const id = String(fd.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  const supabase = await createClient();
+  await supabase.rpc("set_complimentary", { bid: id, comped: fd.get("comped") === "1" });
+  revalidatePath("/admin");
+}

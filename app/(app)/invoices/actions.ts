@@ -42,6 +42,7 @@ export async function createDocument(kind: Kind, _: DocState, fd: FormData): Pro
   if ("error" in parsed) return parsed;
 
   const { data: doc, error } = await a.supabase.from("documents").insert({ business_id: a.businessId, kind, ...f }).select("id").single();
+  if (error?.code === "42501") return { error: "Quotes and invoices are on the Professional plan. Upgrade on the Plan & billing page." };
   if (error || !doc) return { error: "Couldn't create it. Check the customer and job are still there." };
   const { error: lineError } = await a.supabase
     .from("document_lines")

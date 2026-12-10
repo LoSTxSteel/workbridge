@@ -3,7 +3,7 @@ import { Logo } from "@/components/AppShell";
 import { Badge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { reviewBusiness } from "./actions";
+import { reviewBusiness, setComplimentary } from "./actions";
 
 type Row = {
   id: string;
@@ -14,6 +14,9 @@ type Row = {
   owner_name: string | null;
   owner_email: string | null;
   owner_email_confirmed: boolean;
+  plan: string;
+  billing_status: string;
+  trial_ends_at: string | null;
 };
 
 const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
@@ -50,6 +53,8 @@ export default async function AdminPage() {
               <p className="text-xs text-slate-500">
                 Signed up {formatDate(new Date(r.created_at))}
                 {r.reviewed_at && ` · reviewed ${formatDate(new Date(r.reviewed_at))}`}
+                {` · ${r.billing_status === "comped" ? "complimentary" : `${r.plan}, ${r.billing_status}`}`}
+                {r.billing_status === "trialing" && r.trial_ends_at && ` until ${formatDate(new Date(r.trial_ends_at))}`}
               </p>
             </div>
             <form action={reviewBusiness} className="flex gap-2">
@@ -69,6 +74,13 @@ export default async function AdminPage() {
                   Suspend
                 </button>
               )}
+            </form>
+            <form action={setComplimentary}>
+              <input type="hidden" name="id" value={r.id} />
+              <input type="hidden" name="comped" value={r.billing_status === "comped" ? "0" : "1"} />
+              <button className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
+              </button>
             </form>
           </li>
         ))}
