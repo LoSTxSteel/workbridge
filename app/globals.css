@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-navy-950: #0b1426;
+  --color-navy-900: #0f1b33;
+  --color-navy-800: #17264a;
+  --color-navy-700: #22355f;
+  --color-brand-500: #2f7cf6;
+  --color-brand-600: #1f66d9;
+}
+
+body {
+  @apply bg-slate-100 text-slate-800 antialiased;
+}
