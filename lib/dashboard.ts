@@ -1,7 +1,7 @@
 // Loads everything the dashboard shows from the database, for the logged-in user's business.
 // Row Level Security decides what each role gets back (e.g. only owners/admins receive finances).
 import { cache } from "react";
-import { hireCost } from "@/lib/costs";
+import { hireCost, type HireLike } from "@/lib/costs";
 import { addDays, daysUntil, formatMoney } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,7 +52,7 @@ export const getDashboard = cache(async () => {
   const hires: Hire[] = ((hiresQ.data ?? []) as unknown as Rows).map((h) => ({
     id: h.id, machine: h.machine, supplier: h.supplier ?? "—", job: h.job?.name ?? "No job",
     returnDue: h.expected_return ? local(h.expected_return) : null,
-    costToDate: hireCost(h, today),
+    costToDate: hireCost(h as unknown as HireLike, today),
     rateLabel: `${formatMoney(Number(h.rate ?? 0))}/${h.rate_period}`,
   }));
 
