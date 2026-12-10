@@ -11,6 +11,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
   employees: { employment_status: "employed", pay_type: "hourly" },
   machinery: { rate_period: "day" },
   finances: { direction: "out", status: "paid" },
+  renewals: { category: "Business insurance" },
 };
 
 export default async function NewRecordPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<Record<string, string>> }) {

@@ -1,5 +1,6 @@
 import {
   Bell,
+  CalendarClock,
   Briefcase,
   Clock,
   FileText,
@@ -26,6 +27,7 @@ export const NAV = [
   { href: "/timesheets", label: "Timesheets", icon: Clock, roles: ALL },
   { href: "/machinery", label: "Machinery hire", icon: Tractor, roles: STAFF },
   { href: "/vehicles", label: "Vehicles", icon: Truck, roles: STAFF },
+  { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF },
   { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS },
   { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS },
   { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
@@ -34,8 +36,6 @@ export const NAV = [
 
 /** Which build phase each not-yet-built section arrives in. */
 export const COMING_IN: Record<string, string> = {
-  vehicles: "Phase 4",
   invoices: "Phase 5",
-  reminders: "Phase 4",
   settings: "Phase 7",
 };

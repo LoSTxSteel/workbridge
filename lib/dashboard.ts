@@ -22,17 +22,17 @@ export const getDashboard = cache(async () => {
   const supabase = await createClient();
   const today = new Date();
   const weekAgo = addDays(today, -7).toISOString();
-  const soon = (d: Date) => daysUntil(d, today) <= REMIND_DAYS;
 
-  const [jobsQ, hiresQ, staffQ, timeQ, moneyQ, certsQ] = await Promise.all([
+  const [jobsQ, hiresQ, staffQ, timeQ, moneyQ, dueQ, doneQ] = await Promise.all([
     supabase.from("jobs").select("id, name, site_address, start_date, due_date, status, value, customer:customers(company_name), job_assignments(employee:employees(full_name))")
       .eq("archived", false).in("status", ["planned", "in_progress", "on_hold"]).order("due_date", { nullsFirst: false }).limit(50),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period, job:jobs(name)").is("actual_return", null).limit(100),
     supabase.from("employees").select("id, full_name, job_title").eq("archived", false).neq("employment_status", "left").order("full_name").limit(200),
     supabase.from("time_entries").select("employee_id, clock_in, clock_out, job:jobs(name)").gte("clock_in", weekAgo).limit(2000),
-    supabase.from("transactions").select("id, date, direction, amount, status, due_date, description, supplier, customer:customers(company_name)")
+    supabase.from("transactions").select("date, direction, amount, status, due_date")
       .gte("date", addDays(today, -400).toISOString().slice(0, 10)).limit(5000),
-    supabase.from("employee_certificates").select("id, name, expires_on, employee:employees(id, full_name)").not("expires_on", "is", null).limit(500),
+    supabase.from("due_items").select("source_key, category, title, detail, href, due_date").lte("due_date", addDays(today, REMIND_DAYS).toISOString().slice(0, 10)).limit(500),
+    supabase.from("notifications").select("source_key").not("completed_at", "is", null).limit(5000),
   ]);
 
   const jobs: Job[] = ((jobsQ.data ?? []) as unknown as Rows).map((j) => {
@@ -73,29 +73,12 @@ export const getDashboard = cache(async () => {
   const money: MoneyRow[] = ((moneyQ.data ?? []) as unknown as Rows).map((t) => ({ date: t.date, direction: t.direction, amount: Number(t.amount), status: t.status, due_date: t.due_date }));
 
   // ---------- Needs your attention ----------
-  const reminders: Reminder[] = [];
-  for (const h of hires) {
-    if (h.returnDue && soon(h.returnDue)) {
-      const late = daysUntil(h.returnDue, today) < 0;
-      reminders.push({ id: `hire-${h.id}`, title: late ? `${h.machine} hire overdue` : `${h.machine} due back`, detail: `${h.supplier} · ${h.job}`, category: "Machinery hire", due: h.returnDue, href: `/machinery/${h.id}` });
-    }
-  }
-  for (const j of jobs) {
-    if (j.due && daysUntil(j.due, today) <= 14) reminders.push({ id: `job-${j.id}`, title: `${j.name} deadline`, detail: j.customer, category: "Job deadline", due: j.due, href: `/jobs/${j.id}` });
-  }
-  for (const t of (moneyQ.data ?? []) as unknown as Rows) {
-    if (t.status !== "unpaid") continue;
-    const due = local(t.due_date ?? t.date);
-    if (t.direction === "in" && daysUntil(due, today) <= 7) {
-      reminders.push({ id: `tx-${t.id}`, title: daysUntil(due, today) < 0 ? "Customer payment overdue" : "Customer payment due", detail: `${t.customer?.company_name ?? t.description ?? "Payment"} · ${formatMoney(Number(t.amount))}`, category: "Customer invoice", due, href: `/finances/${t.id}` });
-    } else if (t.direction === "out" && daysUntil(due, today) <= 14) {
-      reminders.push({ id: `tx-${t.id}`, title: "Supplier payment due", detail: `${t.supplier ?? t.description ?? "Payment"} · ${formatMoney(Number(t.amount))}`, category: "Supplier payment", due, href: `/finances/${t.id}` });
-    }
-  }
-  for (const c of (certsQ.data ?? []) as unknown as Rows) {
-    const due = local(c.expires_on);
-    if (soon(due) && c.employee) reminders.push({ id: `cert-${c.id}`, title: `${c.name} expires`, detail: c.employee.full_name, category: "Qualification", due, href: `/employees/${c.employee.id}` });
-  }
+  // Everything with a due date comes from the database's central due_items list (the same list the daily
+  // reminder job uses). Items someone marked complete are left out.
+  const done = new Set(((doneQ.data ?? []) as unknown as Rows).map((n) => n.source_key));
+  const reminders: Reminder[] = ((dueQ.data ?? []) as unknown as Rows)
+    .filter((d) => !done.has(d.source_key))
+    .map((d) => ({ id: d.source_key, title: d.title, detail: d.detail, category: d.category, due: local(d.due_date), href: d.href }));
   const missing = employees.filter((e) => e.timesheetMissing);
   if (missing.length && jobs.length) {
     reminders.push({ id: "timesheets", title: "No timesheets in the last 7 days", detail: missing.slice(0, 3).map((e) => e.name).join(", ") + (missing.length > 3 ? ` +${missing.length - 3} more` : ""), category: "Timesheet", due: addDays(today, 0), href: "/timesheets" });
@@ -104,4 +87,9 @@ export const getDashboard = cache(async () => {
   return { jobs, hires, employees, money, reminders };
 });
 
-export const attentionCount = (reminders: Reminder[], today = new Date()) => reminders.filter((r) => daysUntil(r.due, today) <= 7).length;
+/** Unread reminders for the bell in the top bar. */
+export async function unreadCount() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null).is("completed_at", null).is("dismissed_at", null);
+  return count ?? 0;
+}

@@ -11,8 +11,8 @@ A business management platform for construction, groundworks, civil engineering,
 | 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Done — live on Netlify |
 | 2 | Database (Supabase), sign-up, login, password reset, roles, approval, data separation | ✅ Done — security test passing, sign-up and approval tested live |
 | 3 | Jobs, customers, employees (incl. staff logins), machinery, timesheets, finances | ✅ Built — permission tests passing; dashboard uses real data |
-| 4 | Automatic reminders and notifications | |
-| 5 | Quotes, invoices and PDFs | |
+| 4 | Automatic reminders and notifications | ✅ Built — runs every morning at 06:05; reminder tests passing |
+| 5 | Quotes, invoices and PDFs | ⏳ Next |
 | 6 | Reports and analytics | |
 | 7 | Launch preparation: security testing, backups, billing, privacy | |
 
@@ -48,6 +48,14 @@ A business management platform for construction, groundworks, civil engineering,
 - **Who sees what**: owners and admins see everything. Managers run jobs, customers, machinery and timesheets but don't see finances. Employees only see their timesheets and their assigned jobs, never job values.
 - **Dark mode** is the default; the moon/sun button switches it.
 - **Tests**: `supabase/tests/phase3_permissions_test.sql`, plus `lib/*.check.ts` for money, costs and form checks.
+
+## Phase 4: reminders
+
+- **Vehicles** (MOT, insurance, road tax, service) and **Renewals** (business insurance, equipment inspections, licences, contracts) have their own sections.
+- Everything with a date (hire returns, job deadlines, unpaid invoices, supplier payments, qualifications, training, vehicles, renewals) is collected in one database view, `due_items`.
+- **Every morning at 06:05** a scheduled job in the database creates reminders at 30, 14, 7, 3 and 1 days before, on the day, and once overdue. These intervals can be changed on the Reminders page. Each reminder is only created once.
+- **Bell** in the top bar shows unread reminders. The **Reminders page** lets you mark read, complete (stop reminding) or dismiss.
+- Only approved businesses get reminders; employees don't see business reminders.
 
 ## Where things live
 

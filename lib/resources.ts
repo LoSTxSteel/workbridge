@@ -2,7 +2,7 @@
 // and the save/delete actions are all driven by these descriptions.
 import type { Role } from "@/lib/supabase/server";
 
-export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances";
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals";
 
 export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
 
@@ -168,6 +168,49 @@ export const RESOURCES = {
       { name: "customer_id", label: "Customer", type: "ref", ref: "customers" },
       { name: "supplier", label: "Supplier", type: "text" },
       { name: "reference", label: "Reference", type: "text" },
+    ],
+  },
+  vehicles: {
+    table: "vehicles",
+    title: "Vehicles",
+    singular: "vehicle",
+    titleField: "registration",
+    editRoles: STAFF,
+    orderBy: { column: "registration", ascending: true },
+    search: ["registration", "make_model"],
+    archivable: true,
+    fields: [
+      { name: "registration", label: "Registration", type: "text", required: true, list: true },
+      { name: "make_model", label: "Make and model", type: "text", list: true },
+      { name: "mot_due", label: "MOT due", type: "date", list: true },
+      { name: "insurance_due", label: "Insurance renewal", type: "date", list: true },
+      { name: "tax_due", label: "Road tax due", type: "date", list: true },
+      { name: "service_due", label: "Service due", type: "date" },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  renewals: {
+    table: "renewals",
+    title: "Renewals",
+    singular: "renewal",
+    titleField: "name",
+    editRoles: STAFF,
+    orderBy: { column: "due_date", ascending: true },
+    search: ["name", "provider"],
+    archivable: true,
+    fields: [
+      { name: "name", label: "What needs renewing", type: "text", required: true, list: true, hint: "e.g. Public liability insurance, LOLER inspection on telehandler" },
+      {
+        name: "category",
+        label: "Type",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(["Business insurance", "Business insurance"], ["Equipment inspection", "Equipment inspection"], ["Licence or certificate", "Licence or certificate"], ["Contract", "Contract"], ["Other", "Other"]),
+      },
+      { name: "due_date", label: "Due date", type: "date", required: true, list: true },
+      { name: "provider", label: "Provider", type: "text", list: true },
+      { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
 } satisfies Record<SectionKey, Resource>;

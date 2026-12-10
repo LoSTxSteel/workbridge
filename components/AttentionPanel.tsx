@@ -24,7 +24,7 @@ export function AttentionPanel({ reminders, today }: { reminders: Reminder[]; to
             </p>
           </div>
         </div>
-        <Link href="/timesheets" className="hidden shrink-0 text-sm font-medium text-brand-600 hover:text-brand-500">
+        <Link href="/reminders" className="shrink-0 text-sm font-medium text-brand-600 hover:text-brand-500">
           View all
         </Link>
       </div>

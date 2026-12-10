@@ -94,8 +94,8 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <Link
-            href="/"
-            aria-label={`${alertCount} reminders need attention`}
+            href="/reminders"
+            aria-label={`${alertCount} unread reminders`}
             className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100"
           >
             <Bell className="h-5 w-5" />
