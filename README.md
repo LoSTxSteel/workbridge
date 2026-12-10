@@ -8,8 +8,8 @@ A business management platform for construction, groundworks, civil engineering,
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Built (Vercel build to be confirmed) |
-| 2 | Database (Supabase), sign-up, login, password reset, roles, data separation | 🔨 Built, security test passing; waiting for a live sign-up test |
+| 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Done — live on Netlify |
+| 2 | Database (Supabase), sign-up, login, password reset, roles, approval, data separation | ✅ Done — security test passing, sign-up and approval tested live |
 | 3 | Jobs, customers, employees (incl. inviting staff), machinery, timesheets, finances | ⏳ Next |
 | 4 | Automatic reminders and notifications | |
 | 5 | Quotes, invoices and PDFs | |
@@ -22,6 +22,11 @@ A business management platform for construction, groundworks, civil engineering,
 - A navigation sidebar on desktop and a slide-out menu on phones.
 - Every section in the menu opens a "coming soon" page that says which phase builds it.
 - **All figures are demonstration data** from `lib/demo-data.ts`. Nothing is saved yet.
+
+## Hosting
+
+- **Website:** Netlify, at https://workbridge-4vv0.netlify.app (visitor protection is on while testing; switch it off before launch).
+- **Database and logins:** Supabase project `xwotbwafpitxaftqhfzx` (EU, Frankfurt).
 
 ## Phase 2: accounts and security
 
@@ -54,7 +59,7 @@ A business management platform for construction, groundworks, civil engineering,
 
 ## Running it on your own computer (optional)
 
-You don't need to do this. Vercel builds the site for you. If you want to try it later:
+You don't need to do this. Netlify builds the site automatically every time the code on GitHub changes. If you want to try it later:
 
 1. Install Node.js (the "LTS" version) from https://nodejs.org
 2. Open a terminal in this folder and run `npm install`, then `npm run dev`
