@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-navy-950: #0b1426;
@@ -8,8 +10,39 @@
   --color-navy-700: #22355f;
   --color-brand-500: #2f7cf6;
   --color-brand-600: #1f66d9;
+  --color-card: #ffffff; /* card and panel backgrounds */
 }
 
 body {
   @apply bg-slate-100 text-slate-800 antialiased;
+}
+
+/* Dark mode: <html class="dark"> swaps the colour palette, so every page switches without per-element changes. */
+.dark {
+  color-scheme: dark;
+  --color-card: #121c30;
+  --color-slate-50: #18233a;
+  --color-slate-100: #0b1222;
+  --color-slate-200: #24314b;
+  --color-slate-300: #34425e;
+  --color-slate-400: #64748b;
+  --color-slate-500: #8b99b0;
+  --color-slate-600: #a3b0c4;
+  --color-slate-700: #c3cddb;
+  --color-slate-800: #dde4ee;
+  --color-slate-900: #f1f5f9;
+  --color-red-50: rgb(239 68 68 / 0.14);
+  --color-red-300: #7f2a2a;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-amber-50: rgb(245 158 11 / 0.14);
+  --color-amber-600: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-emerald-50: rgb(16 185 129 / 0.14);
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-blue-50: rgb(59 130 246 / 0.16);
+  --color-blue-700: #93c5fd;
+  --color-brand-600: #3b82f6;
 }

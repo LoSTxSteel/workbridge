@@ -35,7 +35,7 @@ export function AuthForm({
             required
             defaultValue={f.type === "password" ? undefined : state?.values?.[f.name]}
             aria-describedby={f.hint ? `${f.name}-hint` : undefined}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base text-slate-900 shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
           />
           {f.hint && (
             <p id={`${f.name}-hint`} className="mt-1 text-xs text-slate-500">

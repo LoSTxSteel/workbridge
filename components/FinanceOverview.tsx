@@ -33,7 +33,7 @@ export function FinanceOverview() {
   const chart = buckets(transactions, range);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="rounded-2xl border border-slate-200 bg-card shadow-sm">
       <div className="flex flex-col gap-3 px-5 pt-5 2xl:flex-row 2xl:items-start 2xl:justify-between">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Financial overview</h2>
@@ -46,7 +46,7 @@ export function FinanceOverview() {
               onClick={() => setPeriod(p.id)}
               aria-pressed={period === p.id}
               className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                period === p.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                period === p.id ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {p.label}
@@ -64,7 +64,7 @@ export function FinanceOverview() {
               value={toInput(custom.from)}
               max={toInput(custom.to)}
               onChange={(e) => e.target.value && setCustom({ ...custom, from: fromInput(e.target.value) })}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900"
+              className="rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-slate-900"
             />
           </label>
           <label className="flex flex-col gap-1 text-slate-600">
@@ -75,7 +75,7 @@ export function FinanceOverview() {
               min={toInput(custom.from)}
               max={toInput(today)}
               onChange={(e) => e.target.value && setCustom({ ...custom, to: fromInput(e.target.value) })}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900"
+              className="rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-slate-900"
             />
           </label>
         </div>
@@ -115,19 +115,23 @@ export function FinanceOverview() {
       <div className="h-72 px-2 pb-4 pt-5 sm:px-4">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chart} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="#e2e8f0" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} minTickGap={12} />
+            <CartesianGrid vertical={false} stroke="var(--color-slate-200)" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--color-slate-500)" }} minTickGap={12} />
             <YAxis
               tickLine={false}
               axisLine={false}
               width={52}
-              tick={{ fontSize: 11, fill: "#64748b" }}
+              tick={{ fontSize: 11, fill: "var(--color-slate-500)" }}
               tickFormatter={(v: number) => (v >= 1000 ? `£${Math.round(v / 1000)}k` : `£${v}`)}
             />
-            <Tooltip formatter={(v) => formatMoney(Number(v))} cursor={{ fill: "#f1f5f9" }} />
+            <Tooltip
+              formatter={(v) => formatMoney(Number(v))}
+              cursor={{ fill: "var(--color-slate-100)" }}
+              contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-slate-200)", borderRadius: 8, color: "var(--color-slate-900)" }}
+            />
             <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="income" name="Money received" fill="#10b981" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="spending" name="Money spent" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="spending" name="Money spent" fill="var(--color-slate-400)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

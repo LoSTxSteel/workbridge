@@ -10,7 +10,7 @@ export function AttentionPanel({ reminders, today }: { reminders: Reminder[]; to
   const soon = sorted.filter((r) => urgency(r.due, today) === "soon").length;
 
   return (
-    <section className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="flex flex-col rounded-2xl border border-slate-200 bg-card shadow-sm">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600">

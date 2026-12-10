@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -9,11 +10,12 @@ export const metadata: Metadata = {
   description: "Jobs, employees, finances, machinery, customers and reminders in one place.",
 };
 
-export const viewport: Viewport = { themeColor: "#0f1b33" };
+export const viewport: Viewport = { themeColor: "#0f1b33", colorScheme: "dark light" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const light = (await cookies()).get("theme")?.value === "light"; // dark mode unless the user chose light
   return (
-    <html lang="en-GB" className={inter.variable}>
+    <html lang="en-GB" className={`${inter.variable} ${light ? "" : "dark"}`}>
       <body>{children}</body>
     </html>
   );

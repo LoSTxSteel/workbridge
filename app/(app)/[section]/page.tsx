@@ -11,7 +11,7 @@ export default async function ComingSoon({ params }: { params: Promise<{ section
   const label = NAV.find((n) => n.href === `/${section}`)?.label ?? section;
 
   return (
-    <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+    <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-slate-200 bg-card p-8 text-center shadow-sm">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-brand-600">
         <Hammer className="h-6 w-6" aria-hidden />
       </span>

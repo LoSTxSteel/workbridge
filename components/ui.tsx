@@ -15,7 +15,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <section className={`rounded-2xl border border-slate-200 bg-card shadow-sm ${className}`}>
       <div className="flex items-start justify-between gap-4 px-5 pt-5">
         <div>
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>

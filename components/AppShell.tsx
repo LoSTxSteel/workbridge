@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Bell, LogOut, Menu, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { signOut } from "@/app/auth/actions";
+import { ThemeToggle } from "./ThemeToggle";
 
 type User = { name: string; role: string; businessName: string };
 
@@ -18,7 +19,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const sidebar = (
-    <nav className="flex h-full flex-col bg-navy-900 text-slate-300">
+    <nav className="flex h-full flex-col bg-navy-900 text-[#cbd5e1]">
       <div className="flex h-16 items-center gap-3 px-5">
         <Logo />
         <span className="text-lg font-bold tracking-wide text-white">WORKBRIDGE</span>
@@ -44,12 +45,12 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">{initials}</div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">{user.name}</p>
-            <p className="truncate text-xs text-slate-400">
+            <p className="truncate text-xs text-[#94a3b8]">
               {user.businessName} · <span className="capitalize">{user.role}</span>
             </p>
           </div>
           <form action={signOut}>
-            <button aria-label="Log out" title="Log out" className="rounded-md p-2 text-slate-400 hover:bg-navy-800 hover:text-white">
+            <button aria-label="Log out" title="Log out" className="rounded-md p-2 text-[#94a3b8] hover:bg-navy-800 hover:text-white">
               <LogOut className="h-4 w-4" />
             </button>
           </form>
@@ -72,7 +73,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
             <button
               aria-label="Close menu"
               onClick={() => setOpen(false)}
-              className="absolute right-3 top-4 rounded-md p-1.5 text-slate-300 hover:bg-navy-800"
+              className="absolute right-3 top-4 rounded-md p-1.5 text-[#cbd5e1] hover:bg-navy-800"
             >
               <X className="h-5 w-5" />
             </button>
@@ -80,16 +81,17 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </div>
       )}
 
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-card/90 px-4 backdrop-blur sm:px-6">
         <button aria-label="Open menu" onClick={() => setOpen(true)} className="-ml-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2 lg:hidden">
           <Logo />
-          <span className="font-bold tracking-wide text-navy-900">WORKBRIDGE</span>
+          <span className="font-bold tracking-wide text-slate-900">WORKBRIDGE</span>
         </div>
         <p className="hidden text-sm text-slate-500 lg:block">Everything your business needs. All in one place.</p>
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/reminders"
             aria-label={`${alertCount} reminders need attention`}
