@@ -2,12 +2,13 @@ import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
 import { logIn } from "@/app/auth/actions";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string }> }) {
+  const { error, deleted } = await searchParams;
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Log in</h1>
       <p className="mb-6 mt-1 text-sm text-slate-500">Welcome back.</p>
+      {deleted && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your business and all its data have been deleted.</p>}
       {error === "link" && (
         <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-600/20">
           That link has expired or was opened on a different device. If you were confirming your email, it&apos;s confirmed — just log in.

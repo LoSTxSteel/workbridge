@@ -44,12 +44,12 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
       <div className="border-t border-navy-700 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">{initials}</div>
-          <div className="min-w-0 flex-1">
+          <Link href="/account" className="min-w-0 flex-1 hover:opacity-80" title="Your account">
             <p className="truncate text-sm font-medium text-white">{user.name}</p>
             <p className="truncate text-xs text-[#94a3b8]">
               {user.businessName} · <span className="capitalize">{user.role}</span>
             </p>
-          </div>
+          </Link>
           <form action={signOut}>
             <button aria-label="Log out" title="Log out" className="rounded-md p-2 text-[#94a3b8] hover:bg-navy-800 hover:text-white">
               <LogOut className="h-4 w-4" />

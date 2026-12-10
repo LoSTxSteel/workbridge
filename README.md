@@ -14,7 +14,7 @@ A business management platform for construction, groundworks, civil engineering,
 | 4 | Automatic reminders and notifications | ✅ Built — runs every morning at 06:05; reminder tests passing |
 | 5 | Quotes, invoices and PDFs | ✅ Built — totals, payments and permissions tested |
 | 6 | Reports and analytics | ✅ Built — report figures and CSV safety tested |
-| 7 | Launch preparation: security testing, backups, billing, privacy | ⏳ Next |
+| 7 | Launch preparation: security testing, backups, billing, privacy | 🔨 Partly done — see launch checklist below |
 
 ## What's in Phase 1
 
@@ -71,6 +71,25 @@ A business management platform for construction, groundworks, civil engineering,
 
 - **Reports** (owners and admins): money received and spent, net cash flow, a month-by-month chart, spending by category, **profit by job** (labour, hire and other costs against value, invoiced and received) and **labour by employee**, for this month, quarter, year or any dates.
 - **CSV downloads** of transactions, profit by job and labour. Cells that start with `=`, `+`, `-` or `@` are made safe so spreadsheets can't run them as formulas.
+
+## Phase 7: launch preparation
+
+Done:
+- Friendly error, “not found” and loading screens.
+- Browser security headers (no embedding in other sites, no content sniffing, strict referrer, no camera/microphone/location access).
+- **Account page** (click your name in the sidebar): change password; owners and admins can **download all data** (JSON); owners can **permanently delete the business** after typing its name (tested: removes everything, touches nothing else).
+- Draft **Privacy** and **Terms** pages at `/privacy` and `/terms`. These need completing with legal advice.
+
+### Launch checklist (needs you)
+
+- [ ] Netlify: switch off visitor password protection so customers can reach the site.
+- [ ] Netlify (paid plans) or a custom domain via Cloudflare: point your domain at the site, then update the Supabase Site URL and redirect URLs.
+- [ ] Supabase: connect a proper email service (e.g. Resend) so sign-up and reset emails aren't limited to a few per hour, and brand the email templates.
+- [ ] Supabase: switch on leaked-password protection (Authentication settings).
+- [ ] Supabase Pro (about $25/month) for daily backups before real customers rely on it.
+- [ ] Approve the database change that stops sent invoices being deleted (prepared, waiting for your OK).
+- [ ] Complete the privacy notice and terms; register with the ICO if required.
+- [ ] Choose prices and set up Stripe for subscriptions (`businesses.plan` is ready for this).
 
 ## Where things live
 
