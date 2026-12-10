@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowDownRight, ArrowUpRight, Info } from "lucide-react";
-import { getDemoData } from "@/lib/demo-data";
+import type { MoneyRow } from "@/lib/dashboard";
 import { formatMoney } from "@/lib/dates";
-import { buckets, periodRange, summarise, type Period, type Range } from "@/lib/finance";
+import { buckets, fromMoneyRows, periodRange, summarise, type Period, type Range } from "@/lib/finance";
 
 const PERIODS: { id: Period; label: string }[] = [
   { id: "week", label: "This week" },
@@ -22,9 +22,9 @@ const fromInput = (s: string) => {
   return new Date(y, m - 1, d);
 };
 
-export function FinanceOverview() {
+export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
   const today = useMemo(() => new Date(), []);
-  const { transactions, invoices } = useMemo(() => getDemoData(today), [today]);
+  const { transactions, invoices } = useMemo(() => fromMoneyRows(rows), [rows]);
   const [period, setPeriod] = useState<Period>("month");
   const [custom, setCustom] = useState<Range>(() => periodRange("quarter", today));
 
@@ -100,7 +100,7 @@ export function FinanceOverview() {
 
       <div className="mx-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
         <span className="text-slate-600">
-          Work invoiced: <strong className="text-slate-900">{formatMoney(s.invoiced)}</strong>
+          Income recorded: <strong className="text-slate-900">{formatMoney(s.invoiced)}</strong>
         </span>
         <span className="text-slate-600">
           Estimated profit:{" "}
@@ -108,7 +108,7 @@ export function FinanceOverview() {
         </span>
         <span className="flex items-center gap-1 text-xs text-slate-500">
           <Info className="h-3.5 w-3.5" aria-hidden />
-          Estimate = work invoiced minus costs paid in this period. Not a substitute for your accountant&apos;s figures.
+          Estimate = income recorded (paid or owed) minus costs paid in this period. Not a substitute for your accountant&apos;s figures.
         </span>
       </div>
 

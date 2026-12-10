@@ -1,0 +1,12 @@
+create index on public.employee_certificates(business_id, employee_id);
+create index on public.employees(user_id);
+create index on public.hires(business_id, job_id);
+create index on public.job_assignments(business_id, employee_id);
+create index on public.job_assignments(business_id, job_id);
+create index on public.jobs(business_id, customer_id);
+create index on public.time_entries(business_id, employee_id);
+create index on public.time_entries(business_id, job_id);
+create index on public.transactions(business_id, customer_id);
+create index on public.transactions(business_id, job_id);
+create index on public.audit_log(actor_id);
+create index on public.businesses(reviewed_by);

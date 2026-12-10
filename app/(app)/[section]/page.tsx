@@ -1,15 +1,134 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Hammer } from "lucide-react";
+import { Hammer, Plus, Search } from "lucide-react";
 import { COMING_IN, NAV } from "@/lib/nav";
+import { getResource, selectFor } from "@/lib/resources";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { display } from "@/components/records/display";
 
-// One page for every section that isn't built yet, so the navigation never hits a dead end.
-export default async function ComingSoon({ params }: { params: Promise<{ section: string }> }) {
+export default async function SectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ section: string }>;
+  searchParams: Promise<{ q?: string; archived?: string }>;
+}) {
   const { section } = await params;
+  const r = getResource(section);
+  if (!r) return <ComingSoon section={section} />;
+
+  const { q = "", archived } = await searchParams;
+  const me = await getCurrentMember();
+  const canEdit = !!me?.member && r.editRoles.includes(me.member.role);
+  const showArchived = r.archivable && archived === "1";
+
+  const supabase = await createClient();
+  let query = supabase.from(r.table).select(selectFor(r)).order(r.orderBy.column, { ascending: r.orderBy.ascending, nullsFirst: false }).limit(500);
+  if (r.archivable) query = query.eq("archived", showArchived);
+  // Strip characters that have meaning in the search syntax, so typed text can only ever be text.
+  const term = q.replace(/[^\p{L}\p{N}\s@.\-']/gu, "").trim().slice(0, 60);
+  if (term) query = query.or(r.search.map((c) => `${c}.ilike."*${term}*"`).join(","));
+  const { data, error } = await query;
+  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  const cols = r.fields.filter((f) => f.list);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{r.title}</h1>
+          <p className="text-sm text-slate-500">
+            {rows.length} {showArchived ? "archived" : ""} {rows.length === 1 ? r.singular : `${r.singular}s`}
+          </p>
+        </div>
+        {canEdit && (
+          <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
+            <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
+          </Link>
+        )}
+      </div>
+
+      <form className="flex flex-wrap items-center gap-3">
+        <label className="relative min-w-0 flex-1 sm:max-w-sm">
+          <span className="sr-only">Search {r.title.toLowerCase()}</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+          <input name="q" defaultValue={q} placeholder={`Search ${r.title.toLowerCase()}…`} className="w-full rounded-lg border border-slate-300 bg-card py-2.5 pl-9 pr-3 text-base text-slate-900 sm:text-sm" />
+        </label>
+        {showArchived && <input type="hidden" name="archived" value="1" />}
+        {r.archivable && (
+          <Link href={showArchived ? `/${section}` : `/${section}?archived=1`} className="text-sm font-medium text-brand-600 hover:text-brand-500">
+            {showArchived ? "Show current" : "Show archived"}
+          </Link>
+        )}
+      </form>
+
+      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Couldn&apos;t load {r.title.toLowerCase()}. Please refresh the page.</p>}
+
+      {rows.length === 0 && !error ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-card p-10 text-center">
+          <p className="font-medium text-slate-900">{term ? "Nothing matches your search." : `No ${r.title.toLowerCase()} yet.`}</p>
+          {canEdit && !term && (
+            <Link href={`/${section}/new`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
+              Add your first {r.singular}
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-card shadow-sm">
+          {/* Phones: stacked cards */}
+          <ul className="divide-y divide-slate-100 md:hidden">
+            {rows.map((row) => (
+              <li key={String(row.id)}>
+                <Link href={`/${section}/${row.id}`} className="block px-4 py-3 hover:bg-slate-50">
+                  <p className="font-medium text-slate-900">{display(cols[0], row)}</p>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+                    {cols.slice(1).map((f) => (
+                      <span key={f.name}>{display(f, row)}</span>
+                    ))}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {/* Larger screens: table */}
+          <table className="hidden w-full text-left text-sm md:table">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                {cols.map((f) => (
+                  <th key={f.name} className={`px-4 py-3 font-medium ${f.type === "money" ? "text-right" : ""}`}>
+                    {f.label.replace(" (£)", "")}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((row) => (
+                <tr key={String(row.id)} className="hover:bg-slate-50">
+                  {cols.map((f, i) => (
+                    <td key={f.name} className={`px-4 py-3 text-slate-600 ${f.type === "money" ? "whitespace-nowrap text-right font-medium text-slate-900" : ""}`}>
+                      {i === 0 ? (
+                        <Link href={`/${section}/${row.id}`} className="font-medium text-slate-900 hover:text-brand-600">
+                          {display(f, row)}
+                        </Link>
+                      ) : (
+                        display(f, row)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ComingSoon({ section }: { section: string }) {
   const phase = COMING_IN[section];
   if (!phase) notFound();
   const label = NAV.find((n) => n.href === `/${section}`)?.label ?? section;
-
   return (
     <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-slate-200 bg-card p-8 text-center shadow-sm">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-brand-600">

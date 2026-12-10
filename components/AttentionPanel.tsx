@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ChevronRight, Clock } from "lucide-react";
 import { dueLabel, formatDate, urgency } from "@/lib/dates";
-import type { Reminder } from "@/lib/demo-data";
+import type { Reminder } from "@/lib/dashboard";
 import { Badge, URGENCY_TONE } from "./ui";
 
 export function AttentionPanel({ reminders, today }: { reminders: Reminder[]; today: Date }) {
@@ -24,7 +24,7 @@ export function AttentionPanel({ reminders, today }: { reminders: Reminder[]; to
             </p>
           </div>
         </div>
-        <Link href="/reminders" className="shrink-0 text-sm font-medium text-brand-600 hover:text-brand-500">
+        <Link href="/timesheets" className="hidden shrink-0 text-sm font-medium text-brand-600 hover:text-brand-500">
           View all
         </Link>
       </div>
@@ -53,6 +53,7 @@ export function AttentionPanel({ reminders, today }: { reminders: Reminder[]; to
             </li>
           );
         })}
+        {sorted.length === 0 && <li className="px-5 py-6 text-sm text-slate-500">Nothing needs your attention right now.</li>}
       </ul>
     </section>
   );

@@ -10,7 +10,7 @@ A business management platform for construction, groundworks, civil engineering,
 |---|---|---|
 | 1 | Foundation: project, branding, navigation, dashboard with demo data | ✅ Done — live on Netlify |
 | 2 | Database (Supabase), sign-up, login, password reset, roles, approval, data separation | ✅ Done — security test passing, sign-up and approval tested live |
-| 3 | Jobs, customers, employees (incl. inviting staff), machinery, timesheets, finances | ⏳ Next |
+| 3 | Jobs, customers, employees (incl. staff logins), machinery, timesheets, finances | ✅ Built — permission tests passing; dashboard uses real data |
 | 4 | Automatic reminders and notifications | |
 | 5 | Quotes, invoices and PDFs | |
 | 6 | Reports and analytics | |
@@ -38,6 +38,16 @@ A business management platform for construction, groundworks, civil engineering,
 - **Audit log:** changes to the business and the team are recorded automatically.
 - **Security test:** `supabase/tests/business_isolation_test.sql` tries to read and change another business's data as different users. It must end with `ALL SECURITY CHECKS PASSED`.
 - **Database changes** are kept in `supabase/migrations/`.
+
+## Phase 3: running the business
+
+- **Customers, jobs, employees, machinery hire and finances**: add, edit, search, archive and delete.
+- **Job pages** show the team, the machinery on the job, and the job's finances: labour (from timesheets), hire costs, other costs and estimated profit.
+- **Staff logins**: give an employee a login type and an email, and they sign up at `/join`. They're linked automatically once their email is confirmed. Remove the login type to remove their access.
+- **Timesheets**: clock in and out, breaks, submit for approval. Managers approve, reject or correct times (kept in the audit log), and can add entries for staff without a login. Only one clock-in can be open at a time.
+- **Who sees what**: owners and admins see everything. Managers run jobs, customers, machinery and timesheets but don't see finances. Employees only see their timesheets and their assigned jobs, never job values.
+- **Dark mode** is the default; the moon/sun button switches it.
+- **Tests**: `supabase/tests/phase3_permissions_test.sql`, plus `lib/*.check.ts` for money, costs and form checks.
 
 ## Where things live
 

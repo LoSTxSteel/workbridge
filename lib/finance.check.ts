@@ -1,7 +1,6 @@
 // Quick self-check for the finance maths. Run with:  npx tsx lib/finance.check.ts
 import assert from "node:assert/strict";
-import { buckets, periodRange, summarise } from "./finance";
-import type { Invoice, Transaction } from "./demo-data";
+import { buckets, fromMoneyRows, periodRange, summarise, type Invoice, type Transaction } from "./finance";
 
 const today = new Date(2026, 11, 10); // Thu 10 Dec 2026
 const tx: Transaction[] = [
@@ -39,5 +38,18 @@ assert.equal(daily.reduce((s, b) => s + b.income, 0), 1000);
 const monthly = buckets(tx, periodRange("year", today));
 assert.equal(monthly.length, 12);
 assert.equal(monthly[10].income, 5000);
+
+const split = fromMoneyRows([
+  { date: "2026-12-01", direction: "in", amount: 500, status: "paid", due_date: null },
+  { date: "2026-12-02", direction: "in", amount: 700, status: "unpaid", due_date: "2026-12-05" },
+  { date: "2026-12-03", direction: "out", amount: 200, status: "unpaid", due_date: null },
+]);
+assert.equal(split.transactions.length, 1, "only paid rows are cash");
+assert.equal(split.invoices.length, 2, "all income counts as recorded income");
+const s2 = summarise(split.transactions, split.invoices, periodRange("month", today), today);
+assert.equal(s2.received, 500);
+assert.equal(s2.outstanding, 700);
+assert.equal(s2.overdueCount, 1);
+assert.equal(s2.invoiced, 1200);
 
 console.log("finance checks passed");

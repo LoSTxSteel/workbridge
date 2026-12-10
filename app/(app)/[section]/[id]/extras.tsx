@@ -1,0 +1,244 @@
+import Link from "next/link";
+import { Plus, X } from "lucide-react";
+import { Badge, Card, Stat } from "@/components/ui";
+import { toDate } from "@/components/records/display";
+import { hireCost, labourCost, round2 } from "@/lib/costs";
+import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
+import type { Role } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { URGENCY_TONE } from "@/components/ui";
+import { addCertificate, assignEmployee, removeCertificate, unassignEmployee } from "./actions";
+
+const isAdmin = (role: Role) => role === "owner" || role === "admin";
+const isStaff = (role: Role) => role !== "employee";
+const smallButton = "inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
+const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
+
+// Hire and labour costs come from hire records and timesheets, so payments in these categories aren't counted twice.
+const CALCULATED = ["Machinery hire", "Labour"];
+
+type Money = { amount: string; direction: string; category: string };
+
+export async function JobExtras({ job, role }: { job: Record<string, unknown>; role: Role }) {
+  const supabase = await createClient();
+  const jobId = String(job.id);
+  const today = new Date();
+  const [tx, hires, time, team, everyone] = await Promise.all([
+    isAdmin(role) ? supabase.from("transactions").select("amount, direction, category").eq("job_id", jobId) : Promise.resolve({ data: [] }),
+    supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
+    isStaff(role)
+      ? supabase.from("time_entries").select("clock_in, clock_out, break_minutes, status, employee:employees(pay_type, pay_rate)").eq("job_id", jobId).in("status", ["submitted", "approved"])
+      : Promise.resolve({ data: [] }),
+    supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
+    isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
+  ]);
+
+  const money = (tx.data ?? []) as Money[];
+  const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
+  const otherCosts = money.filter((t) => t.direction === "out" && !CALCULATED.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+  const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
+  const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
+  type Entry = { clock_in: string; clock_out: string | null; break_minutes: number; employee: { pay_type: string; pay_rate: string | null } | null };
+  const labour = ((time.data ?? []) as unknown as Entry[]).reduce((s, t) => s + (t.employee ? labourCost(t, t.employee) : 0), 0);
+  const costs = round2(otherCosts + hireTotal + labour);
+  const value = Number(job.value ?? 0);
+  const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
+  const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      {isStaff(role) && (
+        <Card title="Job finances" subtitle="Costs so far, from payments, machinery hire and timesheets" className="lg:col-span-2">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat label="Agreed value" value={formatMoney(value)} />
+            <Stat label="Costs so far" value={formatMoney(costs)} />
+            <Stat label="Estimated profit" value={formatMoney(value - costs)} tone={value - costs < 0 ? "red" : undefined} />
+            {isAdmin(role) ? <Stat label="Money received" value={formatMoney(income)} /> : <Stat label="Money received" value="—" />}
+          </div>
+          <ul className="mt-4 space-y-1 text-sm text-slate-600">
+            <li className="flex justify-between"><span>Labour (submitted and approved timesheets)</span><span className="font-medium text-slate-900">{formatMoney(labour)}</span></li>
+            <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
+            <li className="flex justify-between"><span>Materials and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
+          </ul>
+          <p className="mt-3 text-xs text-slate-500">
+            Estimated profit = agreed value minus costs so far. Payments recorded under “Machinery hire” or “Labour” aren&apos;t added again, because those costs come from hire records and timesheets.
+          </p>
+          {isAdmin(role) && (
+            <Link href={`/finances/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
+              + Record a payment for this job
+            </Link>
+          )}
+        </Card>
+      )}
+
+      <Card title="Team" subtitle={`${members.length} assigned`}>
+        <ul className="space-y-2">
+          {members.map((m) => (
+            <li key={m.id} className="flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 truncate text-slate-900">
+                {m.full_name} <span className="text-slate-500">{m.job_title}</span>
+              </span>
+              {isStaff(role) && (
+                <form action={unassignEmployee.bind(null, jobId, m.id)}>
+                  <button aria-label={`Remove ${m.full_name} from this job`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600">
+                    <X className="h-4 w-4" />
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+          {members.length === 0 && <li className="text-sm text-slate-500">Nobody assigned yet.</li>}
+        </ul>
+        {isStaff(role) && available.length > 0 && (
+          <form action={assignEmployee.bind(null, jobId)} className="mt-4 flex gap-2">
+            <label className="sr-only" htmlFor="employee_id">Employee</label>
+            <select id="employee_id" name="employee_id" className={`${field} min-w-0 flex-1`}>
+              {available.map((e) => (
+                <option key={e.id} value={e.id}>{e.full_name}</option>
+              ))}
+            </select>
+            <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
+          </form>
+        )}
+      </Card>
+
+      {isStaff(role) && (
+        <Card title="Machinery on this job" className="lg:col-span-3">
+          <ul className="divide-y divide-slate-100">
+            {hireList.map((h) => (
+              <li key={h.id}>
+                <Link href={`/machinery/${h.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-slate-900">{h.machine}</span>
+                    <span className="block truncate text-xs text-slate-500">{h.supplier ?? "—"} · {formatMoney(hireCost(h, today))} so far</span>
+                  </span>
+                  {h.actual_return ? (
+                    <Badge tone="grey">Returned</Badge>
+                  ) : h.expected_return ? (
+                    <Badge tone={URGENCY_TONE[urgency(toDate(h.expected_return), today)]}>{dueLabel(toDate(h.expected_return), today).replace("Due", "Return")}</Badge>
+                  ) : (
+                    <Badge tone="blue">On hire</Badge>
+                  )}
+                </Link>
+              </li>
+            ))}
+            {hireList.length === 0 && <li className="py-2 text-sm text-slate-500">No machinery hired for this job.</li>}
+          </ul>
+          <Link href={`/machinery/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
+            + Add machinery hire for this job
+          </Link>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export async function CustomerExtras({ customerId, role }: { customerId: string; role: Role }) {
+  const supabase = await createClient();
+  const [jobs, tx] = await Promise.all([
+    supabase.from("jobs").select("id, name, status, value, start_date").eq("customer_id", customerId).order("start_date", { ascending: false, nullsFirst: false }),
+    isAdmin(role)
+      ? supabase.from("transactions").select("id, date, amount, description, status").eq("customer_id", customerId).eq("direction", "in").order("date", { ascending: false })
+      : Promise.resolve({ data: [] }),
+  ]);
+  const jobList = (jobs.data ?? []) as { id: string; name: string; status: string; value: string | null }[];
+  const payments = (tx.data ?? []) as { id: string; date: string; amount: string; description: string | null; status: string }[];
+  const paid = payments.filter((p) => p.status === "paid").reduce((s, p) => s + Number(p.amount), 0);
+  const owed = payments.filter((p) => p.status === "unpaid").reduce((s, p) => s + Number(p.amount), 0);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card title="Jobs" subtitle={`${jobList.length} for this customer`}>
+        <ul className="divide-y divide-slate-100">
+          {jobList.map((j) => (
+            <li key={j.id}>
+              <Link href={`/jobs/${j.id}`} className="-mx-2 flex justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
+                <span className="truncate font-medium text-slate-900">{j.name}</span>
+                <span className="whitespace-nowrap text-slate-500">{j.value ? formatMoney(Number(j.value)) : "—"}</span>
+              </Link>
+            </li>
+          ))}
+          {jobList.length === 0 && <li className="py-2 text-sm text-slate-500">No jobs yet.</li>}
+        </ul>
+        <Link href={`/jobs/new?customer_id=${customerId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">+ New job for this customer</Link>
+      </Card>
+      {isAdmin(role) && (
+        <Card title="Payment history" subtitle={`${formatMoney(paid)} received · ${formatMoney(owed)} outstanding`}>
+          <ul className="divide-y divide-slate-100">
+            {payments.map((p) => (
+              <li key={p.id}>
+                <Link href={`/finances/${p.id}`} className="-mx-2 flex justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
+                  <span className="truncate text-slate-900">{formatDate(toDate(p.date))} · {p.description ?? "Payment"}</span>
+                  <span className="whitespace-nowrap font-medium text-slate-900">
+                    {formatMoney(Number(p.amount))} {p.status === "unpaid" && <Badge tone="amber">Not paid yet</Badge>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {payments.length === 0 && <li className="py-2 text-sm text-slate-500">No payments recorded.</li>}
+          </ul>
+          <Link href={`/finances/new?customer_id=${customerId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">+ Record a payment</Link>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export async function EmployeeExtras({ employee, role }: { employee: Record<string, unknown>; role: Role }) {
+  const supabase = await createClient();
+  const employeeId = String(employee.id);
+  const { data } = await supabase.from("employee_certificates").select("id, name, kind, expires_on").eq("employee_id", employeeId).order("expires_on", { nullsFirst: false });
+  const certs = (data ?? []) as { id: string; name: string; kind: string; expires_on: string | null }[];
+  const today = new Date();
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <Card title="Workbridge login">
+        {!employee.login_role ? (
+          <p className="text-sm text-slate-600">No login. Choose a login type below to let them clock in and see their jobs.</p>
+        ) : employee.user_id ? (
+          <p className="text-sm text-slate-600">
+            <Badge tone="green">Active</Badge> They can log in as <strong className="text-slate-900">{String(employee.login_role)}</strong>.
+          </p>
+        ) : (
+          <p className="text-sm text-slate-600">
+            <Badge tone="amber">Waiting</Badge> Ask them to sign up at <strong className="text-slate-900">/join</strong> using{" "}
+            <strong className="text-slate-900">{String(employee.email ?? "the email address below")}</strong>. They&apos;ll be linked as soon as they confirm their email.
+          </p>
+        )}
+      </Card>
+      <Card title="Qualifications and training" subtitle="Expiry dates feed the reminders on the dashboard" className="lg:col-span-2">
+        <ul className="divide-y divide-slate-100">
+          {certs.map((c) => (
+            <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-slate-900">{c.name}</span>
+                <span className="text-xs capitalize text-slate-500">{c.kind}{c.expires_on && ` · expires ${formatDate(toDate(c.expires_on))}`}</span>
+              </span>
+              <span className="flex items-center gap-2">
+                {c.expires_on && <Badge tone={URGENCY_TONE[urgency(toDate(c.expires_on), today)]}>{dueLabel(toDate(c.expires_on), today).replace("Due", "Expires").replace("Overdue by", "Expired")}</Badge>}
+                {isAdmin(role) && (
+                  <form action={removeCertificate.bind(null, employeeId, c.id)}>
+                    <button aria-label={`Remove ${c.name}`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></button>
+                  </form>
+                )}
+              </span>
+            </li>
+          ))}
+          {certs.length === 0 && <li className="py-2 text-sm text-slate-500">None recorded.</li>}
+        </ul>
+        {isAdmin(role) && (
+          <form action={addCertificate.bind(null, employeeId)} className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+            <input name="name" required maxLength={200} placeholder="e.g. CPCS A59 360° excavator" aria-label="Qualification or training name" className={field} />
+            <select name="kind" aria-label="Type" className={field}>
+              <option value="qualification">Qualification</option>
+              <option value="training">Training</option>
+            </select>
+            <input name="expires_on" type="date" aria-label="Expiry date" className={field} />
+            <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
+          </form>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
-import { getDemoData } from "@/lib/demo-data";
-import { urgency } from "@/lib/dates";
+import { attentionCount, getDashboard } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 
@@ -22,8 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     return <Notice title="This account isn't active">The Workbridge account for {business.name} is {business.status}. Please contact Workbridge support if you think this is a mistake.</Notice>;
   }
 
-  const today = new Date();
-  const alertCount = getDemoData(today).reminders.filter((r) => urgency(r.due, today) !== "upcoming").length;
+  const alertCount = me.member!.role === "employee" ? 0 : attentionCount((await getDashboard()).reminders);
   return (
     <AppShell
       alertCount={alertCount}

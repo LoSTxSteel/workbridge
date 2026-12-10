@@ -1,0 +1,189 @@
+// Describes each record type (customers, jobs, ...) once. The shared list, form and detail pages
+// and the save/delete actions are all driven by these descriptions.
+import type { Role } from "@/lib/supabase/server";
+
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances";
+
+export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
+
+export type Field = {
+  name: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  options?: { value: string; label: string }[];
+  ref?: SectionKey; // for "ref" fields: which section the value points to (spelled out to avoid a circular type)
+  hint?: string;
+  list?: boolean; // show as a column in the list page
+};
+
+export type Resource = {
+  table: string;
+  title: string; // "Customers"
+  singular: string; // "customer"
+  titleField: string;
+  fields: Field[];
+  editRoles: Role[]; // who may add / edit / delete (the database enforces the same rule)
+  orderBy: { column: string; ascending: boolean };
+  search: string[];
+  archivable?: boolean;
+};
+
+const STAFF: Role[] = ["owner", "admin", "manager"];
+const ADMINS: Role[] = ["owner", "admin"];
+const opts = (...pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
+
+export const JOB_STATUS = opts(["planned", "Planned"], ["in_progress", "In progress"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]);
+export const EXPENSE_CATEGORIES = ["Materials", "Machinery hire", "Fuel", "Labour", "Subcontractors", "Vehicles", "Insurance", "Other costs"];
+export const INCOME_CATEGORIES = ["Customer payment", "Deposit", "Other income"];
+
+export const RESOURCES = {
+  customers: {
+    table: "customers",
+    title: "Customers",
+    singular: "customer",
+    titleField: "company_name",
+    editRoles: STAFF,
+    orderBy: { column: "company_name", ascending: true },
+    search: ["company_name", "contact_name", "email", "phone"],
+    archivable: true,
+    fields: [
+      { name: "company_name", label: "Company name", type: "text", required: true, list: true },
+      { name: "contact_name", label: "Contact name", type: "text", list: true },
+      { name: "phone", label: "Telephone", type: "tel", list: true },
+      { name: "email", label: "Email", type: "email", list: true },
+      { name: "address", label: "Address", type: "textarea" },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  jobs: {
+    table: "jobs",
+    title: "Jobs",
+    singular: "job",
+    titleField: "name",
+    editRoles: STAFF,
+    orderBy: { column: "start_date", ascending: false },
+    search: ["name", "site_address"],
+    archivable: true,
+    fields: [
+      { name: "name", label: "Job name", type: "text", required: true, list: true },
+      { name: "customer_id", label: "Customer", type: "ref", ref: "customers", list: true },
+      { name: "site_address", label: "Site address", type: "textarea", list: true },
+      { name: "status", label: "Status", type: "select", options: JOB_STATUS, required: true, list: true },
+      { name: "start_date", label: "Start date", type: "date", list: true },
+      { name: "due_date", label: "Expected completion", type: "date", list: true },
+      { name: "completed_date", label: "Actual completion", type: "date" },
+      { name: "value", label: "Agreed job value (£)", type: "money", list: true },
+      { name: "description", label: "Job description", type: "textarea" },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  employees: {
+    table: "employees",
+    title: "Employees",
+    singular: "employee",
+    titleField: "full_name",
+    editRoles: ADMINS,
+    orderBy: { column: "full_name", ascending: true },
+    search: ["full_name", "job_title", "email"],
+    archivable: true,
+    fields: [
+      { name: "full_name", label: "Name", type: "text", required: true, list: true },
+      { name: "job_title", label: "Job title", type: "text", list: true },
+      { name: "phone", label: "Telephone", type: "tel", list: true },
+      { name: "email", label: "Email", type: "email", hint: "Needed if they'll log in to Workbridge." },
+      {
+        name: "employment_status",
+        label: "Employment status",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(["employed", "Employed"], ["subcontractor", "Subcontractor"], ["agency", "Agency"], ["left", "Left the business"]),
+      },
+      { name: "pay_type", label: "Paid", type: "select", required: true, options: opts(["hourly", "Hourly"], ["daily", "Daily"]) },
+      { name: "pay_rate", label: "Pay rate (£)", type: "money" },
+      { name: "start_date", label: "Start date", type: "date" },
+      {
+        name: "login_role",
+        label: "Workbridge login",
+        type: "select",
+        options: opts(["", "No login"], ["employee", "Employee — own jobs and timesheets"], ["manager", "Manager — jobs, customers, machinery, timesheets"], ["admin", "Admin — everything, including finances"]),
+        hint: "They sign up at /join with the email above. Choose “No login” to remove access.",
+      },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  machinery: {
+    table: "hires",
+    title: "Machinery hire",
+    singular: "hire",
+    titleField: "machine",
+    editRoles: STAFF,
+    orderBy: { column: "expected_return", ascending: true },
+    search: ["machine", "supplier", "reference"],
+    fields: [
+      { name: "machine", label: "Machinery", type: "text", required: true, list: true },
+      {
+        name: "machine_type",
+        label: "Type",
+        type: "select",
+        list: true,
+        options: opts(["", "—"], ["Excavator", "Excavator"], ["Dumper", "Dumper"], ["Roller", "Roller"], ["Telehandler", "Telehandler"], ["Attachment", "Attachment"], ["Access platform", "Access platform"], ["Temporary equipment", "Temporary equipment"], ["Other", "Other"]),
+      },
+      { name: "supplier", label: "Hire company", type: "text", list: true },
+      { name: "reference", label: "Hire reference", type: "text" },
+      { name: "job_id", label: "Job", type: "ref", ref: "jobs", list: true },
+      { name: "start_date", label: "Hire start", type: "date", required: true },
+      { name: "expected_return", label: "Expected return", type: "date", list: true },
+      { name: "actual_return", label: "Actual return", type: "date", hint: "Fill in when it goes back. Until then it counts as on hire." },
+      { name: "rate", label: "Hire rate (£)", type: "money", list: true },
+      { name: "rate_period", label: "Rate is per", type: "select", required: true, options: opts(["day", "Day"], ["week", "Week"]) },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  finances: {
+    table: "transactions",
+    title: "Finances",
+    singular: "transaction",
+    titleField: "description",
+    editRoles: ADMINS,
+    orderBy: { column: "date", ascending: false },
+    search: ["description", "category", "supplier", "reference"],
+    fields: [
+      { name: "date", label: "Date", type: "date", required: true, list: true },
+      { name: "direction", label: "Type", type: "select", required: true, list: true, options: opts(["in", "Money in"], ["out", "Money out"]) },
+      { name: "amount", label: "Amount (£)", type: "money", required: true, list: true },
+      {
+        name: "category",
+        label: "Category",
+        type: "select",
+        required: true,
+        list: true,
+        options: [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES].map((c) => ({ value: c, label: c })),
+      },
+      { name: "description", label: "Description", type: "text", list: true },
+      { name: "status", label: "Payment status", type: "select", required: true, list: true, options: opts(["paid", "Paid"], ["unpaid", "Not paid yet"]) },
+      { name: "due_date", label: "Due date (if not paid yet)", type: "date" },
+      { name: "job_id", label: "Job", type: "ref", ref: "jobs" },
+      { name: "customer_id", label: "Customer", type: "ref", ref: "customers" },
+      { name: "supplier", label: "Supplier", type: "text" },
+      { name: "reference", label: "Reference", type: "text" },
+    ],
+  },
+} satisfies Record<SectionKey, Resource>;
+
+
+export function getResource(section: string): Resource | null {
+  return section in RESOURCES ? (RESOURCES as Record<string, Resource>)[section] : null;
+}
+
+/** Select string for list/detail queries, including the names of linked records. */
+export function selectFor(r: Resource): string {
+  const refs = r.fields
+    .filter((f) => f.type === "ref" && f.ref)
+    .map((f) => {
+      const target = RESOURCES[f.ref!];
+      return `${f.name}_ref:${target.table}(${target.titleField})`;
+    });
+  return ["*", ...refs].join(",");
+}

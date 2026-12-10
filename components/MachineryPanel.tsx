@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { daysUntil, dueLabel, formatMoney, urgency } from "@/lib/dates";
-import type { Hire } from "@/lib/demo-data";
+import { dueLabel, formatMoney, urgency } from "@/lib/dates";
+import type { Hire } from "@/lib/dashboard";
 import { Badge, Card, Stat, URGENCY_TONE } from "./ui";
 
 export function MachineryPanel({ hires, today }: { hires: Hire[]; today: Date }) {
-  const sorted = [...hires].sort((a, b) => a.returnDue.getTime() - b.returnDue.getTime());
-  const overdue = hires.filter((h) => urgency(h.returnDue, today) === "overdue").length;
-  const dueThisWeek = hires.filter((h) => urgency(h.returnDue, today) === "soon").length;
-  // Hire cost so far = daily rate × days on hire (including the start day).
-  const costToDate = hires.reduce((s, h) => s + h.dailyRate * (1 - daysUntil(h.start, today)), 0);
+  const sorted = [...hires].sort((a, b) => (a.returnDue?.getTime() ?? Infinity) - (b.returnDue?.getTime() ?? Infinity));
+  const overdue = hires.filter((h) => h.returnDue && urgency(h.returnDue, today) === "overdue").length;
+  const dueThisWeek = hires.filter((h) => h.returnDue && urgency(h.returnDue, today) === "soon").length;
+  const costToDate = hires.reduce((s, h) => s + h.costToDate, 0);
 
   return (
     <Card title="Machinery on hire" subtitle={`${formatMoney(costToDate)} hire costs to date`} href="/machinery">
@@ -20,7 +19,7 @@ export function MachineryPanel({ hires, today }: { hires: Hire[]; today: Date })
       <ul className="mt-4 divide-y divide-slate-100">
         {sorted.map((h) => (
           <li key={h.id}>
-            <Link href={`/machinery#${h.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50">
+            <Link href={`/machinery/${h.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-900">{h.machine}</p>
                 <p className="truncate text-xs text-slate-500">
@@ -28,12 +27,21 @@ export function MachineryPanel({ hires, today }: { hires: Hire[]; today: Date })
                 </p>
               </div>
               <div className="text-right">
-                <Badge tone={URGENCY_TONE[urgency(h.returnDue, today)]}>{dueLabel(h.returnDue, today).replace("Due", "Return")}</Badge>
-                <p className="mt-1 text-xs text-slate-500">{formatMoney(h.dailyRate)}/day</p>
+                {h.returnDue ? (
+                  <Badge tone={URGENCY_TONE[urgency(h.returnDue, today)]}>{dueLabel(h.returnDue, today).replace("Due", "Return")}</Badge>
+                ) : (
+                  <Badge tone="blue">No return date</Badge>
+                )}
+                <p className="mt-1 text-xs text-slate-500">{h.rateLabel}</p>
               </div>
             </Link>
           </li>
         ))}
+        {hires.length === 0 && (
+          <li className="py-2 text-sm text-slate-500">
+            Nothing on hire. <Link href="/machinery/new" className="font-medium text-brand-600 hover:text-brand-500">Record a hire</Link>
+          </li>
+        )}
       </ul>
     </Card>
   );

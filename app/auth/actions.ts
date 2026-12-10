@@ -45,6 +45,25 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
 
+/** Staff joining their employer's business: same as sign-up, but no business is created. */
+export async function joinTeam(_: FormState, fd: FormData): Promise<FormState> {
+  const values = { full_name: text(fd, "full_name"), email: text(fd, "email").toLowerCase() };
+  const pw = password(fd, "password");
+  const error =
+    !values.full_name || values.full_name.length > 120 ? "Please enter your name." :
+    !EMAIL.test(values.email) ? "Please enter a valid email address." :
+    passwordProblem(pw);
+  if (error) return { error, values };
+  const supabase = await createClient();
+  const { error: err } = await supabase.auth.signUp({
+    email: values.email,
+    password: pw,
+    options: { emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/timesheets`, data: { full_name: values.full_name } },
+  });
+  if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  return { message: "We've emailed you a link to confirm your address. Once confirmed, you'll be connected to your employer automatically and can log in." };
+}
+
 export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   const values = { email: text(fd, "email").toLowerCase() };
   if (!EMAIL.test(values.email)) return { error: "Please enter a valid email address.", values };

@@ -11,31 +11,31 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import type { Role } from "@/lib/supabase/server";
 
+const ALL: Role[] = ["owner", "admin", "manager", "employee"];
+const STAFF: Role[] = ["owner", "admin", "manager"];
+const ADMINS: Role[] = ["owner", "admin"];
+
+// The menu only shows what each role can use; the database enforces the same rules.
 export const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/jobs", label: "Jobs", icon: Briefcase },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/employees", label: "Employees", icon: HardHat },
-  { href: "/timesheets", label: "Timesheets", icon: Clock },
-  { href: "/machinery", label: "Machinery hire", icon: Tractor },
-  { href: "/vehicles", label: "Vehicles", icon: Truck },
-  { href: "/finances", label: "Finances", icon: PoundSterling },
-  { href: "/invoices", label: "Quotes & invoices", icon: FileText },
-  { href: "/reminders", label: "Reminders", icon: Bell },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: STAFF },
+  { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF },
+  { href: "/customers", label: "Customers", icon: Users, roles: STAFF },
+  { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF },
+  { href: "/timesheets", label: "Timesheets", icon: Clock, roles: ALL },
+  { href: "/machinery", label: "Machinery hire", icon: Tractor, roles: STAFF },
+  { href: "/vehicles", label: "Vehicles", icon: Truck, roles: STAFF },
+  { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS },
+  { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS },
+  { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
+  { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS },
 ];
 
 /** Which build phase each not-yet-built section arrives in. */
 export const COMING_IN: Record<string, string> = {
-  jobs: "Phase 3",
-  customers: "Phase 3",
-  employees: "Phase 3",
-  timesheets: "Phase 3",
-  machinery: "Phase 3",
-  vehicles: "Phase 3",
-  finances: "Phase 3",
+  vehicles: "Phase 4",
   invoices: "Phase 5",
   reminders: "Phase 4",
-  settings: "Phase 2",
+  settings: "Phase 7",
 };

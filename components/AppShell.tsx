@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { Bell, LogOut, Menu, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { signOut } from "@/app/auth/actions";
+import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
 
-type User = { name: string; role: string; businessName: string };
+type User = { name: string; role: Role; businessName: string };
 
 export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
   const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -25,7 +26,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         <span className="text-lg font-bold tracking-wide text-white">WORKBRIDGE</span>
       </div>
       <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {NAV.map(({ href, label, icon: Icon }) => (
+        {NAV.filter((n) => n.roles.includes(user.role)).map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -93,7 +94,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <Link
-            href="/reminders"
+            href="/"
             aria-label={`${alertCount} reminders need attention`}
             className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100"
           >

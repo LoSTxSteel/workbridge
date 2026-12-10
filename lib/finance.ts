@@ -2,7 +2,22 @@
 // Cash flow (money actually received/paid) and profit (work invoiced minus costs)
 // are deliberately kept separate — they are NOT the same thing.
 import { addDays } from "./dates";
-import type { Invoice, Transaction } from "./demo-data";
+import type { MoneyRow } from "./dashboard";
+
+export type Transaction = { date: Date; direction: "in" | "out"; amount: number; category?: string };
+/** Income that was recorded, whether paid yet or not. */
+export type Invoice = { id?: string; customer?: string; issued: Date; due: Date; amount: number; paidOn?: Date };
+
+const local = (v: string) => new Date(`${v.slice(0, 10)}T00:00:00`);
+
+/** Splits recorded transactions into cash actually moved (paid) and income recorded (paid or owed). */
+export function fromMoneyRows(rows: MoneyRow[]) {
+  const transactions: Transaction[] = rows.filter((r) => r.status === "paid").map((r) => ({ date: local(r.date), direction: r.direction, amount: r.amount }));
+  const invoices: Invoice[] = rows
+    .filter((r) => r.direction === "in")
+    .map((r) => ({ issued: local(r.date), due: local(r.due_date ?? r.date), amount: r.amount, paidOn: r.status === "paid" ? local(r.date) : undefined }));
+  return { transactions, invoices };
+}
 
 export type Period = "week" | "month" | "quarter" | "year" | "custom";
 export type Range = { from: Date; to: Date }; // both inclusive, local midnight

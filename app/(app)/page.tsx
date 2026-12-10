@@ -1,38 +1,55 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ActiveJobs } from "@/components/ActiveJobs";
 import { AttentionPanel } from "@/components/AttentionPanel";
 import { FinanceOverview } from "@/components/FinanceOverview";
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
-import { getDemoData } from "@/lib/demo-data";
+import { getDashboard } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
 
 export default async function DashboardPage() {
   const me = await getCurrentMember();
+  const role = me?.member?.role;
+  if (role === "employee") redirect("/timesheets"); // employees don't see business figures
+  const seesFinances = role === "owner" || role === "admin";
   const today = new Date();
-  const { jobs, hires, employees, reminders } = getDemoData(today);
+  const { jobs, hires, employees, reminders, money } = await getDashboard();
+  const brandNew = !jobs.length && !employees.length && !money.length && !hires.length;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-500">
-            {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {me?.member?.business?.name}
-          </p>
-        </div>
-        <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20">
-          Demonstration data
-        </span>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+        <p className="text-sm text-slate-500">
+          {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })} · {me?.member?.business?.name}
+        </p>
       </div>
+
+      {brandNew && (
+        <section className="rounded-2xl border border-brand-500/30 bg-blue-50 p-5">
+          <h2 className="font-semibold text-slate-900">Welcome to Workbridge 👋</h2>
+          <p className="mt-1 text-sm text-slate-600">Add a few records and this dashboard fills itself in. A good order to start:</p>
+          <ol className="mt-3 flex flex-wrap gap-2 text-sm">
+            {[["/customers/new", "1. Add a customer"], ["/jobs/new", "2. Add a job"], ["/employees/new", "3. Add your team"], ["/machinery/new", "4. Record machinery hire"], ...(seesFinances ? [["/finances/new", "5. Record income or a cost"]] : [])].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="inline-block rounded-lg bg-card px-3 py-2 font-medium text-brand-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">{label}</Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* On phones the reminders come first; on desktop they sit beside the finances. */}
-        <div className="lg:order-2">
+        <div className={seesFinances ? "lg:order-2" : "lg:col-span-3"}>
           <AttentionPanel reminders={reminders} today={today} />
         </div>
-        <div className="lg:order-1 lg:col-span-2">
-          <FinanceOverview />
-        </div>
+        {seesFinances && (
+          <div className="lg:order-1 lg:col-span-2">
+            <FinanceOverview rows={money} />
+          </div>
+        )}
       </div>
 
       <ActiveJobs jobs={jobs} />
