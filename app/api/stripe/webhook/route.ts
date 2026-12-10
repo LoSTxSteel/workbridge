@@ -44,6 +44,11 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       const s = event.data.object as { client_reference_id?: string; subscription?: string };
       if (s.subscription && s.client_reference_id) await apply(await stripe<Sub>("GET", `subscriptions/${s.subscription}`), s.client_reference_id);
+    } else if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
+      // Invoices name their subscription (newer API: under parent.subscription_details); the subscription carries our business id.
+      const inv = event.data.object as { subscription?: string; parent?: { subscription_details?: { subscription?: string } } };
+      const subId = inv.parent?.subscription_details?.subscription ?? inv.subscription;
+      if (subId) await apply(await stripe<Sub>("GET", `subscriptions/${subId}`));
     } else if (event.type.startsWith("customer.subscription.")) {
       await apply(event.data.object as unknown as Sub);
     }
