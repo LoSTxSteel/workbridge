@@ -7,6 +7,7 @@ import { dueLabel, formatDate, urgency } from "@/lib/dates";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { markAllRead, markNotification } from "./actions";
 import { SettingsForm } from "./SettingsForm";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type Note = { id: number; title: string; detail: string | null; href: string; category: string; due_date: string; created_at: string; read_at: string | null; completed_at: string | null; dismissed_at: string | null };
 type Due = { source_key: string; title: string; detail: string; href: string; category: string; due_date: string };
@@ -39,9 +40,9 @@ export default async function RemindersPage() {
         </div>
         {unread > 0 && (
           <form action={markAllRead}>
-            <button className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               <CheckCheck className="h-4 w-4" aria-hidden /> Mark all as read
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>
@@ -60,10 +61,10 @@ export default async function RemindersPage() {
                 <Badge tone={URGENCY_TONE[urgency(due, today)]}>{dueLabel(due, today)}</Badge>
                 <div className="flex shrink-0">
                   {!n.read_at && (
-                    <form action={markNotification.bind(null, n.id, "read")}><button aria-label="Mark as read" title="Mark as read" className={iconButton}><Check className="h-4 w-4" /></button></form>
+                    <form action={markNotification.bind(null, n.id, "read")}><SubmitButton aria-label="Mark as read" title="Mark as read" className={iconButton}><Check className="h-4 w-4" /></SubmitButton></form>
                   )}
-                  <form action={markNotification.bind(null, n.id, "complete")}><button aria-label="Mark complete" title="Complete" className={`${iconButton} hover:text-emerald-600`}><CheckCheck className="h-4 w-4" /></button></form>
-                  <form action={markNotification.bind(null, n.id, "dismiss")}><button aria-label="Dismiss" title="Dismiss" className={iconButton}><EyeOff className="h-4 w-4" /></button></form>
+                  <form action={markNotification.bind(null, n.id, "complete")}><SubmitButton aria-label="Mark complete" title="Complete" className={`${iconButton} hover:text-emerald-600`}><CheckCheck className="h-4 w-4" /></SubmitButton></form>
+                  <form action={markNotification.bind(null, n.id, "dismiss")}><SubmitButton aria-label="Dismiss" title="Dismiss" className={iconButton}><EyeOff className="h-4 w-4" /></SubmitButton></form>
                 </div>
               </li>
             );

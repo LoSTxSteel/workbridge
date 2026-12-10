@@ -10,6 +10,7 @@ import { isUuid } from "@/lib/validate";
 import { deleteDraft, quoteToInvoice, quoteToJob, recordPayment, setStatus, updateDraft } from "../actions";
 import { DocumentForm, PaymentForm } from "../DocumentForm";
 import { pickLists, STATUS_TONE } from "../data";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type Line = { description: string; quantity: number; unit_price: number; vat_rate: number };
 
@@ -58,11 +59,11 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={`/invoices/${id}/pdf`} className={`${secondary} inline-flex items-center gap-2`}><Download className="h-4 w-4" aria-hidden /> Download PDF</a>
-          {draft && <form action={setStatus.bind(null, id, "sent")}><button className={primary}>Mark as sent</button></form>}
-          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "accepted")}><button className={primary}>Accepted</button></form>}
-          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "declined")}><button className={secondary}>Declined</button></form>}
-          {isQuote && !doc.job_id && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToJob.bind(null, id)}><button className={secondary}>Create job</button></form>}
-          {isQuote && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToInvoice.bind(null, id)}><button className={secondary}>Create invoice</button></form>}
+          {draft && <form action={setStatus.bind(null, id, "sent")}><SubmitButton className={primary}>Mark as sent</SubmitButton></form>}
+          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "accepted")}><SubmitButton className={primary}>Accepted</SubmitButton></form>}
+          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "declined")}><SubmitButton className={secondary}>Declined</SubmitButton></form>}
+          {isQuote && !doc.job_id && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToJob.bind(null, id)}><SubmitButton className={secondary}>Create job</SubmitButton></form>}
+          {isQuote && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToInvoice.bind(null, id)}><SubmitButton className={secondary}>Create invoice</SubmitButton></form>}
         </div>
       </div>
 
@@ -125,8 +126,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       )}
 
       <div className="flex flex-wrap gap-4 text-sm">
-        {draft && <form action={deleteDraft.bind(null, id)}><button className="text-red-600 hover:text-red-700">Delete draft</button></form>}
-        {!draft && doc.status !== "void" && doc.status !== "paid" && <form action={setStatus.bind(null, id, "void")}><button className="text-red-600 hover:text-red-700">Void this {doc.kind}</button></form>}
+        {draft && <form action={deleteDraft.bind(null, id)}><SubmitButton className="text-red-600 hover:text-red-700">Delete draft</SubmitButton></form>}
+        {!draft && doc.status !== "void" && doc.status !== "paid" && <form action={setStatus.bind(null, id, "void")}><SubmitButton className="text-red-600 hover:text-red-700">Void this {doc.kind}</SubmitButton></form>}
       </div>
     </div>
   );

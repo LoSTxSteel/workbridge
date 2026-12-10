@@ -3,10 +3,11 @@ import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 // Everything inside this folder requires a logged-in member of a business.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const me = await getCurrentMember();
+  const [me, unread] = await Promise.all([getCurrentMember(), unreadCount()]); // in parallel: each is a trip to the database
   if (!me) redirect("/login");
 
   const business = me.member?.business;
@@ -21,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     return <Notice title="This account isn't active">The Workbridge account for {business.name} is {business.status}. Please contact Workbridge support if you think this is a mistake.</Notice>;
   }
 
-  const alertCount = me.member!.role === "employee" ? 0 : await unreadCount();
+  const alertCount = me.member!.role === "employee" ? 0 : unread;
   return (
     <AppShell
       alertCount={alertCount}
@@ -39,7 +40,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
         <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">{children}</p>
         <form action={signOut} className="mt-6">
-          <button className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</button>
+          <SubmitButton className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</SubmitButton>
         </form>
       </div>
     </div>

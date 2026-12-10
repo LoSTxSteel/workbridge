@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/dates";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { addEntry, clockIn, clockOut, correctEntry, reviewEntry } from "./actions";
 import { ClockInForm, ClockOutForm, EntryForm } from "./forms";
+import { SubmitButton } from "@/components/SubmitButton";
 
 // shortcut: times are shown in UK time for every business; store a time zone per business if Workbridge goes abroad.
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", ...opts });
@@ -27,18 +28,18 @@ export default async function TimesheetsPage({ searchParams }: { searchParams: P
   const show = ["submitted", "open", "approved", "rejected"].includes(requested) ? requested : "submitted";
   const supabase = await createClient();
 
-  const { data: myEmployee } = await supabase.from("employees").select("id").eq("user_id", me.userId).eq("business_id", business.id).maybeSingle();
-  const myId = (myEmployee?.id as string | undefined) ?? null;
-
   const select = "id, clock_in, clock_out, break_minutes, status, notes, employee:employees(full_name, pay_type, pay_rate), job:jobs(name)";
-  const [mine, assigned, team, people, allJobs] = await Promise.all([
-    myId ? supabase.from("time_entries").select(staff ? select : "id, clock_in, clock_out, break_minutes, status, notes").eq("employee_id", myId).order("clock_in", { ascending: false }).limit(20) : Promise.resolve({ data: [] }),
+  // All requests go out together. "My" entries are matched through the employee record linked to this login.
+  const [myEmployee, mine, assigned, team, people, allJobs] = await Promise.all([
+    supabase.from("employees").select("id").eq("user_id", me.userId).eq("business_id", business.id).maybeSingle(),
+    supabase.from("time_entries").select(staff ? `${select}, me:employees!inner(user_id)` : "id, clock_in, clock_out, break_minutes, status, notes, me:employees!inner(user_id)").eq("me.user_id", me.userId).order("clock_in", { ascending: false }).limit(20),
     supabase.from("my_assigned_jobs").select("id, name").order("name"),
     staff ? supabase.from("time_entries").select(select).eq("status", show).order("clock_in", { ascending: false }).limit(200) : Promise.resolve({ data: [] }),
     staff ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
     staff ? supabase.from("jobs").select("id, name").eq("archived", false).in("status", ["planned", "in_progress", "on_hold"]).order("name") : Promise.resolve({ data: [] }),
   ]);
-  const myEntries = (mine.data ?? []) as unknown as Entry[];
+  const myId = (myEmployee.data?.id as string | undefined) ?? null;
+  const myEntries = (myId ? mine.data ?? [] : []) as unknown as Entry[];
   const open = myEntries.find((e) => !e.clock_out);
   const jobsForMe = staff ? (allJobs.data ?? []) as { id: string; name: string }[] : (assigned.data ?? []) as { id: string; name: string }[];
   const jobOpts = jobsForMe.map((j) => ({ id: j.id, label: j.name }));
@@ -115,10 +116,10 @@ function EntryTable({ entries, showEmployee, staffActions }: { entries: Entry[];
               <div className="flex items-center gap-2">
                 <Badge tone={STATUS[e.status]}>{e.status === "submitted" ? "Waiting" : e.status}</Badge>
                 {staffActions && e.status !== "approved" && e.status !== "open" && (
-                  <form action={reviewEntry.bind(null, e.id, "approved")}><button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500">Approve</button></form>
+                  <form action={reviewEntry.bind(null, e.id, "approved")}><SubmitButton className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500">Approve</SubmitButton></form>
                 )}
                 {staffActions && e.status === "submitted" && (
-                  <form action={reviewEntry.bind(null, e.id, "rejected")}><button className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Reject</button></form>
+                  <form action={reviewEntry.bind(null, e.id, "rejected")}><SubmitButton className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Reject</SubmitButton></form>
                 )}
               </div>
             </div>

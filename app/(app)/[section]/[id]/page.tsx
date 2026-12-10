@@ -10,6 +10,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras } from "./extras";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function RecordPage({ params }: { params: Promise<{ section: string; id: string }> }) {
   const { section, id } = await params;
@@ -18,6 +19,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
   if (!r || !isUuid(id) || !me?.member?.business) notFound();
 
   const supabase = await createClient();
+  const options = loadRefOptions(r); // started now, used below, so both requests run together
   const { data } = await supabase.from(r.table).select(selectFor(r)).eq("id", id).maybeSingle();
   if (!data) notFound(); // missing, or belongs to another business
   const row = data as unknown as Record<string, unknown>;
@@ -35,10 +37,10 @@ export default async function RecordPage({ params }: { params: Promise<{ section
         </div>
         {canEdit && r.archivable && (
           <form action={archiveRecord.bind(null, section, id, row.archived !== true)}>
-            <button className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               {row.archived === true ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
               {row.archived === true ? "Restore" : "Archive"}
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>
@@ -49,7 +51,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
 
       <Card title={canEdit ? `Edit ${r.singular}` : "Details"}>
         {canEdit ? (
-          <RecordForm fields={r.fields} values={row} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, id)} submitLabel="Save changes" />
+          <RecordForm fields={r.fields} values={row} refOptions={await options} action={saveRecord.bind(null, section, id)} submitLabel="Save changes" />
         ) : (
           <dl className="grid gap-4 sm:grid-cols-2">
             {r.fields.map((f) => (

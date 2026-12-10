@@ -8,6 +8,7 @@ import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
 import { addCertificate, assignEmployee, removeCertificate, unassignEmployee } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -80,9 +81,9 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
               </span>
               {isStaff(role) && (
                 <form action={unassignEmployee.bind(null, jobId, m.id)}>
-                  <button aria-label={`Remove ${m.full_name} from this job`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600">
+                  <SubmitButton aria-label={`Remove ${m.full_name} from this job`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600">
                     <X className="h-4 w-4" />
-                  </button>
+                  </SubmitButton>
                 </form>
               )}
             </li>
@@ -219,7 +220,7 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
                 {c.expires_on && <Badge tone={URGENCY_TONE[urgency(toDate(c.expires_on), today)]}>{dueLabel(toDate(c.expires_on), today).replace("Due", "Expires").replace("Overdue by", "Expired")}</Badge>}
                 {isAdmin(role) && (
                   <form action={removeCertificate.bind(null, employeeId, c.id)}>
-                    <button aria-label={`Remove ${c.name}`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></button>
+                    <SubmitButton aria-label={`Remove ${c.name}`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
                   </form>
                 )}
               </span>
