@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Bell,
   CalendarClock,
   Briefcase,
@@ -30,6 +31,7 @@ export const NAV = [
   { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF },
   { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS },
   { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS },
+  { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS },
   { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
   { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS },
 ];

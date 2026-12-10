@@ -14,5 +14,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx tsx lib/finance.check.ts && npx tsx lib/costs.check.ts && npx tsx lib/validate.check.ts && npx tsx lib/money.check.ts
+      - run: npx tsx lib/finance.check.ts && npx tsx lib/costs.check.ts && npx tsx lib/validate.check.ts && npx tsx lib/money.check.ts && npx tsx lib/csv.check.ts && npx tsx lib/reports.check.ts
       - run: npm run build

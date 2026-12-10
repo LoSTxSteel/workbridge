@@ -13,8 +13,8 @@ A business management platform for construction, groundworks, civil engineering,
 | 3 | Jobs, customers, employees (incl. staff logins), machinery, timesheets, finances | ✅ Built — permission tests passing; dashboard uses real data |
 | 4 | Automatic reminders and notifications | ✅ Built — runs every morning at 06:05; reminder tests passing |
 | 5 | Quotes, invoices and PDFs | ✅ Built — totals, payments and permissions tested |
-| 6 | Reports and analytics | ⏳ Next |
-| 7 | Launch preparation: security testing, backups, billing, privacy | |
+| 6 | Reports and analytics | ✅ Built — report figures and CSV safety tested |
+| 7 | Launch preparation: security testing, backups, billing, privacy | ⏳ Next |
 
 ## What's in Phase 1
 
@@ -66,6 +66,11 @@ A business management platform for construction, groundworks, civil engineering,
 - **Payments** reduce the balance; a fully paid invoice is marked paid automatically. Each payment also appears in Finances as money in.
 - Unpaid invoices appear in reminders on their due date. **Download PDF** produces a real A4 PDF with your business details from **Settings**.
 - Owners and admins only.
+
+## Phase 6: reports
+
+- **Reports** (owners and admins): money received and spent, net cash flow, a month-by-month chart, spending by category, **profit by job** (labour, hire and other costs against value, invoiced and received) and **labour by employee**, for this month, quarter, year or any dates.
+- **CSV downloads** of transactions, profit by job and labour. Cells that start with `=`, `+`, `-` or `@` are made safe so spreadsheets can't run them as formulas.
 
 ## Where things live
 
