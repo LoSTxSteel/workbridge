@@ -1,0 +1,18 @@
+# Builds the website on every push, so build errors show up on GitHub straight away.
+name: Build check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx tsx lib/finance.check.ts && npx tsx lib/costs.check.ts && npx tsx lib/validate.check.ts
+      - run: npm run build
