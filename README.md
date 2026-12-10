@@ -25,7 +25,8 @@ A business management platform for construction, groundworks, civil engineering,
 
 ## Phase 2: accounts and security
 
-- **Sign up** (`/signup`) creates a business and makes you its **owner**.
+- **Sign up** (`/signup`) creates a business and makes you its **owner**. New businesses start as **pending** and can't use Workbridge until approved.
+- **Approvals** (`/admin`): Workbridge staff approve, reject or suspend business accounts. Only people in the `platform_admins` table can open it. The database locks every pending, rejected or suspended business out of its data.
 - **Log in, log out, forgot password and reset password** all work through Supabase Auth.
 - **Roles:** owner, admin, manager, employee. Only owners and admins can change the business or the team.
 - **Data separation** is enforced inside the database (Row Level Security), not just by hiding buttons.
@@ -44,6 +45,7 @@ A business management platform for construction, groundworks, civil engineering,
 | `app/auth/confirm/route.ts` | Where links in emails land |
 | `lib/supabase/` | The connection to the database |
 | `proxy.ts` | Keeps people logged in by renewing their session |
+| `app/admin/` | Workbridge staff page for approving business accounts |
 | `supabase/` | Database changes and the security test |
 | `components/` | The building blocks of the dashboard (panels, cards, badges) |
 | `lib/demo-data.ts` | The pretend business data |

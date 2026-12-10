@@ -4,7 +4,8 @@ import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 
 export type Role = "owner" | "admin" | "manager" | "employee";
-export type Member = { role: Role; full_name: string; business: { id: string; name: string } | null };
+export type BusinessStatus = "pending" | "active" | "rejected" | "suspended";
+export type Member = { role: Role; full_name: string; business: { id: string; name: string; status: BusinessStatus } | null };
 
 /** Supabase client for server code. It acts as the logged-in user, so database security rules apply. */
 export async function createClient() {
@@ -31,7 +32,7 @@ export const getCurrentMember = cache(async () => {
   if (!userId) return null;
   const { data: member } = await supabase
     .from("members")
-    .select("role, full_name, business:businesses(id, name)")
+    .select("role, full_name, business:businesses(id, name, status)")
     .eq("user_id", userId)
     .order("created_at")
     .limit(1)

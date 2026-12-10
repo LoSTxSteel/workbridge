@@ -42,7 +42,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   });
   if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
   if (data.session) redirect("/"); // email confirmation is switched off
-  return { message: "Nearly there! We've emailed you a link to confirm your address. Open it to finish setting up Workbridge." };
+  return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
 
 export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
