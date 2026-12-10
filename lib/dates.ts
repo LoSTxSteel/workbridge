@@ -35,3 +35,8 @@ export function urgency(date: Date, today: Date): Urgency {
   const d = daysUntil(date, today);
   return d < 0 ? "overdue" : d <= 7 ? "soon" : "upcoming";
 }
+
+/** Money to the penny, for quotes and invoices: "£1,250.50" */
+export function formatPence(n: number): string {
+  return n.toLocaleString("en-GB", { style: "currency", currency: "GBP" });
+}

@@ -1,0 +1,131 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Download } from "lucide-react";
+import { Badge, Card } from "@/components/ui";
+import { toDate } from "@/components/records/display";
+import { formatDate, formatPence } from "@/lib/dates";
+import { totals } from "@/lib/money";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/validate";
+import { deleteDraft, quoteToInvoice, quoteToJob, recordPayment, setStatus, updateDraft } from "../actions";
+import { DocumentForm, PaymentForm } from "../DocumentForm";
+import { pickLists, STATUS_TONE } from "../data";
+
+type Line = { description: string; quantity: number; unit_price: number; vat_rate: number };
+
+const button = "rounded-lg px-3 py-2 text-sm font-medium";
+const primary = `${button} bg-brand-600 text-white hover:bg-brand-500`;
+const secondary = `${button} border border-slate-300 text-slate-700 hover:bg-slate-50`;
+
+export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const me = await getCurrentMember();
+  const role = me?.member?.role;
+  if (!isUuid(id) || (role !== "owner" && role !== "admin")) notFound();
+  const supabase = await createClient();
+  const [docQ, linesQ, payQ, totalsQ] = await Promise.all([
+    supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name), from_quote:documents!documents_business_id_from_quote_id_fkey(id, number)").eq("id", id).maybeSingle(),
+    supabase.from("document_lines").select("description, quantity, unit_price, vat_rate").eq("document_id", id).order("position"),
+    supabase.from("document_payments").select("id, amount, paid_on, method").eq("document_id", id).order("paid_on"),
+    supabase.from("document_totals").select("paid, balance").eq("id", id).maybeSingle(),
+  ]);
+  const doc = docQ.data as unknown as Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!doc) notFound();
+  const lines = ((linesQ.data ?? []) as unknown as Line[]).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) }));
+  const payments = (payQ.data ?? []) as unknown as { id: string; amount: number; paid_on: string; method: string | null }[];
+  const t = totals(lines);
+  const balance = Number(totalsQ.data?.balance ?? 0);
+  const isQuote = doc.kind === "quote";
+  const overdue = !isQuote && doc.status === "sent" && doc.due_date && toDate(doc.due_date) < new Date(new Date().toDateString());
+  const status = overdue ? "overdue" : String(doc.status);
+  const draft = doc.status === "draft";
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <Link href={`/invoices?kind=${doc.kind}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {isQuote ? "Quotes" : "Invoices"}</Link>
+          <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight text-slate-900">
+            {doc.number} <Badge tone={STATUS_TONE[status]}>{status}</Badge>
+          </h1>
+          <p className="text-sm text-slate-500">
+            {doc.customer?.company_name}
+            {doc.job && <> · <Link href={`/jobs/${doc.job.id}`} className="text-brand-600 hover:text-brand-500">{doc.job.name}</Link></>}
+            {doc.from_quote && <> · from <Link href={`/invoices/${doc.from_quote.id}`} className="text-brand-600 hover:text-brand-500">{doc.from_quote.number}</Link></>}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a href={`/invoices/${id}/pdf`} className={`${secondary} inline-flex items-center gap-2`}><Download className="h-4 w-4" aria-hidden /> Download PDF</a>
+          {draft && <form action={setStatus.bind(null, id, "sent")}><button className={primary}>Mark as sent</button></form>}
+          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "accepted")}><button className={primary}>Accepted</button></form>}
+          {isQuote && doc.status === "sent" && <form action={setStatus.bind(null, id, "declined")}><button className={secondary}>Declined</button></form>}
+          {isQuote && !doc.job_id && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToJob.bind(null, id)}><button className={secondary}>Create job</button></form>}
+          {isQuote && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToInvoice.bind(null, id)}><button className={secondary}>Create invoice</button></form>}
+        </div>
+      </div>
+
+      {!draft && (
+        <Card title={isQuote ? "Quote" : "Invoice"} subtitle={`${formatDate(toDate(doc.issue_date))}${doc.due_date ? ` · ${isQuote ? "valid until" : "due"} ${formatDate(toDate(doc.due_date))}` : ""}`}>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr><th className="pb-2 font-medium">Description</th><th className="pb-2 text-right font-medium">Qty</th><th className="pb-2 text-right font-medium">Price</th><th className="hidden pb-2 text-right font-medium sm:table-cell">VAT</th><th className="pb-2 text-right font-medium">Amount</th></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {lines.map((l, i) => (
+                <tr key={i}>
+                  <td className="py-2 pr-2 text-slate-900">{l.description}</td>
+                  <td className="py-2 text-right text-slate-600">{l.quantity}</td>
+                  <td className="py-2 text-right text-slate-600">{formatPence(l.unit_price)}</td>
+                  <td className="hidden py-2 text-right text-slate-600 sm:table-cell">{l.vat_rate}%</td>
+                  <td className="py-2 text-right font-medium text-slate-900">{formatPence(Math.round(l.quantity * l.unit_price * 100) / 100)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl className="ml-auto mt-4 max-w-xs space-y-1 text-sm">
+            <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
+            {t.vatByRate.map((v) => <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>)}
+            <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
+            {!isQuote && payments.length > 0 && <div className="flex justify-between font-semibold text-slate-900"><dt>Balance due</dt><dd>{formatPence(balance)}</dd></div>}
+          </dl>
+          {doc.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{doc.notes}</p>}
+        </Card>
+      )}
+
+      {draft && (
+        <Card title={`Edit draft ${doc.kind}`}>
+          {await (async () => {
+            const { customers, jobs } = await pickLists();
+            return (
+              <DocumentForm
+                action={updateDraft.bind(null, id)}
+                kind={doc.kind}
+                customers={customers}
+                jobs={jobs}
+                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate })) }}
+                submitLabel="Save draft"
+              />
+            );
+          })()}
+        </Card>
+      )}
+
+      {!isQuote && (doc.status === "sent" || payments.length > 0) && (
+        <Card title="Payments" subtitle={`${formatPence(Number(totalsQ.data?.paid ?? 0))} received · ${formatPence(balance)} outstanding`}>
+          <ul className="mb-4 divide-y divide-slate-100 text-sm">
+            {payments.map((p) => (
+              <li key={p.id} className="flex justify-between py-2"><span className="text-slate-600">{formatDate(toDate(p.paid_on))}{p.method && ` · ${p.method}`}</span><span className="font-medium text-slate-900">{formatPence(Number(p.amount))}</span></li>
+            ))}
+            {payments.length === 0 && <li className="py-2 text-slate-500">No payments yet.</li>}
+          </ul>
+          {doc.status === "sent" && balance > 0 && <PaymentForm action={recordPayment.bind(null, id)} balance={balance} />}
+        </Card>
+      )}
+
+      <div className="flex flex-wrap gap-4 text-sm">
+        {draft && <form action={deleteDraft.bind(null, id)}><button className="text-red-600 hover:text-red-700">Delete draft</button></form>}
+        {!draft && doc.status !== "void" && doc.status !== "paid" && <form action={setStatus.bind(null, id, "void")}><button className="text-red-600 hover:text-red-700">Void this {doc.kind}</button></form>}
+      </div>
+    </div>
+  );
+}

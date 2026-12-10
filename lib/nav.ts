@@ -35,7 +35,4 @@ export const NAV = [
 ];
 
 /** Which build phase each not-yet-built section arrives in. */
-export const COMING_IN: Record<string, string> = {
-  invoices: "Phase 5",
-  settings: "Phase 7",
-};
+export const COMING_IN: Record<string, string> = {};

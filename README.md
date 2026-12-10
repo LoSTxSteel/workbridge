@@ -12,8 +12,8 @@ A business management platform for construction, groundworks, civil engineering,
 | 2 | Database (Supabase), sign-up, login, password reset, roles, approval, data separation | ✅ Done — security test passing, sign-up and approval tested live |
 | 3 | Jobs, customers, employees (incl. staff logins), machinery, timesheets, finances | ✅ Built — permission tests passing; dashboard uses real data |
 | 4 | Automatic reminders and notifications | ✅ Built — runs every morning at 06:05; reminder tests passing |
-| 5 | Quotes, invoices and PDFs | ⏳ Next |
-| 6 | Reports and analytics | |
+| 5 | Quotes, invoices and PDFs | ✅ Built — totals, payments and permissions tested |
+| 6 | Reports and analytics | ⏳ Next |
 | 7 | Launch preparation: security testing, backups, billing, privacy | |
 
 ## What's in Phase 1
@@ -56,6 +56,16 @@ A business management platform for construction, groundworks, civil engineering,
 - **Every morning at 06:05** a scheduled job in the database creates reminders at 30, 14, 7, 3 and 1 days before, on the day, and once overdue. These intervals can be changed on the Reminders page. Each reminder is only created once.
 - **Bell** in the top bar shows unread reminders. The **Reminders page** lets you mark read, complete (stop reminding) or dismiss.
 - Only approved businesses get reminders; employees don't see business reminders.
+
+## Phase 5: quotes and invoices
+
+- **Quotes and invoices** with line items, quantities, prices and UK VAT (20%, 5%, 0%). Totals are worked out to the penny in the database (`document_totals`) and match the website exactly.
+- Numbers are given automatically: QUO-0001, INV-0001 (separately for each business).
+- **Drafts** can be edited; once **sent**, a document is locked. Sent documents can be voided but not edited.
+- Quotes can become a **job** (value = total before VAT) or a draft **invoice** with the same lines.
+- **Payments** reduce the balance; a fully paid invoice is marked paid automatically. Each payment also appears in Finances as money in.
+- Unpaid invoices appear in reminders on their due date. **Download PDF** produces a real A4 PDF with your business details from **Settings**.
+- Owners and admins only.
 
 ## Where things live
 
