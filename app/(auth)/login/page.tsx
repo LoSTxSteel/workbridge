@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HardHat } from "lucide-react";
 import { AuthForm } from "@/components/AuthForm";
 import { logIn } from "@/app/auth/actions";
 
@@ -6,7 +7,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, deleted } = await searchParams;
   return (
     <>
-      <h1 className="text-xl font-semibold text-slate-900">Log in</h1>
+      <Link href="/employee-login" className="mb-6 flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <HardHat className="h-4 w-4" aria-hidden /> I&apos;m an employee: go to employee login
+      </Link>
+      <h1 className="text-xl font-semibold text-slate-900">Business login</h1>
       <p className="mb-6 mt-1 text-sm text-slate-500">Welcome back.</p>
       {deleted && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your business and all its data have been deleted.</p>}
       {error === "link" && (

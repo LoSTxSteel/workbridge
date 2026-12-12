@@ -23,7 +23,7 @@ export default function AcceptInvitePage() {
           <>
             <h1 className="text-lg font-semibold text-slate-900">That link didn&apos;t work</h1>
             <p className="mt-2 text-sm text-slate-600">{problem} Ask your employer to send a new invite.</p>
-            <Link href="/login" className="mt-4 inline-block text-sm font-medium text-brand-600">Go to login</Link>
+            <Link href="/employee-login" className="mt-4 inline-block text-sm font-medium text-brand-600">Go to employee login</Link>
           </>
         ) : (
           <p className="text-sm text-slate-600">Setting up your account…</p>
