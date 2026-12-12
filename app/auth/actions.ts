@@ -59,7 +59,7 @@ export async function joinTeam(_: FormState, fd: FormData): Promise<FormState> {
   const { error: err } = await supabase.auth.signUp({
     email: values.email,
     password: pw,
-    options: { emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/timesheets`, data: { full_name: values.full_name } },
+    options: { emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/my-jobs`, data: { full_name: values.full_name } },
   });
   if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
   return { message: "We've emailed you a link to confirm your address. Once confirmed, you'll be connected to your employer automatically and can log in." };

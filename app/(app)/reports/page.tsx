@@ -5,7 +5,7 @@ import { Card, Stat } from "@/components/ui";
 import { formatDate, formatMoney } from "@/lib/dates";
 import { buckets, fromMoneyRows, summarise } from "@/lib/finance";
 import { iso, loadReportData, readRange } from "@/lib/reportData";
-import { jobProfit, labourByEmployee, spendByCategory } from "@/lib/reports";
+import { jobProfit, spendByCategory } from "@/lib/reports";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { MonthlyChart } from "./MonthlyChart";
 
@@ -25,8 +25,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const s = summarise(transactions, invoices, range, today);
   const spend = spendByCategory(d.periodTx);
   const spendTotal = spend.reduce((a, r) => a + r.amount, 0);
-  const jobs = jobProfit(d.jobs, d.jobTx, d.hires, d.time, d.invoices, today);
-  const labour = labourByEmployee(d.periodTime);
+  const jobs = jobProfit(d.jobs, d.jobTx, d.hires, d.invoices, today);
   const q = `from=${iso(range.from)}&to=${iso(range.to)}`;
 
   return (
@@ -73,7 +72,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Card>
       </div>
 
-      <Card title="Profit by job" subtitle="Whole life of each current job: labour from timesheets, hire from hire records, other costs from Finances" href={`/reports/export?type=jobs&${q}`}>
+      <Card title="Profit by job" subtitle="Whole life of each current job: labour from Labour and Subcontractor payments, hire from hire records, other costs from Finances" href={`/reports/export?type=jobs&${q}`}>
         <div className="-mx-5 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-y border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -99,17 +98,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
       </Card>
 
-      <Card title="Labour by employee" subtitle="Submitted and approved timesheets in this period" href={`/reports/export?type=labour&${q}`}>
-        <ul className="divide-y divide-slate-100 text-sm">
-          {labour.map((l) => (
-            <li key={l.name} className="flex justify-between gap-3 py-2"><span className="text-slate-900">{l.name}</span><span className="text-slate-600">{l.hours.toFixed(1)} h · {l.entries} entries · <strong className="text-slate-900">{formatMoney(l.cost)}</strong></span></li>
-          ))}
-          {labour.length === 0 && <li className="py-2 text-slate-500">No timesheets in this period.</li>}
-        </ul>
-      </Card>
 
       <div className="flex flex-wrap gap-3">
-        {[["transactions", "All transactions"], ["jobs", "Profit by job"], ["labour", "Labour by employee"]].map(([type, label]) => (
+        {[["transactions", "All transactions"], ["jobs", "Profit by job"]] .map(([type, label]) => (
           <a key={type} href={`/reports/export?type=${type}&${q}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden /> {label} (CSV)
           </a>

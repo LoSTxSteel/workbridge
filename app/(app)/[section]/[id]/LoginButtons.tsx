@@ -11,8 +11,8 @@ export function InviteButton({ employeeId, role }: { employeeId: string; role: s
       <label className="block text-sm font-medium text-slate-700">
         What can they see?
         <select name="login_role" defaultValue={role ?? "employee"} className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm text-slate-900">
-          <option value="employee">Employee: their own jobs and timesheets</option>
-          <option value="manager">Manager: jobs, customers, machinery, timesheets</option>
+          <option value="employee">Employee: only the jobs they&apos;re on</option>
+          <option value="manager">Manager: jobs, customers, staff, machinery</option>
           <option value="admin">Admin: everything, including money</option>
         </select>
       </label>

@@ -3,17 +3,12 @@ import type { Employee } from "@/lib/dashboard";
 import { Badge, Card, Stat } from "./ui";
 
 export function WorkforcePanel({ employees }: { employees: Employee[] }) {
-  const working = employees.filter((e) => e.workingToday);
-  const clockedIn = employees.filter((e) => e.clockedIn).length;
-  const missing = employees.filter((e) => e.timesheetMissing).length;
-
+  const onJobs = employees.filter((e) => e.job).length;
   return (
-    <Card title="Workforce today" subtitle={`${clockedIn} clocked in right now`} href="/employees">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Worked today" value={working.length} />
+    <Card title="Your team" subtitle={`${onJobs} on a live job`} href="/employees">
+      <div className="grid grid-cols-2 gap-3">
         <Stat label="Team" value={employees.length} />
-        <Stat label="Clocked in" value={clockedIn} />
-        <Stat label="No timesheet (7 days)" value={missing} tone={missing ? "red" : undefined} />
+        <Stat label="On a live job" value={onJobs} />
       </div>
       <ul className="mt-4 divide-y divide-slate-100">
         {employees.map((e) => (
@@ -24,18 +19,9 @@ export function WorkforcePanel({ employees }: { employees: Employee[] }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-900">{e.name}</p>
-                <p className="truncate text-xs text-slate-500">{e.job ?? e.role}</p>
+                <p className="truncate text-xs text-slate-500">{e.role}</p>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                {e.clockedIn ? (
-                  <Badge tone="green">Clocked in</Badge>
-                ) : e.workingToday ? (
-                  <Badge tone="grey">Finished today</Badge>
-                ) : (
-                  <Badge tone="grey">Not in today</Badge>
-                )}
-                {e.timesheetMissing && <Badge tone="red">No timesheet</Badge>}
-              </div>
+              {e.job ? <Badge tone="green">{e.job}</Badge> : <Badge tone="grey">Not on a job</Badge>}
             </Link>
           </li>
         ))}

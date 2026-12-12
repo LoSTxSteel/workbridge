@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <h2>What we hold</h2>
       <ul>
         <li>Login details: name, email address and a securely scrambled (hashed) password.</li>
-        <li>Business records entered by users: customers, jobs, employees, timesheets, qualifications, vehicles, finances, quotes and invoices.</li>
+        <li>Business records entered by users: customers, jobs, employees, qualifications, vehicles, finances, quotes and invoices.</li>
         <li>An audit log of changes, so businesses can see who changed what.</li>
       </ul>
       <h2>Where it is stored</h2>

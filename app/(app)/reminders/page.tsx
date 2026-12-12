@@ -17,7 +17,7 @@ const iconButton = "rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-
 export default async function RemindersPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  if (!role || role === "employee") redirect("/timesheets");
+  if (!role || role === "employee") redirect("/my-jobs");
   const today = new Date();
   const horizon = new Date(today.getTime() + 60 * 86_400_000).toISOString().slice(0, 10);
   const supabase = await createClient();

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { Badge, Card, Stat } from "@/components/ui";
 import { toDate } from "@/components/records/display";
-import { hireCost, labourCost, round2 } from "@/lib/costs";
+import { hireCost, round2 } from "@/lib/costs";
 import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
@@ -16,8 +16,9 @@ const isStaff = (role: Role) => role !== "employee";
 const smallButton = "inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
 const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 
-// Hire and labour costs come from hire records and timesheets, so payments in these categories aren't counted twice.
-const CALCULATED = ["Machinery hire", "Labour"];
+// Hire costs come from hire records, so "Machinery hire" payments aren't counted twice.
+const CALCULATED = ["Machinery hire"];
+const LABOUR = ["Labour", "Subcontractors"];
 
 type Money = { amount: string; direction: string; category: string };
 
@@ -25,23 +26,20 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
-  const [tx, hires, time, team, everyone] = await Promise.all([
+  const [tx, hires, team, everyone] = await Promise.all([
     isAdmin(role) ? supabase.from("transactions").select("amount, direction, category").eq("job_id", jobId) : Promise.resolve({ data: [] }),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
-    isStaff(role)
-      ? supabase.from("time_entries").select("clock_in, clock_out, break_minutes, status, employee:employees(pay_type, pay_rate)").eq("job_id", jobId).in("status", ["submitted", "approved"])
-      : Promise.resolve({ data: [] }),
     supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
     isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
   ]);
 
   const money = (tx.data ?? []) as Money[];
   const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
-  const otherCosts = money.filter((t) => t.direction === "out" && !CALCULATED.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+  const spent = money.filter((t) => t.direction === "out" && !CALCULATED.includes(t.category));
+  const labour = spent.filter((t) => LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
+  const otherCosts = spent.filter((t) => !LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
   const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
-  type Entry = { clock_in: string; clock_out: string | null; break_minutes: number; employee: { pay_type: string; pay_rate: string | null } | null };
-  const labour = ((time.data ?? []) as unknown as Entry[]).reduce((s, t) => s + (t.employee ? labourCost(t, t.employee) : 0), 0);
   const costs = round2(otherCosts + hireTotal + labour);
   const value = Number(job.value ?? 0);
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
@@ -50,7 +48,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       {isStaff(role) && (
-        <Card title="Job finances" subtitle="Costs so far, from payments, machinery hire and timesheets" className="lg:col-span-2">
+        <Card title="Job finances" subtitle="Costs so far, from payments and machinery hire" className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Agreed value" value={formatMoney(value)} />
             <Stat label="Costs so far" value={formatMoney(costs)} />
@@ -58,12 +56,12 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
             {isAdmin(role) ? <Stat label="Money received" value={formatMoney(income)} /> : <Stat label="Money received" value="—" />}
           </div>
           <ul className="mt-4 space-y-1 text-sm text-slate-600">
-            <li className="flex justify-between"><span>Labour (submitted and approved timesheets)</span><span className="font-medium text-slate-900">{formatMoney(labour)}</span></li>
+            <li className="flex justify-between"><span>Labour and subcontractors (payments)</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
             <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
             <li className="flex justify-between"><span>Materials and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
           </ul>
           <p className="mt-3 text-xs text-slate-500">
-            Estimated profit = agreed value minus costs so far. Payments recorded under “Machinery hire” or “Labour” aren&apos;t added again, because those costs come from hire records and timesheets.
+            Estimated profit = agreed value minus costs so far. Payments recorded under &ldquo;Machinery hire&rdquo; aren&apos;t added again, because hire costs come from the hire records.
           </p>
           {isAdmin(role) && (
             <Link href={`/finances/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">

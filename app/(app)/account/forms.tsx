@@ -26,7 +26,7 @@ export function DeleteBusinessForm({ name }: { name: string }) {
   return (
     <form action={action} className="space-y-3">
       <p className="text-sm text-slate-600">
-        This permanently deletes <strong className="text-slate-900">{name}</strong> and everything in it: jobs, customers, employees, timesheets, finances, quotes, invoices and reminders. It can&apos;t be undone. Download your data first.
+        This permanently deletes <strong className="text-slate-900">{name}</strong> and everything in it: jobs, customers, employees, finances, quotes, invoices and reminders. It can&apos;t be undone. Download your data first.
       </p>
       <label className="block text-sm font-medium text-slate-700">
         Type the business name to confirm

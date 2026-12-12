@@ -10,7 +10,7 @@ export default function EmployeeLoginPage() {
   return (
     <>
       <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-900"><HardHat className="h-5 w-5 text-brand-600" aria-hidden /> Employee login</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">Clock in, see your jobs and your timesheets.</p>
+      <p className="mb-6 mt-1 text-sm text-slate-500">See the jobs you&apos;re on: sites, dates and what&apos;s involved.</p>
       <AuthForm
         action={logIn}
         submitLabel="Log in"

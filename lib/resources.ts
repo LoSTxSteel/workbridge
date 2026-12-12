@@ -116,7 +116,7 @@ export const RESOURCES = {
         name: "login_role",
         label: "Workbridge login",
         type: "select",
-        options: opts(["", "No login"], ["employee", "Employee — own jobs and timesheets"], ["manager", "Manager — jobs, customers, machinery, timesheets"], ["admin", "Admin — everything, including finances"]),
+        options: opts(["", "No login"], ["employee", "Employee — only the jobs they’re on"], ["manager", "Manager — jobs, customers, staff, machinery"], ["admin", "Admin — everything, including finances"]),
         hint: "They sign up at /join with the email above. Choose “No login” to remove access.",
       },
       { name: "notes", label: "Notes", type: "textarea" },

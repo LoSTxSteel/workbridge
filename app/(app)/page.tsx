@@ -11,7 +11,7 @@ import { getCurrentMember } from "@/lib/supabase/server";
 export default async function DashboardPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  if (role === "employee") redirect("/timesheets"); // employees don't see business figures
+  if (role === "employee") redirect("/my-jobs"); // employees don't see business figures
   const seesFinances = role === "owner" || role === "admin";
   const today = new Date();
   const { jobs, hires, employees, reminders, money } = await getDashboard();

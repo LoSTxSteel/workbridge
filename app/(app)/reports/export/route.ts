@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { toCsv } from "@/lib/csv";
 import { iso, loadReportData, readRange } from "@/lib/reportData";
-import { jobProfit, labourByEmployee } from "@/lib/reports";
+import { jobProfit } from "@/lib/reports";
 import { getCurrentMember } from "@/lib/supabase/server";
 
 // CSV downloads for owners and admins. The database also limits the data to their own business.
@@ -17,10 +17,8 @@ export async function GET(request: NextRequest) {
   if (type === "jobs") {
     csv = toCsv(
       ["Job", "Customer", "Status", "Value", "Labour", "Hire", "Other costs", "Total costs", "Profit", "Margin %", "Invoiced", "Received"],
-      jobProfit(d.jobs, d.jobTx, d.hires, d.time, d.invoices, new Date()).map((j) => [j.name, j.customer, j.status, j.value, j.labour, j.hire, j.other, j.costs, j.profit, j.margin, j.invoiced, j.received]),
+      jobProfit(d.jobs, d.jobTx, d.hires, d.invoices, new Date()).map((j) => [j.name, j.customer, j.status, j.value, j.labour, j.hire, j.other, j.costs, j.profit, j.margin, j.invoiced, j.received]),
     );
-  } else if (type === "labour") {
-    csv = toCsv(["Employee", "Hours", "Entries", "Labour cost"], labourByEmployee(d.periodTime).map((l) => [l.name, l.hours, l.entries, l.cost]));
   } else if (type === "transactions") {
     csv = toCsv(
       ["Date", "Type", "Category", "Description", "Amount", "Status", "Customer", "Supplier", "Job", "Reference"],
