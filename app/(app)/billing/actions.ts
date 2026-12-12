@@ -16,6 +16,7 @@ async function owner() {
 }
 
 async function siteUrl() {
+  if (process.env.URL) return process.env.URL; // Netlify's main site address; never trust the visitor's Host header for links in emails
   const h = await headers();
   return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 }
