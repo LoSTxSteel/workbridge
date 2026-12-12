@@ -52,6 +52,8 @@ const ALIASES: Record<string, string[]> = {
   amount: ["amount", "total", "value", "gross", "net amount"],
   description: ["description", "details", "memo", "narrative"],
   status: ["status", "paid?", "payment status"],
+  cis_status: ["cis", "cis status", "cis rate", "deduction rate"],
+  utr: ["utr", "utr number", "tax reference", "unique taxpayer reference"],
   notes: ["note", "comments", "comment", "remarks", "other"],
 };
 
@@ -130,7 +132,7 @@ const SYNONYMS: Record<string, string> = {
   "self employed": "subcontractor", contractor: "subcontractor", sub: "subcontractor", cis: "subcontractor", paye: "employed", staff: "employed", employee: "employed",
   "money in": "in", income: "in", received: "in", "money out": "out", expense: "out", spent: "out", cost: "out",
   "not paid": "unpaid", outstanding: "unpaid", owed: "unpaid", live: "in progress", ongoing: "in progress", started: "in progress", done: "completed", finished: "completed",
-  hour: "hourly", weekly: "week",
+  hour: "hourly", weekly: "week", "20": "registered", "30": "unregistered", "0": "gross",
 };
 
 const YES = ["yes", "y", "true", "1", "paid", "x", "✓"];

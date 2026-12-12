@@ -36,6 +36,12 @@ export function validate(fields: Field[], get: (name: string) => string | null):
     const max = f.type === "textarea" ? 5000 : 200;
     if (raw.length > max) return { error: `${f.label} is too long (maximum ${max} characters).` };
 
+    if (f.pattern) {
+      const v = raw.replace(/\s/g, "");
+      if (!f.pattern.re.test(v)) return { error: `${f.label}: ${f.pattern.message}` };
+      row[f.name] = v;
+      continue;
+    }
     switch (f.type) {
       case "email":
         if (!EMAIL.test(raw)) return { error: `${f.label} isn't a valid email address.` };

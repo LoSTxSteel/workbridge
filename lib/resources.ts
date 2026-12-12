@@ -15,6 +15,7 @@ export type Field = {
   ref?: SectionKey; // for "ref" fields: which section the value points to (spelled out to avoid a circular type)
   hint?: string;
   list?: boolean; // show as a column in the list page
+  pattern?: { re: RegExp; message: string }; // spaces are removed before checking
 };
 
 export type Resource = {
@@ -100,6 +101,14 @@ export const RESOURCES = {
         list: true,
         options: opts(["employed", "Employed"], ["subcontractor", "Subcontractor"], ["agency", "Agency"], ["left", "Left the business"]),
       },
+      {
+        name: "cis_status",
+        label: "CIS status (subcontractors)",
+        type: "select",
+        options: opts(["", "Not CIS / not a subcontractor"], ["gross", "Gross: 0% deducted"], ["registered", "Registered: 20% deducted"], ["unregistered", "Not registered: 30% deducted"]),
+        hint: "HMRC tells you which one when you verify the subcontractor. Used to work out tax to hold back on the CIS page.",
+      },
+      { name: "utr", label: "UTR (subcontractors)", type: "text", hint: "Their 10-digit Unique Taxpayer Reference, needed for your monthly CIS return.", pattern: { re: /^\d{10}$/, message: "UTR must be 10 digits." } },
       { name: "pay_type", label: "Paid", type: "select", required: true, options: opts(["hourly", "Hourly"], ["daily", "Daily"]) },
       { name: "pay_rate", label: "Pay rate (£)", type: "money" },
       { name: "start_date", label: "Start date", type: "date" },
