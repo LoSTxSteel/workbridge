@@ -5,7 +5,7 @@ import { joinTeam } from "@/app/auth/actions";
 export default function JoinPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold text-slate-900">Join your team on Workbridge</h1>
+      <h1 className="text-xl font-semibold text-slate-900">Join your team on Worksbridge</h1>
       <p className="mb-6 mt-1 text-sm text-slate-500">Use the email address your employer added for you. Setting up a new business? <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-500">Sign up here</Link>.</p>
       <AuthForm
         action={joinTeam}

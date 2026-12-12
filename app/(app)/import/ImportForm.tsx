@@ -32,7 +32,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
       <div className={`${box} text-center`}>
         <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" aria-hidden />
         <p className="mt-2 text-lg font-semibold text-slate-900">{saved.done.added} {saved.done.added === 1 ? singular : `${singular}s`} imported</p>
-        {saved.done.skipped > 0 && <p className="text-sm text-slate-500">{saved.done.skipped} rows were skipped (problems or already in Workbridge).</p>}
+        {saved.done.skipped > 0 && <p className="text-sm text-slate-500">{saved.done.skipped} rows were skipped (problems or already in Worksbridge).</p>}
         <div className="mt-4 flex justify-center gap-3">
           <Link href={`/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">View {title.toLowerCase()}</Link>
           <Link href="/import" className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
@@ -90,7 +90,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
             <ul className="mt-1 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
               {p.matched.map((m) => <li key={m.field}>&ldquo;{m.column}&rdquo; → <strong className="text-slate-900">{m.field}</strong></li>)}
             </ul>
-            {p.ignored.length > 0 && <p className="mt-1 text-xs text-slate-500">Not used: {p.ignored.join(", ")}. Rename a column to match a Workbridge name if you want it included.</p>}
+            {p.ignored.length > 0 && <p className="mt-1 text-xs text-slate-500">Not used: {p.ignored.join(", ")}. Rename a column to match a Worksbridge name if you want it included.</p>}
           </div>
 
           {p.sample.length > 0 && (
@@ -109,12 +109,12 @@ export function ImportForm({ section, title, singular }: { section: string; titl
                 <TriangleAlert className="h-4 w-4" aria-hidden />
                 {p.bad.length > 0 && `${p.bad.length}${p.bad.length === 50 ? "+" : ""} rows have a problem`}
                 {p.bad.length > 0 && p.duplicates.length > 0 && " · "}
-                {p.duplicates.length > 0 && `${p.duplicates.length}${p.duplicates.length === 50 ? "+" : ""} already in Workbridge`}
+                {p.duplicates.length > 0 && `${p.duplicates.length}${p.duplicates.length === 50 ? "+" : ""} already in Worksbridge`}
                 <span className="font-normal">(these will be skipped)</span>
               </summary>
               <ul className="mt-2 space-y-1">
                 {p.bad.map((b) => <li key={`b${b.line}`}><strong>Row {b.line}:</strong> {b.error}</li>)}
-                {p.duplicates.map((d) => <li key={`d${d.line}`}><strong>Row {d.line}:</strong> &ldquo;{d.title}&rdquo; is already in Workbridge (or appears twice in the file).</li>)}
+                {p.duplicates.map((d) => <li key={`d${d.line}`}><strong>Row {d.line}:</strong> &ldquo;{d.title}&rdquo; is already in Worksbridge (or appears twice in the file).</li>)}
               </ul>
               <p className="mt-2 text-xs">You can import the good rows now, fix the others in your spreadsheet, and import the same file again. Rows already added are skipped automatically.</p>
             </details>

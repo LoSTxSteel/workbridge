@@ -3,7 +3,7 @@ import { HardHat } from "lucide-react";
 import { AuthForm } from "@/components/AuthForm";
 import { logIn } from "@/app/auth/actions";
 
-export const metadata = { title: "Employee login · Workbridge" };
+export const metadata = { title: "Employee login · Worksbridge" };
 
 // For staff whose employer invited them. Same secure login, written for employees.
 export default function EmployeeLoginPage() {

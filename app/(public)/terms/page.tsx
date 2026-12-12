@@ -1,7 +1,7 @@
 import { LEGAL, legalName } from "@/lib/legal";
 import { TRIAL_DAYS } from "@/lib/plans";
 
-export const metadata = { title: "Terms of service · Workbridge" };
+export const metadata = { title: "Terms of service · Worksbridge" };
 
 const a = "text-brand-600 underline";
 
@@ -12,12 +12,12 @@ export default function TermsPage() {
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
       <p>
         These terms are an agreement between {legalName()} (&ldquo;we&rdquo;, &ldquo;us&rdquo;)
-        and the business that signs up for Workbridge (&ldquo;you&rdquo;). By creating an account you accept these terms on behalf of your business.
+        and the business that signs up for Worksbridge (&ldquo;you&rdquo;). By creating an account you accept these terms on behalf of your business.
         Please also read our <a href="/privacy" className={a}>privacy and cookies notice</a> and <a href="/refunds" className={a}>refund policy</a>.
       </p>
 
-      <h2>1. Who Workbridge is for</h2>
-      <p>Workbridge is software for businesses, mainly UK groundworks, construction and trade businesses. It is not for personal or household use. You must be at least 18 and allowed to act for the business you sign up.</p>
+      <h2>1. Who Worksbridge is for</h2>
+      <p>Worksbridge is software for businesses, mainly UK groundworks, construction and trade businesses. It is not for personal or household use. You must be at least 18 and allowed to act for the business you sign up.</p>
 
       <h2>2. Your account</h2>
       <ul>
@@ -48,30 +48,30 @@ export default function TermsPage() {
 
       <h2>6. Your data</h2>
       <ul>
-        <li>You own everything you put into Workbridge: your customers, jobs, staff records, invoices and so on. You give us permission to store and process it only to run Workbridge for you.</li>
+        <li>You own everything you put into Worksbridge: your customers, jobs, staff records, invoices and so on. You give us permission to store and process it only to run Worksbridge for you.</li>
         <li>You can download all your data at any time from the Account page, and the account owner can permanently delete the business and its data.</li>
-        <li>You&apos;re responsible for having the right to put personal data about other people (such as your staff and customers) into Workbridge, and for telling them how it&apos;s used where the law requires.</li>
+        <li>You&apos;re responsible for having the right to put personal data about other people (such as your staff and customers) into Worksbridge, and for telling them how it&apos;s used where the law requires.</li>
         <li>For that personal data you are the controller and we are your processor. Section 12 sets out the terms we follow as your processor.</li>
       </ul>
 
-      <h2>7. Using Workbridge properly</h2>
+      <h2>7. Using Worksbridge properly</h2>
       <p>You must not:</p>
       <ul>
-        <li>use Workbridge for anything illegal, fraudulent or harmful, or to store content you have no right to store;</li>
+        <li>use Worksbridge for anything illegal, fraudulent or harmful, or to store content you have no right to store;</li>
         <li>try to get into another business&apos;s data, test or get around our security, or overload or disrupt the service;</li>
-        <li>copy, resell or reverse-engineer Workbridge, or use automated tools to scrape it;</li>
+        <li>copy, resell or reverse-engineer Worksbridge, or use automated tools to scrape it;</li>
         <li>share logins between people. Each person should have their own.</li>
       </ul>
 
       <h2>8. Tax, CIS, VAT and figures</h2>
       <p>
-        Workbridge helps you keep records and works out figures such as CIS deductions, reverse-charge VAT, job costs and estimated profit from what you enter.
+        Worksbridge helps you keep records and works out figures such as CIS deductions, reverse-charge VAT, job costs and estimated profit from what you enter.
         It isn&apos;t accounting, tax or legal advice, and it doesn&apos;t submit anything to HMRC for you. You&apos;re responsible for checking figures and for your returns and payments.
         Please check anything important with your accountant.
       </p>
 
-      <h2>9. Keeping Workbridge running</h2>
-      <p>We work hard to keep Workbridge available and secure, but we can&apos;t promise it will always be available or free of faults. We may need to pause it briefly for maintenance and will try to do this out of working hours. We may improve or change features over time. If we remove something important you rely on, we&apos;ll give you reasonable notice.</p>
+      <h2>9. Keeping Worksbridge running</h2>
+      <p>We work hard to keep Worksbridge available and secure, but we can&apos;t promise it will always be available or free of faults. We may need to pause it briefly for maintenance and will try to do this out of working hours. We may improve or change features over time. If we remove something important you rely on, we&apos;ll give you reasonable notice.</p>
 
       <h2>10. Suspending or ending your account</h2>
       <ul>
@@ -91,7 +91,7 @@ export default function TermsPage() {
       <h2>12. Processing personal data for you</h2>
       <p>When we process personal data on your behalf, we will:</p>
       <ul>
-        <li>process it only on your documented instructions (these terms and your use of Workbridge), unless the law requires otherwise;</li>
+        <li>process it only on your documented instructions (these terms and your use of Worksbridge), unless the law requires otherwise;</li>
         <li>make sure our staff who can access it are bound by confidentiality;</li>
         <li>keep it secure, including separating each business&apos;s data, encrypting it in transit and requiring secure logins;</li>
         <li>use only the sub-processors listed in our <a href="/privacy" className={a}>privacy notice</a>, under written terms giving the same protection, and tell you before adding new ones so you can object;</li>
@@ -108,7 +108,7 @@ export default function TermsPage() {
       <ul>
         <li>These terms, the privacy notice and the refund policy are the whole agreement between us.</li>
         <li>If any part of these terms can&apos;t be enforced, the rest still applies.</li>
-        <li>You can&apos;t transfer this agreement without our agreement. We may transfer it to another business that takes over Workbridge, and we&apos;ll tell you if we do.</li>
+        <li>You can&apos;t transfer this agreement without our agreement. We may transfer it to another business that takes over Worksbridge, and we&apos;ll tell you if we do.</li>
         <li>These terms are governed by the law of England and Wales, and the courts of England and Wales deal with any dispute.</li>
       </ul>
 

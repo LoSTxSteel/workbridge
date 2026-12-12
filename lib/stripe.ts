@@ -73,7 +73,7 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
   });
 }
 
-/** Stripe subscription status -> Workbridge billing status. null = leave as it is. */
+/** Stripe subscription status -> Worksbridge billing status. null = leave as it is. */
 export function billingStatusFor(stripeStatus: string): string | null {
   if (stripeStatus === "active" || stripeStatus === "trialing") return "active";
   if (stripeStatus === "past_due" || stripeStatus === "unpaid") return "past_due";

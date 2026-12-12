@@ -4,11 +4,11 @@ import { SiteFooter, SiteHeader } from "@/components/Site";
 import { PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = {
-  title: "Workbridge: run your groundworks business from one place",
+  title: "Worksbridge: run your groundworks business from one place",
   description: "Jobs, quotes and invoices, plant hire, vehicles, staff tickets and CIS for UK groundworks and trade businesses. 14-day free trial.",
 };
 
-// What a real Monday looks like in Workbridge: the hero shows the product's job, not a slogan.
+// What a real Monday looks like in Worksbridge: the hero shows the product's job, not a slogan.
 const WEEK = [
   { when: "Today", what: "8T excavator due back to Plant Hire Ltd", where: "Oak Lane driveway", tone: "bg-hivis" },
   { when: "Wed", what: "Sam Taylor's CPCS A59 card expires", where: "Book the renewal course", tone: "bg-red-500" },
@@ -21,7 +21,7 @@ const FEATURES = [
   { icon: HardHat, title: "Your team and their tickets", body: "CSCS, CPCS, NPORS and first aid on each person, with a warning before anything expires. Staff log in and see only their jobs." },
   { icon: Tractor, title: "Plant hire and vans", body: "Know what's on hire, what it's costing per day and when it's due back. MOT, insurance and tax dates for every vehicle." },
   { icon: FileText, title: "Quotes, invoices and job profit", body: "Turn a quote into a job and an invoice. See what each job has cost against what it's worth, before it's too late." },
-  { icon: Landmark, title: "CIS and reverse charge, done right", body: "Workbridge works out what to hold back from each subcontractor and adds up your monthly return. Reverse charge VAT on invoices with one tick." },
+  { icon: Landmark, title: "CIS and reverse charge, done right", body: "Worksbridge works out what to hold back from each subcontractor and adds up your monthly return. Reverse charge VAT on invoices with one tick." },
   { icon: CalendarClock, title: "Nothing slips", body: "Insurance renewals, inspections, overdue invoices and returns in one list, with reminders before they're due." },
   { icon: Upload, title: "Bring your data with you", body: "Paste from Excel or upload exports from Sage, Xero or QuickBooks. You see a preview before anything is saved." },
 ];
@@ -29,7 +29,7 @@ const FEATURES = [
 const FAQ = [
   ["Do I need a card to try it?", `No. You get ${TRIAL_DAYS} days with everything switched on. Choose a plan when you're ready, or simply stop.`],
   ["Can my lads see what jobs are worth?", "No. Employees only see the jobs they're on: site, dates and what's involved. Prices, invoices and money are for owners and admins only, and that's enforced by the database, not just hidden on screen."],
-  ["We use Sage or Xero for the books. Does this replace it?", "No. Workbridge runs the jobs, people, plant and paperwork. Your accountant still does the books, and you can download everything as spreadsheets for them, including your monthly CIS figures."],
+  ["We use Sage or Xero for the books. Does this replace it?", "No. Worksbridge runs the jobs, people, plant and paperwork. Your accountant still does the books, and you can download everything as spreadsheets for them, including your monthly CIS figures."],
   ["How do I get my existing customers and staff in?", "Copy them out of Excel and paste them in, or upload an export from Sage, Xero or QuickBooks. You see a preview first, and running the same file twice won't make duplicates."],
   ["Is my data safe?", "Every business's records are kept apart and checked on every request. Logins can use a code from your phone as a second step, and every change is recorded behind the scenes."],
   ["Can I cancel?", "Yes, any time, from your billing page. You can download all your data before you go."],
@@ -56,7 +56,7 @@ export default function HomePage() {
           <figure className="overflow-hidden rounded-3xl border border-slate-200 bg-card">
             <figcaption className="flex items-center justify-between bg-mint px-5 py-3.5 text-sm text-slate-900">
               <span className="font-semibold">This week</span>
-              <span className="text-slate-600">What Workbridge flags for you</span>
+              <span className="text-slate-600">What Worksbridge flags for you</span>
             </figcaption>
             <ul className="divide-y divide-slate-100">
               {WEEK.map((w) => (

@@ -21,20 +21,5 @@ export function hireCost(h: HireLike, today: Date) {
   return h.rate_period === "week" ? Math.ceil(days / 7) * rate : days * rate;
 }
 
-export type TimeLike = { clock_in: string; clock_out: string | null; break_minutes: number };
-
-/** Hours worked on a finished entry, minus breaks (never negative). Open entries count as 0. */
-export function hoursWorked(t: TimeLike) {
-  if (!t.clock_out) return 0;
-  const ms = new Date(t.clock_out).getTime() - new Date(t.clock_in).getTime();
-  return Math.max(0, ms / 3_600_000 - t.break_minutes / 60);
-}
-
-/** Labour cost of one entry: hours × rate for hourly staff, one day's rate per entry for daily staff. */
-export function labourCost(t: TimeLike, pay: { pay_type: string; pay_rate: string | number | null }) {
-  const rate = Number(pay.pay_rate ?? 0);
-  if (!t.clock_out) return 0;
-  return pay.pay_type === "daily" ? rate : hoursWorked(t) * rate;
-}
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;

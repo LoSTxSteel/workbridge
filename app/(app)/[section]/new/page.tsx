@@ -8,7 +8,7 @@ import { saveRecord } from "../actions";
 
 const DEFAULTS: Record<string, Record<string, string>> = {
   jobs: { status: "planned" },
-  employees: { employment_status: "employed", pay_type: "hourly" },
+  employees: { employment_status: "employed" },
   machinery: { rate_period: "day" },
   finances: { direction: "out", status: "paid" },
   renewals: { category: "Business insurance" },

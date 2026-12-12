@@ -27,12 +27,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           {s.comped ? "You have complimentary access." :
            s.inTrial ? `Free trial: ${s.trialLeft} day${s.trialLeft === 1 ? "" : "s"} left (ends ${formatDate(new Date(b.trial_ends_at!))}).` :
            current ? `${PLANS[current as PlanKey]?.name ?? current} plan, billed ${b.billing_interval === "year" ? "yearly" : "monthly"}${b.current_period_end ? `, renews ${formatDate(new Date(b.current_period_end))}` : ""}.` :
-           "Your free trial has ended. Choose a plan to carry on using Workbridge — nothing has been deleted."}
+           "Your free trial has ended. Choose a plan to carry on using Worksbridge — nothing has been deleted."}
         </p>
       </div>
 
       {sp.success && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Thank you! Your payment is being confirmed — this page updates within a minute.</p>}
-      {sp.error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">Online payment isn&apos;t available just yet. Please contact Workbridge to subscribe.</p>}
+      {sp.error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">Online payment isn&apos;t available just yet. Please contact Worksbridge to subscribe.</p>}
       {s.pastDue && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Your last payment didn&apos;t go through. Stripe will try again — please update your payment details to avoid losing access.</p>}
       <p className="text-sm text-slate-500">Changed your mind? You have 14 days after paying to cancel for a full refund. See our <a href="/refunds" className="font-medium text-brand-600 underline">refund policy</a>.</p>
       {!ready && !s.comped && <p className="rounded-xl bg-blue-50 p-4 text-sm text-slate-700">Online payment is being set up. Your {TRIAL_DAYS}-day trial gives full access in the meantime.</p>}
@@ -75,7 +75,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               );
             })}
           </div>
-          <p className="text-xs text-slate-500">Pay by card, Apple Pay, Google Pay or Direct Debit through Stripe. Workbridge never sees your card details. Cancel any time.</p>
+          <p className="text-xs text-slate-500">Pay by card, Apple Pay, Google Pay or Direct Debit through Stripe. Worksbridge never sees your card details. Cancel any time.</p>
         </>
       )}
 

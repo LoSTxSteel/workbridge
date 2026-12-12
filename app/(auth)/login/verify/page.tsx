@@ -11,7 +11,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Enter your code</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">Open your authenticator app (e.g. Google or Microsoft Authenticator) and type the 6-digit code for Workbridge.</p>
+      <p className="mb-6 mt-1 text-sm text-slate-500">Open your authenticator app (e.g. Google or Microsoft Authenticator) and type the 6-digit code for Worksbridge.</p>
       <AuthForm
         action={verifyLoginCode.bind(null, next)}
         submitLabel="Continue"
@@ -20,7 +20,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       <form action={signOut} className="mt-6 text-center">
         <button className="text-sm font-medium text-brand-600 hover:text-brand-500">Lost your phone? Log out</button>
       </form>
-      <p className="mt-2 text-center text-xs text-slate-500">If you can&apos;t get a code, ask your business owner, or Workbridge support, to reset it.</p>
+      <p className="mt-2 text-center text-xs text-slate-500">If you can&apos;t get a code, ask your business owner, or Worksbridge support, to reset it.</p>
     </>
   );
 }

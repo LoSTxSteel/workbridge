@@ -92,7 +92,7 @@ export const RESOURCES = {
       { name: "full_name", label: "Name", type: "text", required: true, list: true },
       { name: "job_title", label: "Job title", type: "text", list: true },
       { name: "phone", label: "Telephone", type: "tel", list: true },
-      { name: "email", label: "Email", type: "email", hint: "Needed if they'll log in to Workbridge." },
+      { name: "email", label: "Email", type: "email", hint: "Needed if they'll log in to Worksbridge." },
       {
         name: "employment_status",
         label: "Employment status",
@@ -109,12 +109,10 @@ export const RESOURCES = {
         hint: "HMRC tells you which one when you verify the subcontractor. Used to work out tax to hold back on the CIS page.",
       },
       { name: "utr", label: "UTR (subcontractors)", type: "text", hint: "Their 10-digit Unique Taxpayer Reference, needed for your monthly CIS return.", pattern: { re: "^\\d{10}$", message: "UTR must be 10 digits." } },
-      { name: "pay_type", label: "Paid", type: "select", required: true, options: opts(["hourly", "Hourly"], ["daily", "Daily"]) },
-      { name: "pay_rate", label: "Pay rate (£)", type: "money" },
       { name: "start_date", label: "Start date", type: "date" },
       {
         name: "login_role",
-        label: "Workbridge login",
+        label: "Worksbridge login",
         type: "select",
         options: opts(["", "No login"], ["employee", "Employee — only the jobs they’re on"], ["manager", "Manager — jobs, customers, staff, machinery"], ["admin", "Admin — everything, including finances"]),
         hint: "They sign up at /join with the email above. Choose “No login” to remove access.",

@@ -37,7 +37,7 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
         <h1 className="text-2xl font-semibold text-slate-900">CIS (Construction Industry Scheme)</h1>
         <p className="mt-1 text-slate-600">
           When you pay a subcontractor for construction work, HMRC says you must hold back part of the labour cost as tax and pay it to HMRC for them.
-          Record payments here: Workbridge works out how much to hold back and adds up your monthly return.
+          Record payments here: Worksbridge works out how much to hold back and adds up your monthly return.
         </p>
       </div>
 

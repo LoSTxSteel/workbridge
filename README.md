@@ -1,4 +1,4 @@
-# Workbridge
+# Worksbridge
 
 **Everything your business needs. All in one place.**
 
@@ -30,8 +30,8 @@ A business management platform for construction, groundworks, civil engineering,
 
 ## Phase 2: accounts and security
 
-- **Sign up** (`/signup`) creates a business and makes you its **owner**. New businesses start as **pending** and can't use Workbridge until approved.
-- **Approvals** (`/admin`): Workbridge staff approve, reject or suspend business accounts. Only people in the `platform_admins` table can open it. The database locks every pending, rejected or suspended business out of its data.
+- **Sign up** (`/signup`) creates a business and makes you its **owner**. New businesses start as **pending** and can't use Worksbridge until approved.
+- **Approvals** (`/admin`): Worksbridge staff approve, reject or suspend business accounts. Only people in the `platform_admins` table can open it. The database locks every pending, rejected or suspended business out of its data.
 - **Log in, log out, forgot password and reset password** all work through Supabase Auth.
 - **Roles:** owner, admin, manager, employee. Only owners and admins can change the business or the team.
 - **Data separation** is enforced inside the database (Row Level Security), not just by hiding buttons.
@@ -75,7 +75,7 @@ A business management platform for construction, groundworks, civil engineering,
 ## Moving in and construction tax
 
 - **Import data** (menu → Import data): customers, employees, jobs, vehicles, machinery, renewals and finances from a CSV file or cells pasted from Excel/Google Sheets. Downloadable templates, automatic column matching (incl. Sage/Xero/QuickBooks names), UK dates, a preview before anything is saved, plain-English problems per row, and re-running the same file skips rows already added. Logins are never imported.
-- **CIS** (menu → CIS, owners/admins): set each subcontractor's CIS status and UTR on their employee page; record payments and Workbridge works out the deduction (labour only, rounded down to the penny), what to pay them, and the monthly CIS300 figures (6th–5th months, due on the 19th), with a CSV for your accountant. Submitting to HMRC is still done on HMRC's website.
+- **CIS** (menu → CIS, owners/admins): set each subcontractor's CIS status and UTR on their employee page; record payments and Worksbridge works out the deduction (labour only, rounded down to the penny), what to pay them, and the monthly CIS300 figures (6th–5th months, due on the 19th), with a CSV for your accountant. Submitting to HMRC is still done on HMRC's website.
 - **VAT reverse charge**: tick it on a quote or invoice; VAT is shown but not added to the total, and the PDF carries HMRC's wording.
 
 ## Phase 7: launch preparation
@@ -106,10 +106,10 @@ Done:
 | Professional | £59 | £590 | 20 | + quotes, invoices, reports, CSV exports |
 | Business | £99 | £990 | Unlimited | + priority support |
 
-- **14-day free trial**, starting when Workbridge approves the business. Prices exclude VAT; yearly = 2 months free.
+- **14-day free trial**, starting when Worksbridge approves the business. Prices exclude VAT; yearly = 2 months free.
 - Enforced in the database: when a trial ends or a subscription is cancelled, the business's data is locked (owners can still reach **Plan & billing**); Starter can't create quotes/invoices and is limited to 5 staff, Professional to 20. A failed payment gets a grace period while Stripe retries.
-- Workbridge admins can give a business **free access** from `/admin` (your own business has it).
-- Payments go through **Stripe Checkout** (card, Apple Pay, Google Pay, and UK Direct Debit once enabled). Customers manage or cancel in Stripe's billing portal. Stripe tells Workbridge about changes through `/api/stripe/webhook`, and every message is signature-checked.
+- Worksbridge admins can give a business **free access** from `/admin` (your own business has it).
+- Payments go through **Stripe Checkout** (card, Apple Pay, Google Pay, and UK Direct Debit once enabled). Customers manage or cancel in Stripe's billing portal. Stripe tells Worksbridge about changes through `/api/stripe/webhook`, and every message is signature-checked.
 
 **To switch on payments** (in Stripe, then Netlify → Site configuration → Environment variables):
 1. Create the 3 products with a monthly and a yearly GBP price each (6 prices).
@@ -129,7 +129,7 @@ Done:
 | `app/auth/confirm/route.ts` | Where links in emails land |
 | `lib/supabase/` | The connection to the database |
 | `proxy.ts` | Keeps people logged in by renewing their session |
-| `app/admin/` | Workbridge staff page for approving business accounts |
+| `app/admin/` | Worksbridge staff page for approving business accounts |
 | `supabase/` | Database changes and the security test |
 | `components/` | The building blocks of the dashboard (panels, cards, badges) |
 | `lib/demo-data.ts` | The pretend business data |

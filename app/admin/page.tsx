@@ -32,8 +32,8 @@ type Row = {
 
 const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
 
-// Workbridge staff only: approve, reject or suspend business accounts.
-export const metadata = { title: "Admin · Workbridge", robots: { index: false } };
+// Worksbridge staff only: approve, reject or suspend business accounts.
+export const metadata = { title: "Admin · Worksbridge", robots: { index: false } };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!(await getCurrentMember())) redirect("/admin/login");
@@ -61,7 +61,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="mb-6 flex items-center gap-3">
         <Logo />
         <div className="flex-1">
-          <h1 className="text-xl font-bold text-slate-900">Workbridge admin</h1>
+          <h1 className="text-xl font-bold text-slate-900">Worksbridge admin</h1>
           <p className="text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
         </div>
         <form action={signOut}>

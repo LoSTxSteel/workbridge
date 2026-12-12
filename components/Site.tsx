@@ -9,7 +9,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-card">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5"><Logo /><span className="text-xl font-extrabold tracking-tight text-slate-900">workbridge</span></Link>
+        <Link href="/" className="flex items-center gap-2.5"><Logo /><span className="text-xl font-extrabold tracking-tight text-slate-900">worksbridge</span></Link>
         <nav className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2" aria-label="Website">
           <Link href="/pricing" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">Prices</Link>
           {loggedIn ? (
@@ -31,7 +31,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-slate-200 bg-card">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm text-slate-500 sm:px-6">
-        <span className="flex items-center gap-2"><Logo /> Workbridge, for groundworks and trade businesses in the UK</span>
+        <span className="flex items-center gap-2"><Logo /> Worksbridge, for groundworks and trade businesses in the UK</span>
         <nav className="ml-auto flex gap-5" aria-label="Legal">
           <Link href="/pricing" className="hover:text-slate-800">Prices</Link>
           <Link href="/terms" className="hover:text-slate-800">Terms</Link>

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
-export const metadata = { title: "Prices — Workbridge" };
+export const metadata = { title: "Prices — Worksbridge" };
 
 export default function PricingPage() {
   return (

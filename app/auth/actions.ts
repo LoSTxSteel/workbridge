@@ -80,7 +80,7 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   redirect(aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" ? "/login/verify" : "/dashboard");
 }
 
-/** Workbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
+/** Worksbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
 export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState> {
   const values = { email: text(fd, "email").toLowerCase() };
   if (!EMAIL.test(values.email)) return { error: "Please enter a valid email address.", values };
@@ -92,7 +92,7 @@ export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState>
   const { error: notAdmin } = await supabase.rpc("businesses_for_review"); // the database decides who's an admin
   if (notAdmin) {
     await supabase.auth.signOut();
-    return { error: "This account isn't a Workbridge admin.", values };
+    return { error: "This account isn't a Worksbridge admin.", values };
   }
   redirect("/admin");
 }
@@ -103,7 +103,7 @@ export async function forgotPassword(_: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset-password` });
   // Same reply whether or not the account exists, so nobody can use this form to check who has an account.
-  return { message: "If that email has a Workbridge account, we've sent a link to reset the password. Open it on this device." };
+  return { message: "If that email has a Worksbridge account, we've sent a link to reset the password. Open it on this device." };
 }
 
 export async function updatePassword(_: FormState, fd: FormData): Promise<FormState> {

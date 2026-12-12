@@ -18,14 +18,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const business = me.member?.business;
   if (!business) {
-    return <Notice title="You're not part of a business yet">You&apos;re logged in as {me.email}. Ask your employer to add you to their Workbridge account, then log in again.</Notice>;
+    return <Notice title="You're not part of a business yet">You&apos;re logged in as {me.email}. Ask your employer to add you to their Worksbridge account, then log in again.</Notice>;
   }
   // The database also blocks all business data until approval; this screen just explains why.
   if (business.status === "pending") {
-    return <Notice title="Your account is awaiting approval">Thanks for signing up {business.name}. Our team is reviewing your account and you&apos;ll be able to use Workbridge as soon as it&apos;s approved.</Notice>;
+    return <Notice title="Your account is awaiting approval">Thanks for signing up {business.name}. Our team is reviewing your account and you&apos;ll be able to use Worksbridge as soon as it&apos;s approved.</Notice>;
   }
   if (business.status !== "active") {
-    return <Notice title="This account isn't active">The Workbridge account for {business.name} is {business.status}. Please contact Workbridge support if you think this is a mistake.</Notice>;
+    return <Notice title="This account isn't active">The Worksbridge account for {business.name} is {business.status}. Please contact Worksbridge support if you think this is a mistake.</Notice>;
   }
 
   const role = me.member!.role;
@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Trial over or subscription ended: the database already hides the data; here we explain and point to billing.
   if (!billing.ok && !path.startsWith("/billing") && !path.startsWith("/account")) {
     if (role !== "owner" && role !== "admin") {
-      return <Notice title="Workbridge is paused for your business">{business.name}&apos;s subscription needs renewing. Please ask the business owner to choose a plan.</Notice>;
+      return <Notice title="Worksbridge is paused for your business">{business.name}&apos;s subscription needs renewing. Please ask the business owner to choose a plan.</Notice>;
     }
     redirect("/billing");
   }

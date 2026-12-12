@@ -80,7 +80,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Step 1 · Columns Workbridge understands</h2>
+        <h2 className="font-semibold text-slate-900">Step 1 · Columns Worksbridge understands</h2>
         <p className="mt-1 text-sm text-slate-600">Your columns don&apos;t need to be in this order, and common other names work too (e.g. &ldquo;Mobile&rdquo; for Telephone). Dates like 31/01/2026 are fine. Extra columns are ignored.</p>
         <ul className="mt-3 flex flex-wrap gap-2 text-xs">
           {fields.map((f) => (

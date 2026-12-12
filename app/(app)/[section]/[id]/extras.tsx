@@ -193,11 +193,11 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <Card title="Workbridge login">
+      <Card title="Worksbridge login">
         {employee.user_id ? (
           <div className="text-sm text-slate-600">
             <p><Badge tone="green">Has a login</Badge> They log in with <strong className="text-slate-900">{String(employee.email)}</strong> as <strong className="text-slate-900">{String(employee.login_role)}</strong>.</p>
-            <p className="mt-1 text-xs text-slate-500">To remove access, set &ldquo;Workbridge login&rdquo; to &ldquo;No login&rdquo; below and save.</p>
+            <p className="mt-1 text-xs text-slate-500">To remove access, set &ldquo;Worksbridge login&rdquo; to &ldquo;No login&rdquo; below and save.</p>
             {(role === "owner" || role === "admin") && <ResetTwoFactorButton employeeId={employeeId} />}
           </div>
         ) : !employee.email ? (
@@ -244,7 +244,7 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
         </ul>
         <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
           <strong className="text-slate-900">Green</strong> = valid · <strong className="text-amber-600">Amber</strong> = expires within 7 days ·{" "}
-          <strong className="text-red-600">Red</strong> = expired. Workbridge reminds you before each expiry date (30, 14, 7, 3 and 1 days before, unless you change it on the Reminders page).
+          <strong className="text-red-600">Red</strong> = expired. Worksbridge reminds you before each expiry date (30, 14, 7, 3 and 1 days before, unless you change it on the Reminders page).
         </p>
         {isAdmin(role) && (
           <form action={addCertificate.bind(null, employeeId)} className="mt-5 space-y-4 border-t border-slate-100 pt-5">

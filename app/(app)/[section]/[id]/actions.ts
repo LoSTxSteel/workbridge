@@ -80,7 +80,7 @@ export async function inviteEmployee(employeeId: string, _: LoginState, fd: Form
     data: { full_name: e.full_name },
   });
   if (error) {
-    if (/registered|exists/i.test(error.message)) return { error: "That email already has a Workbridge account. Ask them to log in: once they've confirmed their email they're connected to your business automatically." };
+    if (/registered|exists/i.test(error.message)) return { error: "That email already has a Worksbridge account. Ask them to log in: once they've confirmed their email they're connected to your business automatically." };
     if (/rate limit/i.test(error.message)) return { error: "Too many emails sent in the last hour. Please try again later." };
     return { error: "Couldn't send the invite. Please check the email address." };
   }

@@ -144,7 +144,7 @@ function ComingSoon({ section }: { section: string }) {
         <Hammer className="h-6 w-6" aria-hidden />
       </span>
       <h1 className="mt-4 text-xl font-semibold text-slate-900">{label}</h1>
-      <p className="mt-2 text-sm text-slate-500">This section is being built and arrives in {phase} of the Workbridge roadmap.</p>
+      <p className="mt-2 text-sm text-slate-500">This section is being built and arrives in {phase} of the Worksbridge roadmap.</p>
       <Link href="/dashboard" className="mt-6 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
         Back to dashboard
       </Link>

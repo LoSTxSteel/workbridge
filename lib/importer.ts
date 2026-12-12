@@ -22,8 +22,6 @@ const ALIASES: Record<string, string[]> = {
   full_name: ["name", "employee", "employee name", "full name", "worker", "operative"],
   job_title: ["role", "position", "trade", "title"],
   employment_status: ["status", "employment", "type", "employment type"],
-  pay_type: ["paid", "pay basis", "pay period"],
-  pay_rate: ["rate", "pay", "hourly rate", "day rate", "daily rate", "wage"],
   start_date: ["start", "started", "date started", "hire start", "from"],
   name: ["job", "job name", "project", "project name", "what", "item", "description"],
   customer_id: ["customer", "client", "customer name", "client name"],
@@ -235,7 +233,6 @@ function defaultFor(f: Field): string {
   const d: Record<string, string> = {
     status: f.options?.some((o) => o.value === "planned") ? "planned" : f.options?.some((o) => o.value === "paid") ? "paid" : "",
     employment_status: "employed",
-    pay_type: "hourly",
     rate_period: "day",
     category: f.options?.some((o) => o.value === "Other") ? "Other" : "",
     direction: "",

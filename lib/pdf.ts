@@ -55,7 +55,7 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
 export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${d.kind === "quote" ? "Quote" : "Invoice"} ${d.number}`);
-  pdf.setCreator("Workbridge");
+  pdf.setCreator("Worksbridge");
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   let page: PDFPage = pdf.addPage([A4.w, A4.h]);

@@ -3,7 +3,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 const TABLES = [
   "businesses", "members", "customers", "jobs", "job_assignments", "employees", "employee_certificates", "hires", "transactions",
-  "time_entries", "vehicles", "renewals", "reminder_settings", "notifications", "documents", "document_lines", "document_payments", "audit_log",
+  "vehicles", "renewals", "reminder_settings", "notifications", "documents", "document_lines", "document_payments", "audit_log",
 ];
 
 // UK GDPR data portability: owners and admins can download everything stored for their business.
@@ -19,7 +19,7 @@ export async function GET() {
   return new NextResponse(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="workbridge-export-${new Date().toISOString().slice(0, 10)}.json"`,
+      "Content-Disposition": `attachment; filename="worksbridge-export-${new Date().toISOString().slice(0, 10)}.json"`,
       "Cache-Control": "private, no-store",
     },
   });

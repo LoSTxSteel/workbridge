@@ -25,7 +25,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
     <nav className="flex h-full flex-col border-r border-slate-200 bg-card text-slate-700" aria-label="Main menu">
       <div className="flex h-16 items-center gap-2.5 px-5">
         <Logo />
-        <span className="text-[19px] font-extrabold tracking-tight text-slate-900">workbridge</span>
+        <span className="text-[19px] font-extrabold tracking-tight text-slate-900">worksbridge</span>
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((g) => (
@@ -100,7 +100,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </button>
         <div className="flex items-center gap-2 lg:hidden">
           <Logo />
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">workbridge</span>
+          <span className="text-lg font-extrabold tracking-tight text-slate-900">worksbridge</span>
         </div>
         <p className="hidden truncate text-sm font-medium text-slate-700 lg:block">{user.businessName}</p>
         <div className="ml-auto flex items-center gap-2">

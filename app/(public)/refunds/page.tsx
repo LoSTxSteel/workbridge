@@ -1,7 +1,7 @@
 import { LEGAL, legalName } from "@/lib/legal";
 import { TRIAL_DAYS } from "@/lib/plans";
 
-export const metadata = { title: "Refund policy · Workbridge" };
+export const metadata = { title: "Refund policy · Worksbridge" };
 
 export default function RefundsPage() {
   const d = LEGAL.refundDays;
@@ -9,7 +9,7 @@ export default function RefundsPage() {
     <>
       <h1>Refund policy</h1>
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
-      <p>We want you to be sure Workbridge is right for your business. As well as the {TRIAL_DAYS}-day free trial, you get <strong>{d} days to change your mind</strong> after you pay.</p>
+      <p>We want you to be sure Worksbridge is right for your business. As well as the {TRIAL_DAYS}-day free trial, you get <strong>{d} days to change your mind</strong> after you pay.</p>
 
       <h2>Your {d}-day money-back guarantee</h2>
       <p>If you cancel within {d} days of your first payment for a plan, we&apos;ll refund that payment in full. No questions, no forms.</p>
@@ -26,7 +26,7 @@ export default function RefundsPage() {
       </ul>
 
       <h2>How to ask for a refund</h2>
-      <p>Email <strong>{LEGAL.email}</strong> or use the chat on our website, from the email address on your Workbridge account, and tell us your business name. That&apos;s all we need.</p>
+      <p>Email <strong>{LEGAL.email}</strong> or use the chat on our website, from the email address on your Worksbridge account, and tell us your business name. That&apos;s all we need.</p>
       <p>We&apos;ll confirm within 2 working days. Refunds go back to the card or bank account you paid with, through our payment provider Stripe, and normally arrive within 5 to 10 working days depending on your bank.</p>
 
       <h2>What happens to your account</h2>
@@ -36,7 +36,7 @@ export default function RefundsPage() {
       <p>We may refuse a refund where an account has broken our <a href="/terms" className="text-brand-600 underline">terms of service</a>, for example through misuse or fraud, or where the same business has already had a refund.</p>
 
       <h2>Your legal rights</h2>
-      <p>This policy is on top of your legal rights. If Workbridge doesn&apos;t work as described, you may be entitled to more, whatever this policy says.</p>
+      <p>This policy is on top of your legal rights. If Worksbridge doesn&apos;t work as described, you may be entitled to more, whatever this policy says.</p>
 
       <h2>Questions</h2>
       <p>{legalName()}. Email {LEGAL.email}.</p>

@@ -14,7 +14,7 @@ export async function startTwoFactor(): Promise<{ factorId: string; qr: string; 
   const { data: list } = await supabase.auth.mfa.listFactors();
   // Clear any half-finished setup so a fresh one can start.
   for (const f of list?.all ?? []) if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Workbridge ${Date.now()}`, issuer: "Workbridge" });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Worksbridge ${Date.now()}`, issuer: "Worksbridge" });
   if (error || !data) return { error: "Couldn't start two-step verification. Please try again." };
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }

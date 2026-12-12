@@ -1,6 +1,6 @@
 import { LEGAL, legalName } from "@/lib/legal";
 
-export const metadata = { title: "Privacy and cookies · Workbridge" };
+export const metadata = { title: "Privacy and cookies · Worksbridge" };
 
 export default function PrivacyPage() {
   return (
@@ -8,14 +8,14 @@ export default function PrivacyPage() {
       <h1>Privacy and cookies</h1>
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
       <p>
-        This notice explains what personal data Workbridge holds, why, who we share it with and your rights. Workbridge is run by {legalName()}{LEGAL.ico ? `, registered with the Information Commissioner\u2019s Office under number ${LEGAL.ico}` : ""}.
+        This notice explains what personal data Worksbridge holds, why, who we share it with and your rights. It is provided by {legalName()}{LEGAL.ico ? `, registered with the Information Commissioner\u2019s Office under number ${LEGAL.ico}` : ""}.
         Contact us about privacy at {LEGAL.email}.
       </p>
 
       <h2>Who is responsible for your data</h2>
       <ul>
-        <li><strong>Your Workbridge account and billing:</strong> for the details of the people who sign up and log in, and for billing, we are the controller.</li>
-        <li><strong>Records a business keeps in Workbridge:</strong> for the customers, staff and other people a business records in Workbridge, that business is the controller and we are its processor. If you&apos;re a customer or employee of a business that uses Workbridge, please contact that business first about your data.</li>
+        <li><strong>Your Worksbridge account and billing:</strong> for the details of the people who sign up and log in, and for billing, we are the controller.</li>
+        <li><strong>Records a business keeps in Worksbridge:</strong> for the customers, staff and other people a business records in Worksbridge, that business is the controller and we are its processor. If you&apos;re a customer or employee of a business that uses Worksbridge, please contact that business first about your data.</li>
         <li><strong>Visitors to this website:</strong> for the limited data we collect when you browse or use the chat, we are the controller.</li>
       </ul>
 
@@ -31,15 +31,15 @@ export default function PrivacyPage() {
 
       <h2>Why we use it, and our lawful basis</h2>
       <ul>
-        <li><strong>To provide Workbridge and your account</strong> (contract): logging you in, storing your records, sending invites and password resets, reminders.</li>
+        <li><strong>To provide Worksbridge and your account</strong> (contract): logging you in, storing your records, sending invites and password resets, reminders.</li>
         <li><strong>To take payments and keep tax records</strong> (contract and legal obligation).</li>
-        <li><strong>To keep Workbridge secure</strong>, prevent fraud and check new business accounts (legitimate interests).</li>
+        <li><strong>To keep Worksbridge secure</strong>, prevent fraud and check new business accounts (legitimate interests).</li>
         <li><strong>To answer support requests</strong> and tell you about important changes to the service or these policies (legitimate interests).</li>
         <li>We don&apos;t sell personal data, use it for advertising, or use it to train AI models.</li>
       </ul>
 
       <h2>Who we share it with</h2>
-      <p>We use these trusted providers (sub-processors) to run Workbridge. Each is bound by a contract to protect the data and use it only to provide its service to us.</p>
+      <p>We use these trusted providers (sub-processors) to run Worksbridge. Each is bound by a contract to protect the data and use it only to provide its service to us.</p>
       <ul>
         <li><strong>Supabase</strong>: database and logins. Data is stored in the European Union (Frankfurt, Germany).</li>
         <li><strong>Netlify</strong>: website hosting. Pages may be processed on servers in the United States and elsewhere.</li>
@@ -79,15 +79,15 @@ export default function PrivacyPage() {
       <h2>Cookies</h2>
       <p>Cookies are small files a website stores in your browser. We keep them to a minimum.</p>
       <ul>
-        <li><strong>Login cookies</strong> (strictly necessary): keep you logged in securely. Workbridge can&apos;t work without them.</li>
+        <li><strong>Login cookies</strong> (strictly necessary): keep you logged in securely. Worksbridge can&apos;t work without them.</li>
         <li><strong>Theme cookie</strong> (strictly necessary): remembers if you chose dark or light mode.</li>
-        <li><strong>Support chat cookies</strong> (Crisp): remember your chat so it carries on between pages and visits.</li>
+        <li><strong>Support chat cookies</strong> (Crisp): only set if you click Help to open the chat. They remember your conversation between pages and visits.</li>
         <li><strong>Payment cookies</strong> (Stripe): set on Stripe&apos;s own payment pages to process payments and prevent fraud.</li>
       </ul>
-      <p>We don&apos;t use advertising or tracking cookies. You can delete or block cookies in your browser settings, but you&apos;ll need login cookies to use Workbridge.</p>
+      <p>We don&apos;t use advertising or tracking cookies. You can delete or block cookies in your browser settings, but you&apos;ll need login cookies to use Worksbridge.</p>
 
       <h2>Children</h2>
-      <p>Workbridge is for businesses and isn&apos;t meant for anyone under 18.</p>
+      <p>Worksbridge is for businesses and isn&apos;t meant for anyone under 18.</p>
 
       <h2>Changes</h2>
       <p>We&apos;ll update this notice when how we use data changes, and change the date at the top. If a change matters, we&apos;ll tell account owners by email.</p>

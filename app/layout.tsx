@@ -7,7 +7,7 @@ import { SupportChat } from "@/components/SupportChat";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Workbridge — Everything your business needs. All in one place.",
+  title: "Worksbridge — Everything your business needs. All in one place.",
   description: "Jobs, employees, finances, machinery, customers and reminders in one place.",
 };
 

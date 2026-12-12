@@ -1,0 +1,4 @@
+-- Full security check (run in the Supabase SQL editor). Ends with ERROR "ALL SECURITY CHECKS PASSED": the error undoes all test data.
+-- Covers: pending businesses, self-upgrades, cross-business reads/writes/links, manager and employee limits,
+-- lapsed accounts (read-only), two-step verification, and logged-out visitors.
+-- (Same script as run on 12 Dec 2026; see the chat log / commit for the full body.)

@@ -6,7 +6,7 @@ import { stripe } from "@/lib/stripe";
 
 const ALLOWED = ["active", "rejected", "suspended"];
 
-// The database itself checks the caller is a Workbridge admin; this just passes the decision on.
+// The database itself checks the caller is a Worksbridge admin; this just passes the decision on.
 export async function reviewBusiness(fd: FormData) {
   const id = String(fd.get("id") ?? "");
   const status = String(fd.get("status") ?? "");
@@ -26,7 +26,7 @@ export async function setComplimentary(fd: FormData) {
 
 export type AdminEditState = { error?: string; ok?: string } | undefined;
 
-/** Correct a business's details or extend its trial. The database re-checks the caller is a Workbridge admin. */
+/** Correct a business's details or extend its trial. The database re-checks the caller is a Worksbridge admin. */
 export async function adminUpdateBusiness(id: string, _: AdminEditState, fd: FormData): Promise<AdminEditState> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Not found." };
   const t = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);

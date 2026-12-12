@@ -1,4 +1,4 @@
-// Workbridge subscription plans. Prices exclude VAT. Yearly = 10 x monthly (2 months free).
+// Worksbridge subscription plans. Prices exclude VAT. Yearly = 10 x monthly (2 months free).
 // The database enforces the same limits (staff numbers, quotes & invoices) — see the billing migration.
 
 export type PlanKey = "starter" | "professional" | "business";
@@ -32,7 +32,7 @@ export const TRIAL_DAYS = 14;
 
 export type Billing = { plan: string; billing_status: string; trial_ends_at: string | null; current_period_end?: string | null; billing_interval?: string | null };
 
-/** Where a business stands: can it use Workbridge, and what should we tell the owner? */
+/** Where a business stands: can it use Worksbridge, and what should we tell the owner? */
 export function billingState(b: Billing, now = new Date()) {
   const trialLeft = b.trial_ends_at ? Math.ceil((new Date(b.trial_ends_at).getTime() - now.getTime()) / 86_400_000) : null;
   const inTrial = b.billing_status === "trialing" && trialLeft !== null && trialLeft > 0;

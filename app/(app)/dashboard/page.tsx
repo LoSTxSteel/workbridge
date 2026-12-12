@@ -33,7 +33,7 @@ export default async function DashboardPage() {
 
       {brandNew && (
         <section className="rounded-xl border border-slate-200 border-l-4 border-l-hivis bg-card p-5">
-          <h2 className="font-semibold text-slate-900">Welcome to Workbridge</h2>
+          <h2 className="font-semibold text-slate-900">Welcome to Worksbridge</h2>
           <p className="mt-1 text-sm text-slate-600">Add a few records and this dashboard fills itself in. A good order to start:</p>
           <ol className="mt-3 flex flex-wrap gap-2 text-sm">
             {[["/customers/new", "1. Add a customer"], ["/jobs/new", "2. Add a job"], ["/employees/new", "3. Add your team"], ["/machinery/new", "4. Record machinery hire"], ...(seesFinances ? [["/finances/new", "5. Record income or a cost"]] : [])].map(([href, label]) => (
