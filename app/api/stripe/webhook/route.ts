@@ -9,7 +9,7 @@ type Sub = { id: string; customer: string; status: string; metadata?: { business
 // Every message is checked against the webhook secret before anything changes.
 export async function POST(request: Request) {
   const raw = await request.text();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^["']|["']$/g, ""); // stray spaces/quotes from pasting break the header
   // Server-only admin connection: this message comes from Stripe, not from a logged-in user.
   const db = serviceKey ? createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } }) : null;
   // Short diagnostic note per message (no card or personal details).
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
     }
   } catch (e) {
     await log("error", event.type, String(e));
-    return new NextResponse("Error", { status: 500 }); // Stripe will retry
+    console.error("webhook error:", event.type, String(e));
+    return new NextResponse(`Error: ${String(e).slice(0, 200)}`, { status: 500 }); // Stripe will retry; message shows in Stripe's delivery log
   }
   await log("ok", event.type);
   return NextResponse.json({ received: true });
