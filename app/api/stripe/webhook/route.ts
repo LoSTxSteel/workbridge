@@ -14,7 +14,9 @@ export async function POST(request: Request) {
   const db = serviceKey ? createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } }) : null;
   // Short diagnostic note per message (no card or personal details).
   const log = async (outcome: string, event_type?: string, detail?: string) => {
-    await db?.from("webhook_log").insert({ outcome, event_type, detail: detail?.slice(0, 500) });
+    if (!db) return console.error("webhook: SUPABASE_SERVICE_ROLE_KEY not set", outcome, event_type);
+    const { error } = await db.from("webhook_log").insert({ outcome, event_type, detail: detail?.slice(0, 500) });
+    if (error) console.error("webhook: database rejected the service key or insert:", error.message, "|", outcome, event_type, detail);
   };
   const header = request.headers.get("stripe-signature");
   if (!verifyStripeSignature(raw, header, process.env.STRIPE_WEBHOOK_SECRET ?? "")) {
