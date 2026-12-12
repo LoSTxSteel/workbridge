@@ -81,7 +81,7 @@ export function DeleteButton({ action, what }: { action: () => Promise<{ error?:
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-red-600 hover:text-red-700">Delete this {what}</summary>
+      <summary className="inline-flex cursor-pointer list-none items-center rounded-lg border border-red-300 px-3 py-2 font-medium text-red-600 hover:bg-red-50">Delete this {what}</summary>
       <form action={formAction} className="mt-2 flex items-center gap-3">
         <span className="text-slate-600">This can&apos;t be undone.</span>
         <button disabled={pending} className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-500 disabled:opacity-60">

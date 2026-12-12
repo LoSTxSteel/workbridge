@@ -103,16 +103,12 @@ export default async function SectionPage({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.map((row) => (
-                <tr key={String(row.id)} className="hover:bg-slate-50">
+                <tr key={String(row.id)} className="cursor-pointer hover:bg-slate-50">
                   {cols.map((f, i) => (
                     <td key={f.name} className={`px-4 py-3 text-slate-600 ${f.type === "money" ? "whitespace-nowrap text-right font-medium text-slate-900" : ""}`}>
-                      {i === 0 ? (
-                        <Link href={`/${section}/${row.id}`} className="font-medium text-slate-900 hover:text-brand-600">
-                          {display(f, row)}
-                        </Link>
-                      ) : (
-                        display(f, row)
-                      )}
+                      <Link href={`/${section}/${row.id}`} tabIndex={i === 0 ? undefined : -1} className={`block ${i === 0 ? "font-medium text-slate-900 hover:text-brand-600" : ""}`}>
+                        {display(f, row)}
+                      </Link>
                     </td>
                   ))}
                 </tr>
