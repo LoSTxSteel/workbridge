@@ -15,7 +15,7 @@ export function SupportChat() {
     w.$crisp ??= []; // Crisp reads queued commands from here once it loads
     w.CRISP_WEBSITE_ID = CRISP_WEBSITE_ID;
   }
-  return <Script src="https://client.crisp.chat/l.js" strategy="lazyOnload" />;
+  return <Script src="https://client.crisp.chat/l.js" strategy="afterInteractive" />;
 }
 
 /** Tells Crisp who's chatting, so support doesn't have to ask. Only used on logged-in pages. */
