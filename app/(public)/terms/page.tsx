@@ -1,4 +1,4 @@
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, legalName } from "@/lib/legal";
 import { TRIAL_DAYS } from "@/lib/plans";
 
 export const metadata = { title: "Terms of service · Workbridge" };
@@ -11,7 +11,7 @@ export default function TermsPage() {
       <h1>Terms of service</h1>
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
       <p>
-        These terms are an agreement between {LEGAL.company} (company number {LEGAL.number}, registered office {LEGAL.address}) (&ldquo;we&rdquo;, &ldquo;us&rdquo;)
+        These terms are an agreement between {legalName()} (&ldquo;we&rdquo;, &ldquo;us&rdquo;)
         and the business that signs up for Workbridge (&ldquo;you&rdquo;). By creating an account you accept these terms on behalf of your business.
         Please also read our <a href="/privacy" className={a}>privacy and cookies notice</a> and <a href="/refunds" className={a}>refund policy</a>.
       </p>
@@ -113,7 +113,7 @@ export default function TermsPage() {
       </ul>
 
       <h2>15. Contact</h2>
-      <p>{LEGAL.company}, {LEGAL.address}. Email {LEGAL.email}.</p>
+      <p>{legalName()}. Email {LEGAL.email}.</p>
     </>
   );
 }

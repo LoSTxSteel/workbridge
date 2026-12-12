@@ -1,4 +1,4 @@
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, legalName } from "@/lib/legal";
 import { TRIAL_DAYS } from "@/lib/plans";
 
 export const metadata = { title: "Refund policy · Workbridge" };
@@ -39,7 +39,7 @@ export default function RefundsPage() {
       <p>This policy is on top of your legal rights. If Workbridge doesn&apos;t work as described, you may be entitled to more, whatever this policy says.</p>
 
       <h2>Questions</h2>
-      <p>{LEGAL.company}, {LEGAL.address}. Email {LEGAL.email}.</p>
+      <p>{legalName()}. Email {LEGAL.email}.</p>
     </>
   );
 }
