@@ -12,6 +12,7 @@ import {
   Settings,
   Tractor,
   Truck,
+  Upload,
   Users,
 } from "lucide-react";
 import type { Role } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export const NAV = [
   { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS },
   { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
   { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS },
+  { href: "/import", label: "Import data", icon: Upload, roles: STAFF },
   { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS },
 ];
 

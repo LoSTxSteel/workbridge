@@ -1,0 +1,30 @@
+import { toCsv } from "@/lib/csv";
+import { IMPORTABLE, importFields } from "@/lib/importer";
+import { RESOURCES, type Field, type SectionKey } from "@/lib/resources";
+
+// Example values so people can see the format each column wants.
+const EXAMPLE: Record<string, string> = {
+  company_name: "Acme Groundworks Ltd", contact_name: "Jo Smith", phone: "07700 900123", email: "jo@example.co.uk", address: "1 High Street, Leeds, LS1 1AA",
+  full_name: "Sam Taylor", job_title: "Plant operator", employment_status: "Employed", pay_type: "Hourly", pay_rate: "18.50",
+  name: "New driveway", customer_id: "Acme Groundworks Ltd", site_address: "22 Oak Lane, Leeds", status: "Planned", value: "12500",
+  registration: "AB12 CDE", make_model: "Ford Transit Custom", machine: "8T excavator", machine_type: "Excavator", supplier: "Plant Hire Ltd",
+  reference: "HIRE-1042", job_id: "New driveway", rate: "180", rate_period: "Day", category: "Business insurance", provider: "Insurer Ltd",
+  direction: "Money out", amount: "45.20", description: "Diesel",
+};
+
+function example(f: Field, section: SectionKey): string {
+  if (section === "finances" && f.name === "category") return "Fuel";
+  if (section === "finances" && f.name === "status") return "Paid";
+  if (f.type === "date") return f.required || f.list ? "31/01/2026" : "";
+  return EXAMPLE[f.name] ?? "";
+}
+
+export async function GET(_: Request, { params }: { params: Promise<{ section: string }> }) {
+  const { section } = await params;
+  if (!IMPORTABLE.includes(section as SectionKey)) return new Response("Not found", { status: 404 });
+  const fields = importFields(RESOURCES[section as SectionKey]);
+  const csv = toCsv(fields.map((f) => f.label), [fields.map((f) => example(f, section as SectionKey))]);
+  return new Response(csv, {
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="workbridge-${section}-template.csv"` },
+  });
+}

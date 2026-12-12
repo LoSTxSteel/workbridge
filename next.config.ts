@@ -15,6 +15,7 @@ const version = `v${new Date().toISOString().slice(0, 10).replaceAll("-", ".")}-
 
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "4mb" } }, // spreadsheet imports (up to 2,000 rows)
   env: { NEXT_PUBLIC_APP_VERSION: version },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

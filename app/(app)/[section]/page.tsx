@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Hammer, Plus, Search } from "lucide-react";
+import { Hammer, Plus, Search, Upload } from "lucide-react";
+import { IMPORTABLE } from "@/lib/importer";
 import { COMING_IN, NAV } from "@/lib/nav";
 import { getResource, selectFor } from "@/lib/resources";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
@@ -42,9 +43,16 @@ export default async function SectionPage({
           </p>
         </div>
         {canEdit && (
-          <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
-            <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
-          </Link>
+          <div className="flex gap-2">
+            {IMPORTABLE.includes(section as never) && (
+              <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-4 w-4" aria-hidden /> Import
+              </Link>
+            )}
+            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
+              <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
+            </Link>
+          </div>
         )}
       </div>
 
@@ -71,6 +79,11 @@ export default async function SectionPage({
             <Link href={`/${section}/new`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
               Add your first {r.singular}
             </Link>
+          )}
+          {canEdit && !term && IMPORTABLE.includes(section as never) && (
+            <p className="mt-1 text-sm text-slate-500">
+              Already have them in a spreadsheet? <Link href={`/import?section=${section}`} className="font-medium text-brand-600 hover:text-brand-500">Import them</Link>
+            </p>
           )}
         </div>
       ) : (
