@@ -38,7 +38,7 @@ export function validate(fields: Field[], get: (name: string) => string | null):
 
     if (f.pattern) {
       const v = raw.replace(/\s/g, "");
-      if (!f.pattern.re.test(v)) return { error: `${f.label}: ${f.pattern.message}` };
+      if (!new RegExp(f.pattern.re).test(v)) return { error: `${f.label}: ${f.pattern.message}` };
       row[f.name] = v;
       continue;
     }

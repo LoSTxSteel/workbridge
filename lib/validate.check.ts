@@ -27,4 +27,10 @@ const emp = validate(RESOURCES.employees.fields, (n) => ({ full_name: "Sam", emp
 assert.ok("row" in emp && emp.row.email === "sam@example.com" && emp.row.login_role === null);
 assert.ok("error" in validate(RESOURCES.employees.fields, (n) => ({ full_name: "Sam", employment_status: "employed", pay_type: "hourly", login_role: "owner" })[n] ?? null), "nobody can be made owner from a form");
 
+// Field settings are sent to the browser form, so they must be plain data (no RegExp, functions or classes).
+for (const r of Object.values(RESOURCES)) assert.deepEqual(JSON.parse(JSON.stringify(r.fields)), r.fields, `${r.title} fields must be plain data`);
+const empFields = RESOURCES.employees.fields;
+const sub = { full_name: "Sam", employment_status: "subcontractor", pay_type: "daily" } as Record<string, string>;
+assert.ok("row" in validate(empFields, (n) => ({ ...sub, utr: "12345 67890" })[n] ?? null), "UTR with a space is fine");
+assert.ok("error" in validate(empFields, (n) => ({ ...sub, utr: "123" })[n] ?? null), "short UTR refused");
 console.log("validation checks passed");
