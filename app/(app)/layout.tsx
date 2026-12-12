@@ -30,6 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const role = me.member!.role;
   const billing = billingState(business);
   const path = (await headers()).get("x-pathname") ?? "/";
+  // First login: the owner must give the business's contact, company and VAT details before anything else.
+  if (role === "owner" && !business.setup_completed_at && !path.startsWith("/setup") && !path.startsWith("/account")) redirect("/setup");
   // Trial over or subscription ended: the database already hides the data; here we explain and point to billing.
   if (!billing.ok && !path.startsWith("/billing") && !path.startsWith("/account")) {
     if (role !== "owner" && role !== "admin") {
