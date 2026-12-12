@@ -208,35 +208,71 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
           </p>
         )}
       </Card>
-      <Card title="Qualifications and training" subtitle="Expiry dates feed the reminders on the dashboard" className="lg:col-span-2">
+      <Card title="Qualifications and training" subtitle="Cards, certificates and courses this person holds" className="lg:col-span-2">
         <ul className="divide-y divide-slate-100">
-          {certs.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0">
-                <span className="block truncate font-medium text-slate-900">{c.name}</span>
-                <span className="text-xs capitalize text-slate-500">{c.kind}{c.expires_on && ` · expires ${formatDate(toDate(c.expires_on))}`}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                {c.expires_on && <Badge tone={URGENCY_TONE[urgency(toDate(c.expires_on), today)]}>{dueLabel(toDate(c.expires_on), today).replace("Due", "Expires").replace("Overdue by", "Expired")}</Badge>}
-                {isAdmin(role) && (
-                  <form action={removeCertificate.bind(null, employeeId, c.id)}>
-                    <SubmitButton aria-label={`Remove ${c.name}`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
-                  </form>
-                )}
-              </span>
-            </li>
-          ))}
-          {certs.length === 0 && <li className="py-2 text-sm text-slate-500">None recorded.</li>}
+          {certs.map((c) => {
+            const exp = c.expires_on ? toDate(c.expires_on) : null;
+            const u = exp ? urgency(exp, today) : null;
+            return (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <span className="min-w-0">
+                  <span className="block font-medium text-slate-900">{c.name}</span>
+                  <span className="text-xs text-slate-500">
+                    {c.kind === "training" ? "Training course" : "Qualification / card"} ·{" "}
+                    {exp ? `${u === "overdue" ? "Expired" : "Expires"} ${formatDate(exp)}` : "Doesn't expire"}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  {exp && u && (
+                    <Badge tone={u === "upcoming" ? "green" : URGENCY_TONE[u]}>
+                      {u === "overdue" ? dueLabel(exp, today).replace("Overdue by", "Expired") : dueLabel(exp, today).replace("Due in", "Expires in").replace("Due today", "Expires today")}
+                    </Badge>
+                  )}
+                  {isAdmin(role) && (
+                    <form action={removeCertificate.bind(null, employeeId, c.id)}>
+                      <SubmitButton aria-label={`Remove ${c.name}`} title="Remove" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
+                    </form>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+          {certs.length === 0 && <li className="py-3 text-sm text-slate-500">Nothing recorded yet.</li>}
         </ul>
+        <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <strong className="text-slate-900">Green</strong> = valid · <strong className="text-amber-600">Amber</strong> = expires within 7 days ·{" "}
+          <strong className="text-red-600">Red</strong> = expired. Workbridge reminds you before each expiry date (30, 14, 7, 3 and 1 days before, unless you change it on the Reminders page).
+        </p>
         {isAdmin(role) && (
-          <form action={addCertificate.bind(null, employeeId)} className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
-            <input name="name" required maxLength={200} placeholder="e.g. CPCS A59 360° excavator" aria-label="Qualification or training name" className={field} />
-            <select name="kind" aria-label="Type" className={field}>
-              <option value="qualification">Qualification</option>
-              <option value="training">Training</option>
-            </select>
-            <input name="expires_on" type="date" aria-label="Expiry date" className={field} />
-            <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
+          <form action={addCertificate.bind(null, employeeId)} className="mt-5 space-y-4 border-t border-slate-100 pt-5">
+            <p className="text-sm font-semibold text-slate-900">Add a qualification or course</p>
+            <label className="block text-sm font-medium text-slate-700">
+              Name
+              <input name="name" list="cert-suggestions" required maxLength={200} placeholder="Start typing, e.g. CSCS" className={`${field} mt-1 block w-full`} />
+              <span className="mt-1 block text-xs font-normal text-slate-500">Pick from the list or type your own.</span>
+              <datalist id="cert-suggestions">
+                {["CSCS Green Card (Labourer)", "CSCS Blue Card (Skilled Worker)", "CSCS Gold Card (Supervisor)", "CPCS A59 360° Excavator", "CPCS A09 Forward Tipping Dumper", "CPCS A17 Telehandler", "NPORS N402 Excavator", "IPAF (MEWPs)", "PASMA (Mobile towers)", "SMSTS", "SSSTS", "NRSWA Street Works", "First Aid at Work", "Emergency First Aid at Work", "Asbestos Awareness", "Manual Handling", "Abrasive Wheels", "Confined Spaces"].map((n) => <option key={n} value={n} />)}
+              </datalist>
+            </label>
+            <fieldset>
+              <legend className="text-sm font-medium text-slate-700">What is it?</legend>
+              <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-blue-50">
+                  <input type="radio" name="kind" value="qualification" defaultChecked className="mt-0.5" />
+                  <span><span className="font-medium text-slate-900">Qualification / card</span><span className="block text-xs text-slate-500">A card or certificate they hold, e.g. CSCS, CPCS, NPORS.</span></span>
+                </label>
+                <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-blue-50">
+                  <input type="radio" name="kind" value="training" className="mt-0.5" />
+                  <span><span className="font-medium text-slate-900">Training course</span><span className="block text-xs text-slate-500">A course that needs refreshing, e.g. First Aid, Asbestos Awareness.</span></span>
+                </label>
+              </div>
+            </fieldset>
+            <label className="block text-sm font-medium text-slate-700 sm:max-w-xs">
+              Expiry date
+              <input name="expires_on" type="date" className={`${field} mt-1 block w-full`} />
+              <span className="mt-1 block text-xs font-normal text-slate-500">The date printed on the card or certificate. Leave empty if it never expires.</span>
+            </label>
+            <SubmitButton className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add to {String(employee.full_name).split(" ")[0]}&apos;s record</SubmitButton>
           </form>
         )}
       </Card>
