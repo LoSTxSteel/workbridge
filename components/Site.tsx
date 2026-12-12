@@ -34,8 +34,9 @@ export function SiteFooter() {
         <span className="flex items-center gap-2"><Logo /> Workbridge, for groundworks and trade businesses in the UK</span>
         <nav className="ml-auto flex gap-5" aria-label="Legal">
           <Link href="/pricing" className="hover:text-slate-800">Prices</Link>
-          <Link href="/privacy" className="hover:text-slate-800">Privacy</Link>
           <Link href="/terms" className="hover:text-slate-800">Terms</Link>
+          <Link href="/privacy" className="hover:text-slate-800">Privacy</Link>
+          <Link href="/refunds" className="hover:text-slate-800">Refunds</Link>
         </nav>
       </div>
     </footer>

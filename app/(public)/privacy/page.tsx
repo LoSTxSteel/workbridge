@@ -1,26 +1,97 @@
-// DRAFT: a starting point only. Have it checked (e.g. by a solicitor or the ICO's guidance) and fill in the [brackets] before launch.
-export const metadata = { title: "Privacy notice — Workbridge" };
+import { LEGAL } from "@/lib/legal";
+
+export const metadata = { title: "Privacy and cookies · Workbridge" };
 
 export default function PrivacyPage() {
   return (
     <>
-      <p className="rounded-lg bg-amber-50 p-3 font-medium text-amber-800">Draft — to be completed before launch.</p>
-      <h1>Privacy notice</h1>
-      <p>Workbridge is provided by [your company name], [registered address] (&ldquo;we&rdquo;). This notice explains what personal data Workbridge holds and how it is used.</p>
-      <h2>Who is responsible</h2>
-      <p>Each business that uses Workbridge controls the data it enters about its own customers and staff (it is the &ldquo;controller&rdquo;). We process that data on its behalf (we are the &ldquo;processor&rdquo;). For your own Workbridge login and billing details, we are the controller.</p>
-      <h2>What we hold</h2>
+      <h1>Privacy and cookies</h1>
+      <p className="text-slate-500">Last updated {LEGAL.updated}</p>
+      <p>
+        This notice explains what personal data Workbridge holds, why, who we share it with and your rights. Workbridge is run by {LEGAL.company}
+        (company number {LEGAL.number}, {LEGAL.address}), registered with the Information Commissioner&apos;s Office under number {LEGAL.ico}.
+        Contact us about privacy at {LEGAL.email}.
+      </p>
+
+      <h2>Who is responsible for your data</h2>
       <ul>
-        <li>Login details: name, email address and a securely scrambled (hashed) password.</li>
-        <li>Business records entered by users: customers, jobs, employees, qualifications, vehicles, finances, quotes and invoices.</li>
-        <li>An audit log of changes, so businesses can see who changed what.</li>
+        <li><strong>Your Workbridge account and billing:</strong> for the details of the people who sign up and log in, and for billing, we are the controller.</li>
+        <li><strong>Records a business keeps in Workbridge:</strong> for the customers, staff and other people a business records in Workbridge, that business is the controller and we are its processor. If you&apos;re a customer or employee of a business that uses Workbridge, please contact that business first about your data.</li>
+        <li><strong>Visitors to this website:</strong> for the limited data we collect when you browse or use the chat, we are the controller.</li>
       </ul>
-      <h2>Where it is stored</h2>
-      <p>Data is stored with Supabase in the European Union (Frankfurt) and the website is hosted by Netlify. Payments are handled by Stripe. If you use the support chat, your messages and, when you are logged in, your name, email and business name are shared with Crisp (Crisp IM SAS, France) so we can reply. [Add sub-processors and the safeguards that apply.]</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Account details:</strong> name, email address, business name and contact details, and your password, which we store only in scrambled (hashed) form. If you turn on two-step verification, the secret for your authenticator app.</li>
+        <li><strong>Business records:</strong> whatever a business chooses to enter, such as customers, jobs, staff details (including qualifications, pay rates and, for subcontractors, a tax reference), vehicles, plant hire, finances, quotes and invoices.</li>
+        <li><strong>A record of changes:</strong> who changed what and when, to keep accounts secure and settle mistakes.</li>
+        <li><strong>Billing:</strong> your plan, payment status and invoices. Card and bank details are handled by Stripe. We never see your full card number.</li>
+        <li><strong>Support messages:</strong> anything you send us through the chat or by email.</li>
+        <li><strong>Technical data:</strong> IP address, browser and device type, and logs of requests, which our hosting providers collect to keep the service running and secure.</li>
+      </ul>
+
+      <h2>Why we use it, and our lawful basis</h2>
+      <ul>
+        <li><strong>To provide Workbridge and your account</strong> (contract): logging you in, storing your records, sending invites and password resets, reminders.</li>
+        <li><strong>To take payments and keep tax records</strong> (contract and legal obligation).</li>
+        <li><strong>To keep Workbridge secure</strong>, prevent fraud and check new business accounts (legitimate interests).</li>
+        <li><strong>To answer support requests</strong> and tell you about important changes to the service or these policies (legitimate interests).</li>
+        <li>We don&apos;t sell personal data, use it for advertising, or use it to train AI models.</li>
+      </ul>
+
+      <h2>Who we share it with</h2>
+      <p>We use these trusted providers (sub-processors) to run Workbridge. Each is bound by a contract to protect the data and use it only to provide its service to us.</p>
+      <ul>
+        <li><strong>Supabase</strong>: database and logins. Data is stored in the European Union (Frankfurt, Germany).</li>
+        <li><strong>Netlify</strong>: website hosting. Pages may be processed on servers in the United States and elsewhere.</li>
+        <li><strong>Stripe</strong>: payments and billing.</li>
+        <li><strong>Crisp</strong> (Crisp IM SAS, France): the support chat. If you&apos;re logged in when you chat, your name, email and business name are shared so we know who we&apos;re talking to.</li>
+        <li>Our email provider, to send account emails such as invites and password resets.</li>
+      </ul>
+      <p>We may also share data where the law requires it, or with professional advisers under a duty of confidentiality.</p>
+
+      <h2>Data sent outside the UK</h2>
+      <p>Some providers process data outside the UK. Where they do, we make sure the transfer is protected, for example because the country has a UK adequacy decision (such as EU countries) or by using the UK International Data Transfer Addendum to the EU standard contractual clauses.</p>
+
       <h2>How long we keep it</h2>
-      <p>Until the business deletes it or closes its account. Owners can download all their data and permanently delete their business from the Account page at any time. [Add any backup retention period.]</p>
+      <ul>
+        <li>Business records: for as long as the business keeps its account, until it deletes them, or until the business account is closed and deleted.</li>
+        <li>If a subscription ends, the account is paused and the data kept so the business can come back or download it. We may delete accounts paused and unused for over 12 months, after 30 days&apos; warning by email.</li>
+        <li>Billing records: 6 years, as required for UK tax.</li>
+        <li>Support chats: up to 2 years after the conversation, unless we need them longer for a dispute.</li>
+      </ul>
+
+      <h2>How we protect it</h2>
+      <p>Each business&apos;s data is kept separate, and every request is checked against who you are and what your role allows. Connections are encrypted, passwords are hashed, two-step verification is available on every account, and changes are logged.</p>
+
       <h2>Your rights</h2>
-      <p>You can ask for a copy of your data, ask us to correct or delete it, or object to how it is used. Contact [email address]. You can also complain to the Information Commissioner&apos;s Office (ico.org.uk).</p>
+      <p>You have the right to:</p>
+      <ul>
+        <li>get a copy of your personal data;</li>
+        <li>have it corrected if it&apos;s wrong, or deleted;</li>
+        <li>restrict or object to how we use it;</li>
+        <li>take your data elsewhere. Account owners can download everything from the Account page.</li>
+      </ul>
+      <p>
+        To use these rights, email {LEGAL.email}. We&apos;ll reply within one month. If you&apos;re unhappy with how we&apos;ve handled your data, you can complain to the
+        Information Commissioner&apos;s Office at ico.org.uk or on 0303 123 1113, but please contact us first so we can try to put it right.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>Cookies are small files a website stores in your browser. We keep them to a minimum.</p>
+      <ul>
+        <li><strong>Login cookies</strong> (strictly necessary): keep you logged in securely. Workbridge can&apos;t work without them.</li>
+        <li><strong>Theme cookie</strong> (strictly necessary): remembers if you chose dark or light mode.</li>
+        <li><strong>Support chat cookies</strong> (Crisp): remember your chat so it carries on between pages and visits.</li>
+        <li><strong>Payment cookies</strong> (Stripe): set on Stripe&apos;s own payment pages to process payments and prevent fraud.</li>
+      </ul>
+      <p>We don&apos;t use advertising or tracking cookies. You can delete or block cookies in your browser settings, but you&apos;ll need login cookies to use Workbridge.</p>
+
+      <h2>Children</h2>
+      <p>Workbridge is for businesses and isn&apos;t meant for anyone under 18.</p>
+
+      <h2>Changes</h2>
+      <p>We&apos;ll update this notice when how we use data changes, and change the date at the top. If a change matters, we&apos;ll tell account owners by email.</p>
     </>
   );
 }
