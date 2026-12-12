@@ -7,7 +7,9 @@ import { buckets, fromMoneyRows, summarise } from "@/lib/finance";
 import { iso, loadReportData, readRange } from "@/lib/reportData";
 import { jobProfit, spendByCategory } from "@/lib/reports";
 import { getCurrentMember } from "@/lib/supabase/server";
-import { MonthlyChart } from "./MonthlyChart";
+import dynamic from "next/dynamic";
+
+const MonthlyChart = dynamic(() => import("./MonthlyChart").then((m) => m.MonthlyChart), { loading: () => <div className="h-72 animate-pulse rounded-lg bg-slate-50" /> });
 
 const PERIODS = [["month", "This month"], ["quarter", "This quarter"], ["year", "This year"]] as const;
 const th = "px-3 py-2.5 font-medium";
@@ -75,7 +77,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <Card title="Profit by job" subtitle="Whole life of each current job: labour from Labour and Subcontractor payments, hire from hire records, other costs from Finances" href={`/reports/export?type=jobs&${q}`}>
         <div className="-mx-5 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-y border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-y border-slate-100 bg-slate-50 text-xs font-medium text-slate-500">
               <tr><th className={th}>Job</th><th className={`${th} text-right`}>Value</th><th className={`${th} text-right`}>Labour</th><th className={`${th} text-right`}>Hire</th><th className={`${th} text-right`}>Other</th><th className={`${th} text-right`}>Profit</th><th className={`${th} text-right`}>Margin</th><th className={`${th} text-right`}>Invoiced</th><th className={`${th} text-right`}>Received</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

@@ -70,7 +70,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       {!draft && (
         <Card title={isQuote ? "Quote" : "Invoice"} subtitle={`${formatDate(toDate(doc.issue_date))}${doc.due_date ? ` · ${isQuote ? "valid until" : "due"} ${formatDate(toDate(doc.due_date))}` : ""}`}>
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="text-left text-xs font-medium text-slate-500">
               <tr><th className="pb-2 font-medium">Description</th><th className="pb-2 text-right font-medium">Qty</th><th className="pb-2 text-right font-medium">Price</th><th className="hidden pb-2 text-right font-medium sm:table-cell">VAT</th><th className="pb-2 text-right font-medium">Amount</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

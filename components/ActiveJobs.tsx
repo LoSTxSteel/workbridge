@@ -61,7 +61,7 @@ export function ActiveJobs({ jobs }: { jobs: Job[] }) {
       {/* Larger screens: table */}
       <div className={`-mx-5 hidden overflow-x-auto ${jobs.length ? "md:block" : ""}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-y border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-y border-slate-100 bg-slate-50 text-xs font-medium text-slate-500">
             <tr>
               <th className="px-5 py-2.5 font-medium">Job</th>
               <th className="px-3 py-2.5 font-medium">Location</th>

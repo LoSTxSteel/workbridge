@@ -56,7 +56,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
           <dl className="grid gap-4 sm:grid-cols-2">
             {r.fields.map((f) => (
               <div key={f.name}>
-                <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{f.label.replace(" (£)", "")}</dt>
+                <dt className="text-xs font-medium text-slate-500">{f.label.replace(" (£)", "")}</dt>
                 <dd className="mt-1 whitespace-pre-line text-sm text-slate-900">{display(f, row)}</dd>
               </div>
             ))}

@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect } from "react";
 
 // Crisp support chat. The website ID is public (it's in every visitor's browser anyway).
@@ -8,14 +7,22 @@ const CRISP_WEBSITE_ID = "eb60aa71-b5bb-4692-8ac8-7530239a0753";
 
 type CrispWindow = Window & { $crisp?: unknown[][]; CRISP_WEBSITE_ID?: string };
 
-/** Loads the chat bubble on every page. */
+/** Loads the chat bubble a few seconds after the page is ready, so it never slows the first view (older phones). */
 export function SupportChat() {
-  if (typeof window !== "undefined") {
+  useEffect(() => {
     const w = window as CrispWindow;
     w.$crisp ??= []; // Crisp reads queued commands from here once it loads
     w.CRISP_WEBSITE_ID = CRISP_WEBSITE_ID;
-  }
-  return <Script src="https://client.crisp.chat/l.js" strategy="afterInteractive" />;
+    const t = setTimeout(() => {
+      if (document.querySelector('script[src="https://client.crisp.chat/l.js"]')) return;
+      const s = document.createElement("script");
+      s.src = "https://client.crisp.chat/l.js";
+      s.async = true;
+      document.head.appendChild(s);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
 }
 
 /** Tells Crisp who's chatting, so support doesn't have to ask. Only used on logged-in pages. */

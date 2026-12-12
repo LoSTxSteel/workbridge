@@ -75,7 +75,7 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
-                  <thead className="text-left text-xs uppercase text-slate-500">
+                  <thead className="text-left text-xs font-medium text-slate-500">
                     <tr><th className="py-2 pr-3">Subcontractor</th><th className="py-2 pr-3">UTR</th><th className="py-2 pr-3 text-right">Total paid (excl. VAT)</th><th className="py-2 pr-3 text-right">Materials</th><th className="py-2 text-right">Tax held back</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

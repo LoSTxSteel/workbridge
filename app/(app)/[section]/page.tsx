@@ -105,7 +105,7 @@ export default async function SectionPage({
           </ul>
           {/* Larger screens: table */}
           <table className="hidden w-full text-left text-sm md:table">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
                 {cols.map((f) => (
                   <th key={f.name} className={`px-4 py-3 font-medium ${f.type === "money" ? "text-right" : ""}`}>

@@ -19,31 +19,44 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  const items = NAV.filter((n) => n.roles.includes(user.role));
+  const groups = [...new Set(items.map((n) => n.group))];
   const sidebar = (
-    <nav className="flex h-full flex-col bg-navy-900 text-[#cbd5e1]">
-      <div className="flex h-16 items-center gap-3 px-5">
+    <nav className="flex h-full flex-col bg-navy-900 text-[#b8c1cc]" aria-label="Main menu">
+      <div className="flex h-16 items-center gap-2.5 px-5">
         <Logo />
-        <span className="text-lg font-bold tracking-wide text-white">WORKBRIDGE</span>
+        <span className="text-[17px] font-semibold text-white">Workbridge</span>
       </div>
-      <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {NAV.filter((n) => n.roles.includes(user.role)).map(({ href, label, icon: Icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive(href) ? "bg-brand-600 text-white shadow-sm" : "hover:bg-navy-800 hover:text-white"
-              }`}
-            >
-              <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
-              {label}
-            </Link>
-          </li>
+      <div className="flex-1 overflow-y-auto px-3 pb-4">
+        {groups.map((g) => (
+          <div key={g} className="pt-4">
+            <p className="px-3 pb-1.5 text-xs font-medium text-[#7d8894]">{g}</p>
+            <ul className="space-y-0.5">
+              {items.filter((n) => n.group === g).map(({ href, label, icon: Icon }) => {
+                const active = isActive(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${
+                        active ? "bg-navy-800 text-white" : "hover:bg-navy-800/60 hover:text-white"
+                      }`}
+                    >
+                      {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-hivis" aria-hidden />}
+                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-hivis" : ""}`} aria-hidden />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
       <div className="border-t border-navy-700 p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">{initials}</div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-700 text-sm font-semibold text-white">{initials}</div>
           <Link href="/account" className="min-w-0 flex-1 hover:opacity-80" title="Your account">
             <p className="truncate text-sm font-medium text-white">{user.name}</p>
             <p className="truncate text-xs text-[#94a3b8]">
@@ -82,15 +95,15 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </div>
       )}
 
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-card/90 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-card px-4 sm:px-6">
         <button aria-label="Open menu" onClick={() => setOpen(true)} className="-ml-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2 lg:hidden">
           <Logo />
-          <span className="font-bold tracking-wide text-slate-900">WORKBRIDGE</span>
+          <span className="font-semibold text-slate-900">Workbridge</span>
         </div>
-        <p className="hidden text-sm text-slate-500 lg:block">Everything your business needs. All in one place.</p>
+        <p className="hidden truncate text-sm font-medium text-slate-700 lg:block">{user.businessName}</p>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <Link
@@ -116,9 +129,9 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-      <rect width="32" height="32" rx="8" fill="#2f7cf6" />
-      <path d="M6 21c3.5-6 6.5-9 10-9s6.5 3 10 9" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M9 21v-3.5M16 21v-6M23 21v-3.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      <rect width="32" height="32" rx="7" fill="#f2a900" />
+      <path d="M6 21c3.5-6 6.5-9 10-9s6.5 3 10 9" fill="none" stroke="#151b22" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M9 21v-3.5M16 21v-6M23 21v-3.5" stroke="#151b22" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }

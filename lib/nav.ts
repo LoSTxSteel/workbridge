@@ -22,23 +22,23 @@ const STAFF: Role[] = ["owner", "admin", "manager"];
 const ADMINS: Role[] = ["owner", "admin"];
 
 // The menu only shows what each role can use; the database enforces the same rules.
-export const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: STAFF },
-  { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF },
-  { href: "/customers", label: "Customers", icon: Users, roles: STAFF },
-  { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF },
-  { href: "/my-jobs", label: "My jobs", icon: Briefcase, roles: ["employee"] as Role[] },
-  { href: "/machinery", label: "Machinery hire", icon: Tractor, roles: STAFF },
-  { href: "/vehicles", label: "Vehicles", icon: Truck, roles: STAFF },
-  { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF },
-  { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS },
-  { href: "/cis", label: "CIS", icon: Landmark, roles: ADMINS },
-  { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS },
-  { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS },
-  { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
-  { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS },
-  { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS },
-  { href: "/account", label: "Account & security", icon: ShieldCheck, roles: ALL },
+export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: Role[]; group: string }[] = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: STAFF, group: "Work" },
+  { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF, group: "Work" },
+  { href: "/customers", label: "Customers", icon: Users, roles: STAFF, group: "Work" },
+  { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },
+  { href: "/my-jobs", label: "My jobs", icon: Briefcase, roles: ["employee"], group: "Work" },
+  { href: "/machinery", label: "Machinery hire", icon: Tractor, roles: STAFF, group: "Team and kit" },
+  { href: "/vehicles", label: "Vehicles", icon: Truck, roles: STAFF, group: "Team and kit" },
+  { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF, group: "Team and kit" },
+  { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS, group: "Money" },
+  { href: "/cis", label: "CIS", icon: Landmark, roles: ADMINS, group: "Money" },
+  { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS, group: "Money" },
+  { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS, group: "Money" },
+  { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF, group: "Business" },
+  { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS, group: "Business" },
+  { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS, group: "Business" },
+  { href: "/account", label: "Account & security", icon: ShieldCheck, roles: ALL, group: "Business" },
 ];
 
 /** Which build phase each not-yet-built section arrives in. */

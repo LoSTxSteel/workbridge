@@ -2,7 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActiveJobs } from "@/components/ActiveJobs";
 import { AttentionPanel } from "@/components/AttentionPanel";
-import { FinanceOverview } from "@/components/FinanceOverview";
+import dynamic from "next/dynamic";
+
+// The chart library is big; load it after the rest of the dashboard so older phones get a usable page sooner.
+const FinanceOverview = dynamic(() => import("@/components/FinanceOverview").then((m) => m.FinanceOverview), {
+  loading: () => <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-card" aria-label="Loading finances" />,
+});
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
 import { getDashboard } from "@/lib/dashboard";

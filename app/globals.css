@@ -3,13 +3,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-navy-950: #0b1426;
-  --color-navy-900: #0f1b33;
-  --color-navy-800: #17264a;
-  --color-navy-700: #22355f;
-  --color-brand-500: #2f7cf6;
-  --color-brand-600: #1f66d9;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* "Site board": graphite menu, concrete page, steel-blue actions, hi-vis amber only for "you are here". */
+  --color-navy-950: #0d1117;
+  --color-navy-900: #151b22;
+  --color-navy-800: #1f2731;
+  --color-navy-700: #2c3642;
+  --color-brand-500: #2a6c9c;
+  --color-brand-600: #1e5a85;
+  --color-hivis: #f2a900;
+  --color-slate-100: #edefea; /* concrete */
   --color-card: #ffffff; /* card and panel backgrounds */
 }
 
@@ -44,5 +47,10 @@ body {
   --color-emerald-800: #a7f3d0;
   --color-blue-50: rgb(59 130 246 / 0.16);
   --color-blue-700: #93c5fd;
-  --color-brand-600: #3b82f6;
+  --color-brand-600: #4a8fc4;
+  --color-brand-500: #5b9bd0;
 }
+
+h1, h2, h3 { letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--color-hivis); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
