@@ -1,11 +1,13 @@
 import { Download } from "lucide-react";
 import { Card } from "@/components/ui";
-import { getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { TwoFactor } from "./TwoFactor";
 import { DeleteBusinessForm, PasswordForm } from "./forms";
 
 export default async function AccountPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
+  const { data: factors } = await (await createClient()).auth.mfa.listFactors();
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -13,6 +15,9 @@ export default async function AccountPage() {
         <p className="text-sm text-slate-500">{me?.email} · {me?.member?.business?.name} · <span className="capitalize">{role}</span></p>
       </div>
       <Card title="Change password"><PasswordForm /></Card>
+      <Card title="Two-step verification (2FA)" subtitle="A code from your phone as well as your password">
+        <TwoFactor factorId={factors?.totp?.[0]?.id ?? null} />
+      </Card>
       {(role === "owner" || role === "admin") && (
         <Card title="Download your data" subtitle="Everything stored for your business, in one file (JSON)">
           <a href="/account/export" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">

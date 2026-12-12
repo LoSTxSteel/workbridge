@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { billingState } from "@/lib/plans";
 import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
-import { getCurrentMember } from "@/lib/supabase/server";
+import { getCurrentMember, needsMfa } from "@/lib/supabase/server";
 import { SupportChatUser } from "@/components/SupportChat";
 import { signOut } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -13,6 +13,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, unread] = await Promise.all([getCurrentMember(), unreadCount()]); // in parallel: each is a trip to the database
   if (!me) redirect("/login");
+  if (await needsMfa()) redirect("/login/verify"); // 2FA on but no code yet this session
 
   const business = me.member?.business;
   if (!business) {

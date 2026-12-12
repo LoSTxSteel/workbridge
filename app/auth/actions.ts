@@ -76,7 +76,8 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
       values,
     };
   }
-  redirect("/");
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  redirect(aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" ? "/login/verify" : "/");
 }
 
 /** Workbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
@@ -86,6 +87,8 @@ export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState>
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: password(fd, "password") });
   if (error) return { error: "Email or password is incorrect.", values };
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/login/verify?next=/admin"); // admin check happens on /admin after the code
   const { error: notAdmin } = await supabase.rpc("businesses_for_review"); // the database decides who's an admin
   if (notAdmin) {
     await supabase.auth.signOut();
@@ -111,6 +114,15 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
   const { error: err } = await supabase.auth.updateUser({ password: pw });
   if (err) return { error: "Your reset link has expired. Please request a new one from the login page." };
   redirect("/");
+}
+
+/** Starts the session from an invite link, then the new user picks a password. Supabase checks the tokens are genuine. */
+export async function acceptInvite(accessToken: string, refreshToken: string): Promise<{ error?: string }> {
+  if (typeof accessToken !== "string" || typeof refreshToken !== "string" || accessToken.length > 4000 || refreshToken.length > 200) return { error: "This link isn't valid." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) return { error: "This link has expired or was already used." };
+  redirect("/welcome");
 }
 
 export async function signOut() {

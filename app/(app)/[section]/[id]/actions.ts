@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
@@ -44,4 +46,47 @@ export async function removeCertificate(employeeId: string, certificateId: strin
   const supabase = await createClient();
   await supabase.from("employee_certificates").delete().eq("id", certificateId);
   revalidatePath(`/employees/${employeeId}`);
+}
+
+export type LoginState = { error?: string; ok?: string } | undefined;
+
+/** Owners/admins load the employee through their own login first, so the database confirms it's their business's employee. */
+async function myEmployee(employeeId: string) {
+  const me = await getCurrentMember();
+  const role = me?.member?.role;
+  if (!isUuid(employeeId) || (role !== "owner" && role !== "admin")) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("employees").select("email, full_name, login_role, user_id, employment_status, archived").eq("id", employeeId).maybeSingle();
+  return data;
+}
+
+/** Emails the employee a link; they click it and choose their own password. */
+export async function inviteEmployee(employeeId: string, _: LoginState): Promise<LoginState> {
+  const e = await myEmployee(employeeId);
+  if (!e) return { error: "Only owners and admins can send invites." };
+  if (!e.email || !e.login_role || e.archived || e.employment_status === "left") return { error: "Add their email and choose a Workbridge login type first, then save." };
+  if (e.user_id) return { error: "They already have a login." };
+  const admin = adminClient();
+  if (!admin) return { error: "Invites aren't set up on the server yet." };
+  const { error } = await admin.auth.admin.inviteUserByEmail(e.email, {
+    redirectTo: `${process.env.URL ?? `https://${(await headers()).get("host")}`}/auth/accept`,
+    data: { full_name: e.full_name },
+  });
+  if (error) {
+    if (/registered|exists/i.test(error.message)) return { error: "That email already has a Workbridge account. Ask them to log in: once they've confirmed their email they're connected to your business automatically." };
+    if (/rate limit/i.test(error.message)) return { error: "Too many emails sent in the last hour. Please try again later." };
+    return { error: "Couldn't send the invite. Please check the email address." };
+  }
+  return { ok: `Invite sent to ${e.email}. They click the link in the email and choose a password. The link expires after 24 hours; send another if needed.` };
+}
+
+/** For a lost phone: clears the employee's 2FA so they can log in with just their password and set it up again. */
+export async function resetEmployeeTwoFactor(employeeId: string, _: LoginState): Promise<LoginState> {
+  const e = await myEmployee(employeeId);
+  if (!e?.user_id) return { error: "They don't have a login." };
+  const admin = adminClient();
+  if (!admin) return { error: "Not available right now." };
+  const { data } = await admin.auth.admin.mfa.listFactors({ userId: e.user_id });
+  for (const f of data?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: e.user_id, id: f.id });
+  return { ok: "Two-step verification removed. They can log in with their password and turn it on again from their Account page." };
 }

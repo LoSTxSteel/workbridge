@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
 import { addCertificate, assignEmployee, removeCertificate, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -198,14 +199,17 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
         {!employee.login_role ? (
           <p className="text-sm text-slate-600">No login. Choose a login type below to let them clock in and see their jobs.</p>
         ) : employee.user_id ? (
-          <p className="text-sm text-slate-600">
-            <Badge tone="green">Active</Badge> They can log in as <strong className="text-slate-900">{String(employee.login_role)}</strong>.
-          </p>
+          <div className="text-sm text-slate-600">
+            <p><Badge tone="green">Active</Badge> They can log in as <strong className="text-slate-900">{String(employee.login_role)}</strong>.</p>
+            {(role === "owner" || role === "admin") && <ResetTwoFactorButton employeeId={employeeId} />}
+          </div>
+        ) : !employee.email ? (
+          <p className="text-sm text-slate-600"><Badge tone="amber">Needs email</Badge> Add their email address below and save, then send them an invite.</p>
         ) : (
-          <p className="text-sm text-slate-600">
-            <Badge tone="amber">Waiting</Badge> Ask them to sign up at <strong className="text-slate-900">/join</strong> using{" "}
-            <strong className="text-slate-900">{String(employee.email ?? "the email address below")}</strong>. They&apos;ll be linked as soon as they confirm their email.
-          </p>
+          <div className="text-sm text-slate-600">
+            <p><Badge tone="amber">Not set up yet</Badge> Send an invite to <strong className="text-slate-900">{String(employee.email)}</strong>. They click the link in the email and choose their own password. You never see or set it.</p>
+            {(role === "owner" || role === "admin") && <InviteButton employeeId={employeeId} />}
+          </div>
         )}
       </Card>
       <Card title="Qualifications and training" subtitle="Cards, certificates and courses this person holds" className="lg:col-span-2">

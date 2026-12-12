@@ -6,7 +6,7 @@ import { EditBusiness } from "./EditBusiness";
 import { Logo } from "@/components/AppShell";
 import { Badge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
-import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember, needsMfa } from "@/lib/supabase/server";
 import { reviewBusiness, setComplimentary } from "./actions";
 
 type Row = {
@@ -37,6 +37,7 @@ export const metadata = { title: "Admin · Workbridge", robots: { index: false }
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!(await getCurrentMember())) redirect("/admin/login");
+  if (await needsMfa()) redirect("/login/verify?next=/admin");
   const { show = "all" } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("businesses_for_review");

@@ -43,3 +43,10 @@ export const getCurrentMember = cache(async () => {
     .maybeSingle();
   return { userId, email: String(data.claims.email ?? ""), member: member as unknown as Member | null };
 });
+
+/** True when the user has 2FA switched on but hasn't entered a code yet this session. The database enforces the same rule. */
+export async function needsMfa() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
