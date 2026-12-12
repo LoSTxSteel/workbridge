@@ -64,7 +64,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                       <Badge tone="green">Your plan</Badge>
                     ) : isOwner && ready && !current ? (
                       <form action={startCheckout.bind(null, key, interval)}>
-                        <SubmitButton className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose {p.name}</SubmitButton>
+                        <SubmitButton className="w-full rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose {p.name}</SubmitButton>
                       </form>
                     ) : !isOwner ? (
                       <p className="text-xs text-slate-500">Only the business owner can change the plan.</p>
@@ -80,7 +80,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       {isOwner && b.stripe_customer_id && ready && (
         <Card title="Manage subscription" subtitle="Change plan, update payment details, download receipts or cancel">
-          <form action={openPortal}><SubmitButton className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Open billing portal</SubmitButton></form>
+          <form action={openPortal}><SubmitButton className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Open billing portal</SubmitButton></form>
         </Card>
       )}
     </div>

@@ -61,9 +61,9 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
             <select id="month" name="month" defaultValue={m.key} className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900">
               {months.map((x) => <option key={x.key} value={x.key}>{nice(x.start)} to {nice(x.end)}</option>)}
             </select>
-            <button className="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Show</button>
+            <button className="rounded-full border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Show</button>
             {rows.length > 0 && (
-              <a href={`/cis/export?month=${m.key}`} className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">
+              <a href={`/cis/export?month=${m.key}`} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">
                 <Download className="h-4 w-4" aria-hidden /> Download for your accountant
               </a>
             )}

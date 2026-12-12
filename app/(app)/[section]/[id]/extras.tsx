@@ -13,7 +13,7 @@ import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
-const smallButton = "inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
+const smallButton = "inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
 const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 
 // Hire costs come from hire records, so "Machinery hire" payments aren't counted twice.

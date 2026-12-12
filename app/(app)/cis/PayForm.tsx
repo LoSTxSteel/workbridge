@@ -45,7 +45,7 @@ export function PayForm({ subs, jobs, today }: { subs: { id: string; name: strin
         </dl>
       )}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <SubmitButton className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Record payment</SubmitButton>
+        <SubmitButton className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Record payment</SubmitButton>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-emerald-600">{state.ok}</p>}
       </div>

@@ -65,7 +65,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <p className="text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
         </div>
         <form action={signOut}>
-          <SubmitButton className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
+          <SubmitButton className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
         </form>
       </div>
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
@@ -101,12 +101,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <form action={reviewBusiness} className="flex gap-2">
               <input type="hidden" name="id" value={r.id} />
               {r.status !== "active" && (
-                <button name="status" value="active" className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
+                <button name="status" value="active" className="rounded-full bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
                   Approve
                 </button>
               )}
               {r.status === "pending" && (
-                <button name="status" value="rejected" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <button name="status" value="rejected" className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                   Reject
                 </button>
               )}
@@ -119,7 +119,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <form action={setComplimentary}>
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="comped" value={r.billing_status === "comped" ? "0" : "1"} />
-              <button className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              <button className="rounded-full border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                 {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
               </button>
             </form>

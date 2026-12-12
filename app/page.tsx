@@ -37,26 +37,26 @@ const FAQ = [
 
 export default function HomePage() {
   return (
-    <div className="bg-slate-100">
+    <div className="bg-card">
       <SiteHeader />
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div>
-            <h1 className="max-w-[16ch] text-4xl font-semibold leading-[1.08] text-slate-900 sm:text-5xl">Run your groundworks business from one place</h1>
+            <h1 className="max-w-[15ch] text-[2.6rem] font-extrabold leading-[1.04] tracking-tight text-slate-900 sm:text-6xl">Run your groundworks business from one place</h1>
             <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-slate-600">
               Jobs, plant hire, staff tickets, invoices and CIS, without the spreadsheets and the paper diary. Built for UK groundworkers and trades.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="rounded-md bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
-              <Link href="/pricing" className="rounded-md px-4 py-3 font-semibold text-slate-700 hover:bg-white">See prices</Link>
+              <Link href="/signup" className="rounded-full bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
+              <Link href="/pricing" className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">See prices</Link>
             </div>
             <p className="mt-3 text-sm text-slate-500">No card needed. From £{PLANS.starter.monthly} a month after that.</p>
           </div>
 
-          <figure className="overflow-hidden rounded-xl border border-slate-200 bg-card shadow-[0_1px_0_#0000000d,0_12px_32px_-12px_#151b2233]">
-            <figcaption className="flex items-center justify-between border-b border-slate-200 bg-navy-900 px-5 py-3 text-sm text-white">
+          <figure className="overflow-hidden rounded-3xl border border-slate-200 bg-card">
+            <figcaption className="flex items-center justify-between bg-mint px-5 py-3.5 text-sm text-slate-900">
               <span className="font-semibold">This week</span>
-              <span className="text-[#b8c1cc]">What Workbridge flags for you</span>
+              <span className="text-slate-600">What Workbridge flags for you</span>
             </figcaption>
             <ul className="divide-y divide-slate-100">
               {WEEK.map((w) => (
@@ -73,13 +73,13 @@ export default function HomePage() {
           </figure>
         </section>
 
-        <section className="border-y border-slate-200 bg-card">
+        <section className="bg-slate-100">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 className="max-w-[30ch] text-3xl font-semibold text-slate-900">Everything a small contractor keeps in their head, written down</h2>
+            <h2 className="max-w-[30ch] text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Everything a small contractor keeps in their head, written down</h2>
             <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(({ icon: Icon, title, body }) => (
                 <div key={title}>
-                  <Icon className="h-6 w-6 text-brand-600" aria-hidden />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-card"><Icon className="h-5 w-5 text-brand-600" aria-hidden /></span>
                   <h3 className="mt-3 text-lg font-semibold text-slate-900">{title}</h3>
                   <p className="mt-1.5 leading-relaxed text-slate-600">{body}</p>
                 </div>
@@ -89,34 +89,34 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="text-3xl font-semibold text-slate-900">Up and running in an afternoon</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Up and running in an afternoon</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
               ["Sign up", "Tell us your business name. We check every new account before it goes live, to keep out fake businesses."],
               ["Bring your lists across", "Paste your customers, staff, vans and plant from Excel, or upload an export from your accounts software."],
               ["Invite your team", "Each person gets an email, picks their own password and sees only what you allow."],
             ].map(([t, d], i) => (
-              <li key={t} className="border-t-2 border-navy-900 pt-4">
-                <span className="text-sm font-semibold text-slate-500">Step {i + 1}</span>
-                <h3 className="mt-1 text-lg font-semibold text-slate-900">{t}</h3>
+              <li key={t} className="rounded-3xl border border-slate-200 p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-card">{i + 1}</span>
+                <h3 className="mt-4 text-lg font-bold text-slate-900">{t}</h3>
                 <p className="mt-1.5 leading-relaxed text-slate-600">{d}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="border-y border-slate-200 bg-card">
+        <section className="bg-slate-100">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-3xl font-semibold text-slate-900">One price per business, not per person</h2>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">One price per business, not per person</h2>
               <Link href="/pricing" className="font-semibold text-brand-600 hover:text-brand-500">Compare plans in full</Link>
             </div>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {(Object.keys(PLANS) as PlanKey[]).map((k) => (
-                <div key={k} className={`rounded-xl border p-6 ${k === "professional" ? "border-navy-900 ring-1 ring-navy-900" : "border-slate-200"}`}>
+                <div key={k} className={`rounded-3xl border bg-card p-7 ${k === "professional" ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"}`}>
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold text-slate-900">{PLANS[k].name}</h3>
-                    {k === "professional" && <span className="rounded-full bg-hivis px-2.5 py-0.5 text-xs font-semibold text-navy-900">Most popular</span>}
+                    {k === "professional" && <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-bold text-brand-600">Most popular</span>}
                   </div>
                   <p className="mt-3 text-4xl font-semibold tabular-nums text-slate-900">£{PLANS[k].monthly}<span className="text-base font-normal text-slate-500"> a month</span></p>
                   <p className="text-sm text-slate-500">+VAT, or £{PLANS[k].yearly} a year</p>
@@ -130,7 +130,7 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <h2 className="text-3xl font-semibold text-slate-900">Questions owners ask us</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Questions owners ask us</h2>
           <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group py-4">
@@ -144,13 +144,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-navy-900">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-4 py-14 sm:px-6">
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <div className="flex flex-wrap items-center gap-6 rounded-3xl bg-hivis px-8 py-12 sm:px-12">
             <div className="flex-1">
-              <h2 className="text-2xl font-semibold text-white sm:text-3xl">Try it on your next job</h2>
-              <p className="mt-2 text-[#b8c1cc]">{TRIAL_DAYS} days free with everything included. Your records are private to your business and protected by two-step login.</p>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Try it on your next job</h2>
+              <p className="mt-2 max-w-[60ch] text-slate-900">{TRIAL_DAYS} days free with everything included. Your records are private to your business and protected by two-step login.</p>
             </div>
-            <Link href="/signup" className="rounded-md bg-hivis px-6 py-3 font-semibold text-navy-900 hover:brightness-95">Start free trial</Link>
+            <Link href="/signup" className="rounded-full bg-slate-950 px-7 py-3.5 font-bold text-white hover:opacity-90">Start free trial</Link>
           </div>
         </section>
       </main>

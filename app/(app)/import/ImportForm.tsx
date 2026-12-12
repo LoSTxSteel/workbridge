@@ -34,8 +34,8 @@ export function ImportForm({ section, title, singular }: { section: string; titl
         <p className="mt-2 text-lg font-semibold text-slate-900">{saved.done.added} {saved.done.added === 1 ? singular : `${singular}s`} imported</p>
         {saved.done.skipped > 0 && <p className="text-sm text-slate-500">{saved.done.skipped} rows were skipped (problems or already in Workbridge).</p>}
         <div className="mt-4 flex justify-center gap-3">
-          <Link href={`/${section}`} className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">View {title.toLowerCase()}</Link>
-          <Link href="/import" className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
+          <Link href={`/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">View {title.toLowerCase()}</Link>
+          <Link href="/import" className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
         </div>
       </div>
     );
@@ -64,7 +64,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
           />
         </label>
         <div className="flex items-center gap-3">
-          <SubmitButton disabled={!text.trim()} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Check my data</SubmitButton>
+          <SubmitButton disabled={!text.trim()} className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Check my data</SubmitButton>
           <span className="text-xs text-slate-500">Nothing is saved yet. We show you what will happen first.</span>
         </div>
         {checked?.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checked.error}</p>}
@@ -121,7 +121,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
           )}
 
           {p.ready > 0 && p.missingRequired.length === 0 && (
-            <SubmitButton className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500">
+            <SubmitButton className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500">
               Import {p.ready} {p.ready === 1 ? singular : `${singular}s`}
             </SubmitButton>
           )}

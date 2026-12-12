@@ -39,14 +39,14 @@ export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
           <h2 className="text-base font-semibold text-slate-900">Financial overview</h2>
           <p className="mt-0.5 text-sm text-slate-500">Cash in and out, and estimated profit, for the selected period</p>
         </div>
-        <div className="flex w-fit flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+        <div className="flex w-fit flex-wrap gap-1 rounded-full bg-slate-100 p-1">
           {PERIODS.map((p) => (
             <button
               key={p.id}
               onClick={() => setPeriod(p.id)}
               aria-pressed={period === p.id}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                period === p.id ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                period === p.id ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {p.label}

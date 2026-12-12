@@ -70,7 +70,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
         <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">{children}</p>
         <form action={signOut} className="mt-6">
-          <SubmitButton className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</SubmitButton>
+          <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</SubmitButton>
         </form>
       </div>
     </div>

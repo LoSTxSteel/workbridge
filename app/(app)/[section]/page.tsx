@@ -45,11 +45,11 @@ export default async function SectionPage({
         {canEdit && (
           <div className="flex gap-2">
             {IMPORTABLE.includes(section as never) && (
-              <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 <Upload className="h-4 w-4" aria-hidden /> Import
               </Link>
             )}
-            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
+            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
               <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
             </Link>
           </div>
@@ -145,7 +145,7 @@ function ComingSoon({ section }: { section: string }) {
       </span>
       <h1 className="mt-4 text-xl font-semibold text-slate-900">{label}</h1>
       <p className="mt-2 text-sm text-slate-500">This section is being built and arrives in {phase} of the Workbridge roadmap.</p>
-      <Link href="/dashboard" className="mt-6 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
+      <Link href="/dashboard" className="mt-6 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
         Back to dashboard
       </Link>
     </div>

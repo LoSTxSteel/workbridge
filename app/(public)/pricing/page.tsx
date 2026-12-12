@@ -21,7 +21,7 @@ export default function PricingPage() {
         ))}
       </div>
       <p>Pay by card, Apple Pay, Google Pay or UK Direct Debit. Cancel any time.</p>
-      <p><a href="/signup" className="inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</a></p>
+      <p><a href="/signup" className="inline-block rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</a></p>
     </>
   );
 }

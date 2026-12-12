@@ -40,7 +40,7 @@ export default async function RemindersPage() {
         </div>
         {unread > 0 && (
           <form action={markAllRead}>
-            <SubmitButton className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               <CheckCheck className="h-4 w-4" aria-hidden /> Mark all as read
             </SubmitButton>
           </form>

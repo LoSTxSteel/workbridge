@@ -20,7 +20,7 @@ export default async function AccountPage() {
       </Card>
       {(role === "owner" || role === "admin") && (
         <Card title="Download your data" subtitle="Everything stored for your business, in one file (JSON)">
-          <a href="/account/export" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <a href="/account/export" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden /> Download all data
           </a>
           <p className="mt-2 text-xs text-slate-500">For spreadsheets, use the CSV downloads on the Reports page.</p>

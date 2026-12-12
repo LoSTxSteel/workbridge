@@ -89,7 +89,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
             </li>
           ))}
         </ul>
-        <a href={`/import/template/${chosen}`} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <a href={`/import/template/${chosen}`} className="mt-4 inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
           <Download className="h-4 w-4" aria-hidden /> Download a ready-made template
         </a>
         {chosen === "employees" && <p className="mt-3 text-xs text-slate-500">Logins aren&apos;t imported. Give each person access from their employee page afterwards.</p>}

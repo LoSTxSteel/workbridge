@@ -23,7 +23,7 @@ export function EditBusiness({ b }: { b: B }) {
       </label>
       <label className="text-sm font-medium text-slate-700 sm:col-span-2">Address<textarea name="address" rows={2} maxLength={500} defaultValue={b.address ?? ""} className={field} /></label>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <SubmitButton className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Save changes</SubmitButton>
+        <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Save changes</SubmitButton>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-emerald-600">{state.ok}</p>}
       </div>
@@ -41,9 +41,9 @@ export function AddDays({ id, paying }: { id: string; paying: boolean }) {
         <input name="days" type="number" min={1} max={365} defaultValue={7} className="mt-1 block w-24 rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm text-slate-900" />
       </label>
       {[7, 14, 30].map((d) => (
-        <button key={d} name="days" value={d} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">+{d}</button>
+        <button key={d} name="days" value={d} className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">+{d}</button>
       ))}
-      <SubmitButton className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Add</SubmitButton>
+      <SubmitButton className="rounded-full bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Add</SubmitButton>
       <p className="w-full text-xs text-slate-500">{paying ? "They're paying: this moves their next payment date back, so these days are free." : "Extends their free access from today, or from their current end date if that's later."}</p>
       {state?.error && <p role="alert" className="w-full text-sm text-red-600">{state.error}</p>}
       {state?.ok && <p role="status" className="w-full text-sm text-emerald-700">{state.ok}</p>}

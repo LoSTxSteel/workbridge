@@ -7,7 +7,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, deleted } = await searchParams;
   return (
     <>
-      <Link href="/employee-login" className="mb-6 flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+      <Link href="/employee-login" className="mb-6 flex items-center justify-center gap-2 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
         <HardHat className="h-4 w-4" aria-hidden /> I&apos;m an employee: go to employee login
       </Link>
       <h1 className="text-xl font-semibold text-slate-900">Business login</h1>

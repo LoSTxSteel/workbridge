@@ -25,7 +25,7 @@ export function SetupForm({ v }: { v: Record<string, string> }) {
         <label className="mt-2 flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" name="no_vat" checked={noVat} onChange={(e) => setNoVat(e.target.checked)} /> Not VAT registered</label>
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <SubmitButton className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save and continue</SubmitButton>
+        <SubmitButton className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save and continue</SubmitButton>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
       </div>
     </form>

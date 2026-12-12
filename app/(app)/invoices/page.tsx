@@ -44,7 +44,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         {!billingState(me!.member!.business!).hasDocuments ? (
           <Link href="/billing" className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-brand-600">Quotes and invoices are on the Professional plan — upgrade</Link>
         ) : (
-        <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
+        <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
           <Plus className="h-4 w-4" aria-hidden /> New {kind}
         </Link>
         )}

@@ -3,16 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* "Site board": graphite menu, concrete page, steel-blue actions, hi-vis amber only for "you are here". */
-  --color-navy-950: #0d1117;
-  --color-navy-900: #151b22;
-  --color-navy-800: #1f2731;
-  --color-navy-700: #2c3642;
-  --color-brand-500: #2a6c9c;
-  --color-brand-600: #1e5a85;
-  --color-hivis: #f2a900;
-  --color-slate-100: #edefea; /* concrete */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Clean and light: white pages, black text, one fresh green. */
+  --color-navy-950: #000000;
+  --color-navy-900: #0a0a0a;
+  --color-navy-800: #1c1c1c;
+  --color-navy-700: #2e2e2e;
+  --color-brand-500: #0a8a4f;
+  --color-brand-600: #087a45; /* buttons and links: 5:1 on white */
+  --color-hivis: #12c26b;   /* bright green for highlights and the logo */
+  --color-mint: #e7f8ef;    /* soft green behind the active menu item */
+  --color-slate-100: #f4f5f4;
   --color-card: #ffffff; /* card and panel backgrounds */
 }
 
@@ -23,16 +24,15 @@ body {
 /* Dark mode: <html class="dark"> swaps the colour palette, so every page switches without per-element changes. */
 .dark {
   color-scheme: dark;
-  /* graphite, matching the menu */
-  --color-card: #1a2028;
-  --color-slate-50: #20272f;
-  --color-slate-100: #11151a;
-  --color-slate-200: #2b333d;
-  --color-slate-300: #3a4450;
-  --color-slate-400: #6b7682;
-  --color-slate-500: #939daa;
-  --color-slate-600: #aab3bf;
-  --color-slate-700: #c8cfd8;
+  --color-card: #18191b;
+  --color-slate-50: #1f2123;
+  --color-slate-100: #0e0f10;
+  --color-slate-200: #2a2c2f;
+  --color-slate-300: #3a3d41;
+  --color-slate-400: #6c7075;
+  --color-slate-500: #989ca1;
+  --color-slate-600: #b0b4b8;
+  --color-slate-700: #cfd2d5;
   --color-slate-800: #dde4ee;
   --color-slate-900: #f1f5f9;
   --color-red-50: rgb(239 68 68 / 0.14);
@@ -48,10 +48,14 @@ body {
   --color-emerald-800: #a7f3d0;
   --color-blue-50: rgb(59 130 246 / 0.16);
   --color-blue-700: #93c5fd;
-  --color-brand-600: #4a8fc4;
-  --color-brand-500: #5b9bd0;
+  --color-brand-600: #22c271;
+  --color-brand-500: #3fd487;
+  --color-mint: rgb(18 194 107 / 0.16);
 }
 
-h1, h2, h3 { letter-spacing: -0.01em; }
+h1, h2, h3 { letter-spacing: -0.02em; }
+/* Instant feedback when something is pressed: feels snappier, costs nothing on old phones. */
+a, button, summary { transition: background-color .15s, color .15s, border-color .15s, transform .1s; }
+button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 :focus-visible { outline: 2px solid var(--color-hivis); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
