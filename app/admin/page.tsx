@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/SubmitButton";
-import { EditBusiness } from "./EditBusiness";
+import { AddDays, EditBusiness } from "./EditBusiness";
 import { Logo } from "@/components/AppShell";
 import { Badge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
@@ -124,6 +124,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </button>
             </form>
           </div>
+          {r.status === "active" && r.billing_status !== "comped" && (
+            <div className="mt-3 border-t border-slate-100 pt-3"><AddDays id={r.id} paying={r.billing_status === "active" || r.billing_status === "past_due"} /></div>
+          )}
           <details className="mt-3 border-t border-slate-100 pt-3">
             <summary className="cursor-pointer text-sm font-medium text-brand-600 hover:text-brand-500">Edit company details</summary>
             <div className="mt-3"><EditBusiness b={r} /></div>
