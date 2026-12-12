@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <li>An audit log of changes, so businesses can see who changed what.</li>
       </ul>
       <h2>Where it is stored</h2>
-      <p>Data is stored with Supabase in the European Union (Frankfurt) and the website is hosted by Netlify. [Add sub-processors and the safeguards that apply.]</p>
+      <p>Data is stored with Supabase in the European Union (Frankfurt) and the website is hosted by Netlify. Payments are handled by Stripe. If you use the support chat, your messages and, when you are logged in, your name, email and business name are shared with Crisp (Crisp IM SAS, France) so we can reply. [Add sub-processors and the safeguards that apply.]</p>
       <h2>How long we keep it</h2>
       <p>Until the business deletes it or closes its account. Owners can download all their data and permanently delete their business from the Account page at any time. [Add any backup retention period.]</p>
       <h2>Your rights</h2>

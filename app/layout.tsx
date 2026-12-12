@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { SupportChat } from "@/components/SupportChat";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -18,7 +19,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-GB" className={`${inter.variable} ${light ? "" : "dark"}`}>
       <body>
         {children}
-        <span className="pointer-events-none fixed bottom-1 right-2 z-50 text-[10px] text-slate-400 select-none">
+        <SupportChat />
+        <span className="pointer-events-none fixed bottom-1 left-2 z-50 text-[10px] text-slate-400 select-none">
           {process.env.NEXT_PUBLIC_APP_VERSION}
         </span>
       </body>
