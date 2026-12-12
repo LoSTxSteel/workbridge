@@ -196,20 +196,21 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card title="Workbridge login">
-        {!employee.login_role ? (
-          <p className="text-sm text-slate-600">No login. Choose a login type below to let them clock in and see their jobs.</p>
-        ) : employee.user_id ? (
+        {employee.user_id ? (
           <div className="text-sm text-slate-600">
-            <p><Badge tone="green">Active</Badge> They can log in as <strong className="text-slate-900">{String(employee.login_role)}</strong>.</p>
+            <p><Badge tone="green">Has a login</Badge> They log in with <strong className="text-slate-900">{String(employee.email)}</strong> as <strong className="text-slate-900">{String(employee.login_role)}</strong>.</p>
+            <p className="mt-1 text-xs text-slate-500">To remove access, set &ldquo;Workbridge login&rdquo; to &ldquo;No login&rdquo; below and save.</p>
             {(role === "owner" || role === "admin") && <ResetTwoFactorButton employeeId={employeeId} />}
           </div>
         ) : !employee.email ? (
-          <p className="text-sm text-slate-600"><Badge tone="amber">Needs email</Badge> Add their email address below and save, then send them an invite.</p>
-        ) : (
+          <p className="text-sm text-slate-600"><Badge tone="amber">No login</Badge> To give them a login, add their email address below and save. A &ldquo;Send login invite&rdquo; button then appears here.</p>
+        ) : role === "owner" || role === "admin" ? (
           <div className="text-sm text-slate-600">
-            <p><Badge tone="amber">Not set up yet</Badge> Send an invite to <strong className="text-slate-900">{String(employee.email)}</strong>. They click the link in the email and choose their own password. You never see or set it.</p>
-            {(role === "owner" || role === "admin") && <InviteButton employeeId={employeeId} />}
+            <p><Badge tone="amber">No login yet</Badge> We&apos;ll email <strong className="text-slate-900">{String(employee.email)}</strong> a link. They click it and choose their own password. You never see or set it.</p>
+            <InviteButton employeeId={employeeId} role={employee.login_role ? String(employee.login_role) : null} />
           </div>
+        ) : (
+          <p className="text-sm text-slate-600"><Badge tone="amber">No login yet</Badge> Ask the business owner to send them an invite.</p>
         )}
       </Card>
       <Card title="Qualifications and training" subtitle="Cards, certificates and courses this person holds" className="lg:col-span-2">

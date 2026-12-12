@@ -61,10 +61,17 @@ async function myEmployee(employeeId: string) {
 }
 
 /** Emails the employee a link; they click it and choose their own password. */
-export async function inviteEmployee(employeeId: string, _: LoginState): Promise<LoginState> {
+export async function inviteEmployee(employeeId: string, _: LoginState, fd: FormData): Promise<LoginState> {
   const e = await myEmployee(employeeId);
   if (!e) return { error: "Only owners and admins can send invites." };
-  if (!e.email || !e.login_role || e.archived || e.employment_status === "left") return { error: "Add their email and choose a Workbridge login type first, then save." };
+  const role = String(fd.get("login_role") ?? e.login_role ?? "");
+  if (!["employee", "manager", "admin"].includes(role)) return { error: "Choose what they can see." };
+  if (!e.email) return { error: "Add their email address on this page and save first." };
+  if (e.archived || e.employment_status === "left") return { error: "They're marked as left or archived. Change that first." };
+  if (role !== e.login_role) {
+    const { error } = await (await createClient()).from("employees").update({ login_role: role }).eq("id", employeeId);
+    if (error) return { error: error.message.includes("Your plan includes") ? error.message : "Couldn't set their login type." };
+  }
   if (e.user_id) return { error: "They already have a login." };
   const admin = adminClient();
   if (!admin) return { error: "Invites aren't set up on the server yet." };

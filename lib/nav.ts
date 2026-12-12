@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   PoundSterling,
   Settings,
+  ShieldCheck,
   Tractor,
   Truck,
   Users,
@@ -38,6 +39,7 @@ export const NAV = [
   { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF },
   { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS },
   { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS },
+  { href: "/account", label: "Account & security", icon: ShieldCheck, roles: ALL },
 ];
 
 /** Which build phase each not-yet-built section arrives in. */
