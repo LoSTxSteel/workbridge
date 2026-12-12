@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, LogOut, Menu, X } from "lucide-react";
+import { Bell, LogOut, MoreHorizontal, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
@@ -20,6 +20,9 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const items = NAV.filter((n) => n.roles.includes(user.role));
+  // Phone tab bar: the pages people use most on site, plus "More" for the full menu.
+  const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/expenses", "/customers", "/account"];
+  const tabs = TAB_ORDER.flatMap((h) => items.filter((n) => n.href === h)).slice(0, 4);
   const groups = [...new Set(items.map((n) => n.group))];
   const sidebar = (
     <nav className="flex h-full flex-col border-r border-slate-200 bg-card text-slate-700" aria-label="Main menu">
@@ -69,11 +72,12 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
           </form>
         </div>
       </div>
+      <p className="px-5 pb-3 text-[10px] text-slate-400 lg:hidden">{process.env.NEXT_PUBLIC_APP_VERSION}</p>
     </nav>
   );
 
   return (
-    <div className="min-h-screen lg:pl-64">
+    <div className="has-tabbar min-h-screen lg:pl-64">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">{sidebar}</aside>
 
@@ -95,9 +99,6 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
       )}
 
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-card px-4 sm:px-6">
-        <button aria-label="Open menu" onClick={() => setOpen(true)} className="-ml-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
-          <Menu className="h-5 w-5" />
-        </button>
         <div className="flex items-center gap-2 lg:hidden">
           <Logo />
           <span className="text-lg font-extrabold tracking-tight text-slate-900">worksbridge</span>
@@ -120,7 +121,30 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] p-4 sm:p-6">{children}</main>
+      <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">{children}</main>
+
+      {/* Phone and tablet tab bar */}
+      <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="mx-auto flex max-w-lg">
+          {tabs.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+            return (
+              <li key={href} className="flex-1">
+                <Link href={href} aria-current={active ? "page" : undefined} className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active ? "text-brand-600" : "text-slate-500"}`}>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-mint" : ""}`}><Icon className="h-5 w-5" aria-hidden /></span>
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+          <li className="flex-1">
+            <button onClick={() => setOpen(true)} className="flex min-h-[60px] w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+              <span className="flex h-7 w-12 items-center justify-center rounded-full"><MoreHorizontal className="h-5 w-5" aria-hidden /></span>
+              More
+            </button>
+          </li>
+        </ul>
+      </nav>
     </div>
   );
 }

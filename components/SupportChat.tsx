@@ -31,7 +31,7 @@ export function SupportChat() {
   return (
     <button
       onClick={open}
-      className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-card shadow-lg hover:opacity-90"
+      className="help-button fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-card shadow-lg hover:opacity-90"
     >
       <MessageCircle className="h-4 w-4" aria-hidden /> Help
     </button>
