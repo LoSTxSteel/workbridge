@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
 import { getCurrentMember, needsMfa } from "@/lib/supabase/server";
 import { SupportChatUser } from "@/components/SupportChat";
+import { SetupScreen } from "./setup/SetupScreen";
 import { signOut } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -31,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const billing = billingState(business);
   const path = (await headers()).get("x-pathname") ?? "/";
   // First login: the owner must give the business's contact, company and VAT details before anything else.
-  if (role === "owner" && !business.setup_completed_at && !path.startsWith("/setup") && !path.startsWith("/account")) redirect("/setup");
+  if (role === "owner" && !business.setup_completed_at) return <SetupScreen business={business} email={me.email} />;
   // Trial over or subscription ended: the database already hides the data; here we explain and point to billing.
   if (!billing.ok && !path.startsWith("/billing") && !path.startsWith("/account")) {
     if (role !== "owner" && role !== "admin") {
