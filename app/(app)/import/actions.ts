@@ -92,6 +92,6 @@ export async function runImport(section: string, _: ImportState, fd: FormData): 
     added += batch.length;
   }
   revalidatePath(`/${section}`);
-  revalidatePath("/");
+  revalidatePath("/dashboard");
   return { done: { added, skipped: result.bad.length + result.duplicates.length } };
 }

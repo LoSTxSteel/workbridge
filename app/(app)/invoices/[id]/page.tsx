@@ -48,7 +48,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/invoices?kind=${doc.kind}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {isQuote ? "Quotes" : "Invoices"}</Link>
-          <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-semibold text-slate-900">
             {doc.number} <Badge tone={STATUS_TONE[status]}>{status}</Badge>
           </h1>
           <p className="text-sm text-slate-500">

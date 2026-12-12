@@ -17,7 +17,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]); // close the mobile menu after navigating
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const items = NAV.filter((n) => n.roles.includes(user.role));
   const groups = [...new Set(items.map((n) => n.group))];

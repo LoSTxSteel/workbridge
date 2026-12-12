@@ -22,7 +22,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Plan and billing</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Plan and billing</h1>
         <p className="text-sm text-slate-500">
           {s.comped ? "You have complimentary access." :
            s.inTrial ? `Free trial: ${s.trialLeft} day${s.trialLeft === 1 ? "" : "s"} left (ends ${formatDate(new Date(b.trial_ends_at!))}).` :

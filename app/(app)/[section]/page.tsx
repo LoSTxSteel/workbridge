@@ -37,7 +37,7 @@ export default async function SectionPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{r.title}</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">{r.title}</h1>
           <p className="text-sm text-slate-500">
             {rows.length} {showArchived ? "archived" : ""} {rows.length === 1 ? r.singular : `${r.singular}s`}
           </p>
@@ -49,7 +49,7 @@ export default async function SectionPage({
                 <Upload className="h-4 w-4" aria-hidden /> Import
               </Link>
             )}
-            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
+            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
               <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
             </Link>
           </div>
@@ -73,7 +73,7 @@ export default async function SectionPage({
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Couldn&apos;t load {r.title.toLowerCase()}. Please refresh the page.</p>}
 
       {rows.length === 0 && !error ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-card p-10 text-center">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-card p-10 text-center">
           <p className="font-medium text-slate-900">{term ? "Nothing matches your search." : `No ${r.title.toLowerCase()} yet.`}</p>
           {canEdit && !term && (
             <Link href={`/${section}/new`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
@@ -87,7 +87,7 @@ export default async function SectionPage({
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-card">
           {/* Phones: stacked cards */}
           <ul className="divide-y divide-slate-100 md:hidden">
             {rows.map((row) => (
@@ -139,13 +139,13 @@ function ComingSoon({ section }: { section: string }) {
   if (!phase) notFound();
   const label = NAV.find((n) => n.href === `/${section}`)?.label ?? section;
   return (
-    <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-slate-200 bg-card p-8 text-center shadow-sm">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-brand-600">
+    <div className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-card p-8 text-center shadow-sm">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-brand-600">
         <Hammer className="h-6 w-6" aria-hidden />
       </span>
       <h1 className="mt-4 text-xl font-semibold text-slate-900">{label}</h1>
       <p className="mt-2 text-sm text-slate-500">This section is being built and arrives in {phase} of the Workbridge roadmap.</p>
-      <Link href="/" className="mt-6 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
+      <Link href="/dashboard" className="mt-6 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
         Back to dashboard
       </Link>
     </div>

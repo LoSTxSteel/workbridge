@@ -23,7 +23,7 @@ const ADMINS: Role[] = ["owner", "admin"];
 
 // The menu only shows what each role can use; the database enforces the same rules.
 export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: Role[]; group: string }[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: STAFF, group: "Work" },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF, group: "Work" },
   { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF, group: "Work" },
   { href: "/customers", label: "Customers", icon: Users, roles: STAFF, group: "Work" },
   { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },

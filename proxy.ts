@@ -16,13 +16,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getClaims();
-  // Visitors who aren't logged in see the public front page at "/"; logged-in users get their dashboard.
-  if (request.nextUrl.pathname === "/" && !data?.claims) {
-    const front = NextResponse.rewrite(new URL("/home", request.url), { request });
-    response.cookies.getAll().forEach((c) => front.cookies.set(c));
-    return front;
-  }
+  await supabase.auth.getClaims();
   return response;
 }
 

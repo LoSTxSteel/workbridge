@@ -32,7 +32,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/${section}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {r.title}</Link>
-          <h1 className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+          <h1 className="mt-1 truncate text-2xl font-semibold text-slate-900">{title}</h1>
           {row.archived === true && <p className="text-sm font-medium text-amber-600">Archived</p>}
         </div>
         {canEdit && r.archivable && (

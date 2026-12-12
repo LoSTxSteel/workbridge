@@ -15,7 +15,7 @@ const nice = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("e
 export default async function CisPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  if (role !== "owner" && role !== "admin") redirect("/");
+  if (role !== "owner" && role !== "admin") redirect("/dashboard");
   const today = new Date().toISOString().slice(0, 10);
   const m = monthFor((await searchParams).month, today);
 
@@ -34,7 +34,7 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">CIS (Construction Industry Scheme)</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">CIS (Construction Industry Scheme)</h1>
         <p className="mt-1 text-slate-600">
           When you pay a subcontractor for construction work, HMRC says you must hold back part of the labour cost as tax and pay it to HMRC for them.
           Record payments here: Workbridge works out how much to hold back and adds up your monthly return.
@@ -42,7 +42,7 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
       </div>
 
       <Card title="Pay a subcontractor" subtitle="Enter their invoice. We'll show what to pay them and what to keep for HMRC.">
-        <div className="px-5 pb-5">
+        <div>
           {subs.length === 0 ? (
             <p className="text-sm text-slate-600">
               No subcontractors set up for CIS yet. Open each subcontractor on the <Link href="/employees" className="font-medium text-brand-600 hover:text-brand-500">Employees</Link> page,
@@ -55,7 +55,7 @@ export default async function CisPage({ searchParams }: { searchParams: Promise<
       </Card>
 
       <Card title={`CIS month: ${nice(m.start)} to ${nice(m.end)}`} subtitle={`Monthly return (CIS300) due by ${nice(m.returnDue)}. Pay HMRC the amount held back.`}>
-        <div className="space-y-4 px-5 pb-5">
+        <div className="space-y-4">
           <form className="flex flex-wrap items-center gap-2 text-sm">
             <label htmlFor="month" className="text-slate-600">Show month</label>
             <select id="month" name="month" defaultValue={m.key} className="rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900">

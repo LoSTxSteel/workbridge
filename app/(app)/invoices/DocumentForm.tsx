@@ -121,7 +121,7 @@ export function DocumentForm({
       </label>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={pending} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : submitLabel}</button>
+        <button disabled={pending} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : submitLabel}</button>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-emerald-600">{state.ok}</p>}
       </div>

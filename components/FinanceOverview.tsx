@@ -33,7 +33,7 @@ export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
   const chart = buckets(transactions, range);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-card shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-card">
       <div className="flex flex-col gap-3 px-5 pt-5 2xl:flex-row 2xl:items-start 2xl:justify-between">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Financial overview</h2>

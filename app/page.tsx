@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CalendarClock, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
+import { CalendarClock, Check, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/Site";
-import { PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = {
   title: "Workbridge: run your groundworks business from one place",
@@ -24,6 +24,15 @@ const FEATURES = [
   { icon: Landmark, title: "CIS and reverse charge, done right", body: "Workbridge works out what to hold back from each subcontractor and adds up your monthly return. Reverse charge VAT on invoices with one tick." },
   { icon: CalendarClock, title: "Nothing slips", body: "Insurance renewals, inspections, overdue invoices and returns in one list, with reminders before they're due." },
   { icon: Upload, title: "Bring your data with you", body: "Paste from Excel or upload exports from Sage, Xero or QuickBooks. You see a preview before anything is saved." },
+];
+
+const FAQ = [
+  ["Do I need a card to try it?", `No. You get ${TRIAL_DAYS} days with everything switched on. Choose a plan when you're ready, or simply stop.`],
+  ["Can my lads see what jobs are worth?", "No. Employees only see the jobs they're on: site, dates and what's involved. Prices, invoices and money are for owners and admins only, and that's enforced by the database, not just hidden on screen."],
+  ["We use Sage or Xero for the books. Does this replace it?", "No. Workbridge runs the jobs, people, plant and paperwork. Your accountant still does the books, and you can download everything as spreadsheets for them, including your monthly CIS figures."],
+  ["How do I get my existing customers and staff in?", "Copy them out of Excel and paste them in, or upload an export from Sage, Xero or QuickBooks. You see a preview first, and running the same file twice won't make duplicates."],
+  ["Is my data safe?", "Every business's records are kept apart and checked on every request. Logins can use a code from your phone as a second step, and every change is recorded behind the scenes."],
+  ["Can I cancel?", "Yes, any time, from your billing page. You can download all your data before you go."],
 ];
 
 export default function HomePage() {
@@ -94,6 +103,45 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="border-y border-slate-200 bg-card">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-3xl font-semibold text-slate-900">One price per business, not per person</h2>
+              <Link href="/pricing" className="font-semibold text-brand-600 hover:text-brand-500">Compare plans in full</Link>
+            </div>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {(Object.keys(PLANS) as PlanKey[]).map((k) => (
+                <div key={k} className={`rounded-xl border p-6 ${k === "professional" ? "border-navy-900 ring-1 ring-navy-900" : "border-slate-200"}`}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-slate-900">{PLANS[k].name}</h3>
+                    {k === "professional" && <span className="rounded-full bg-hivis px-2.5 py-0.5 text-xs font-semibold text-navy-900">Most popular</span>}
+                  </div>
+                  <p className="mt-3 text-4xl font-semibold tabular-nums text-slate-900">£{PLANS[k].monthly}<span className="text-base font-normal text-slate-500"> a month</span></p>
+                  <p className="text-sm text-slate-500">+VAT, or £{PLANS[k].yearly} a year</p>
+                  <ul className="mt-5 space-y-2 text-[15px] text-slate-700">
+                    {PLANS[k].features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{f}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+          <h2 className="text-3xl font-semibold text-slate-900">Questions owners ask us</h2>
+          <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium text-slate-900">
+                  {q}
+                  <span className="text-2xl leading-none text-slate-400 group-open:rotate-45" aria-hidden>+</span>
+                </summary>
+                <p className="mt-2 max-w-[65ch] leading-relaxed text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         <section className="bg-navy-900">

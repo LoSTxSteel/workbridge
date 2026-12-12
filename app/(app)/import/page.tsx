@@ -26,7 +26,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
     return (
       <div className="max-w-4xl space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Import your data</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Import your data</h1>
           <p className="mt-1 text-slate-600">Moving from spreadsheets, Sage, Xero, QuickBooks or another system? Bring your records across in a few minutes. Nothing is saved until you&apos;ve seen a preview.</p>
         </div>
 
@@ -75,11 +75,11 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
     <div className="max-w-4xl space-y-5">
       <Link href="/import" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-500"><ArrowLeft className="h-4 w-4" aria-hidden /> Choose something else</Link>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Import {r.title.toLowerCase()}</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Import {r.title.toLowerCase()}</h1>
         <p className="mt-1 text-slate-600">{WHAT[chosen]}</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm">
         <h2 className="font-semibold text-slate-900">Step 1 · Columns Workbridge understands</h2>
         <p className="mt-1 text-sm text-slate-600">Your columns don&apos;t need to be in this order, and common other names work too (e.g. &ldquo;Mobile&rdquo; for Telephone). Dates like 31/01/2026 are fine. Extra columns are ignored.</p>
         <ul className="mt-3 flex flex-wrap gap-2 text-xs">

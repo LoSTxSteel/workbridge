@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "./actions";
 
 const CODE = /^\d{6}$/;
-const safe = (next: string) => (next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
+const safe = (next: string) => (next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard");
 
 /** Step 1 of turning on 2FA: get a QR code for the authenticator app. */
 export async function startTwoFactor(): Promise<{ factorId: string; qr: string; secret: string } | { error: string }> {

@@ -32,7 +32,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Quotes &amp; invoices</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Quotes &amp; invoices</h1>
           <nav className="mt-2 flex gap-1 rounded-lg bg-slate-100 p-1 text-sm font-medium" aria-label="Quotes or invoices">
             {(["invoice", "quote"] as const).map((k) => (
               <Link key={k} href={`/invoices?kind=${k}`} aria-current={kind === k ? "page" : undefined} className={`rounded-md px-3 py-1.5 ${kind === k ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
@@ -44,7 +44,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         {!billingState(me!.member!.business!).hasDocuments ? (
           <Link href="/billing" className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-brand-600">Quotes and invoices are on the Professional plan — upgrade</Link>
         ) : (
-        <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500">
+        <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
           <Plus className="h-4 w-4" aria-hidden /> New {kind}
         </Link>
         )}

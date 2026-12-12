@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 // Email links (confirm sign-up, reset password) land here and are swapped for a logged-in session.
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const next = params.get("next") ?? "/";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/"; // only our own pages
+  const next = params.get("next") ?? "/dashboard";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard"; // only our own pages
 
   const supabase = await createClient();
   const code = params.get("code");

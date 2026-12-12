@@ -78,7 +78,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </nav>
       <ul className="space-y-3">
         {shown.map((r) => (
-          <li key={r.id} className="rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
+          <li key={r.id} className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -133,8 +133,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </details>
           </li>
         ))}
-        {shown.length === 0 && rows.length > 0 && <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
-        {rows.length === 0 && <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
+        {shown.length === 0 && rows.length > 0 && <li className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
+        {rows.length === 0 && <li className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
       </ul>
     </div>
   );

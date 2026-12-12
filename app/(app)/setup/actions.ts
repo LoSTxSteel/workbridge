@@ -22,5 +22,5 @@ export async function completeSetup(_: SetupState, fd: FormData): Promise<SetupS
   const { data, error } = await supabase.from("businesses").update({ ...result.row, setup_completed_at: new Date().toISOString() }).eq("id", business.id).select("id");
   if (error || !data?.length) return { error: "Couldn't save. Please try again." };
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/dashboard");
 }

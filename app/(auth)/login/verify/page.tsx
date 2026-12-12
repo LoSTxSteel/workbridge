@@ -5,9 +5,9 @@ import { signOut } from "@/app/auth/actions";
 import { getCurrentMember, needsMfa } from "@/lib/supabase/server";
 
 export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next = "/" } = await searchParams;
+  const { next = "/dashboard" } = await searchParams;
   if (!(await getCurrentMember())) redirect("/login");
-  if (!(await needsMfa())) redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  if (!(await needsMfa())) redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Enter your code</h1>

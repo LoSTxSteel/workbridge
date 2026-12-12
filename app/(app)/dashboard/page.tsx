@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 
 // The chart library is big; load it after the rest of the dashboard so older phones get a usable page sooner.
 const FinanceOverview = dynamic(() => import("@/components/FinanceOverview").then((m) => m.FinanceOverview), {
-  loading: () => <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-card" aria-label="Loading finances" />,
+  loading: () => <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-card" aria-label="Loading finances" />,
 });
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
@@ -25,20 +25,20 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
         <p className="text-sm text-slate-500">
           {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })} · {me?.member?.business?.name}
         </p>
       </div>
 
       {brandNew && (
-        <section className="rounded-2xl border border-brand-500/30 bg-blue-50 p-5">
-          <h2 className="font-semibold text-slate-900">Welcome to Workbridge 👋</h2>
+        <section className="rounded-xl border border-slate-200 border-l-4 border-l-hivis bg-card p-5">
+          <h2 className="font-semibold text-slate-900">Welcome to Workbridge</h2>
           <p className="mt-1 text-sm text-slate-600">Add a few records and this dashboard fills itself in. A good order to start:</p>
           <ol className="mt-3 flex flex-wrap gap-2 text-sm">
             {[["/customers/new", "1. Add a customer"], ["/jobs/new", "2. Add a job"], ["/employees/new", "3. Add your team"], ["/machinery/new", "4. Record machinery hire"], ...(seesFinances ? [["/finances/new", "5. Record income or a cost"]] : [])].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="inline-block rounded-lg bg-card px-3 py-2 font-medium text-brand-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">{label}</Link>
+                <Link href={href} className="inline-block rounded-lg bg-card px-3 py-2 font-medium text-brand-600 ring-1 ring-slate-200 hover:bg-slate-50">{label}</Link>
               </li>
             ))}
           </ol>

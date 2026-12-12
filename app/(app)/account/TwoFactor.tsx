@@ -15,7 +15,7 @@ export function TwoFactor({ factorId }: { factorId: string | null }) {
 
   if (factorId) {
     return (
-      <div className="space-y-3 px-5 pb-5 text-sm">
+      <div className="space-y-3 text-sm">
         <p className="flex items-center gap-2 font-medium text-emerald-700"><ShieldCheck className="h-5 w-5" aria-hidden /> Two-step verification is on.</p>
         <p className="text-slate-600">You&apos;ll be asked for a code from your authenticator app each time you log in.</p>
         <button disabled={pending} onClick={() => confirm("Turn off two-step verification? Your account will only be protected by your password.") && run(() => removeTwoFactor(factorId))} className={`${btn} border border-red-300 text-red-700 hover:bg-red-50`}>Turn off</button>
@@ -26,7 +26,7 @@ export function TwoFactor({ factorId }: { factorId: string | null }) {
 
   if (!setup) {
     return (
-      <div className="space-y-3 px-5 pb-5 text-sm">
+      <div className="space-y-3 text-sm">
         <p className="text-slate-600">Adds a second step to logging in: a 6-digit code from an app on your phone. Even if someone gets your password, they can&apos;t get in without your phone. Strongly recommended for owners and admins.</p>
         <button disabled={pending} onClick={() => run(async () => { const r = await startTwoFactor(); if ("error" in r) return r; setSetup(r); })} className={`${btn} bg-brand-600 text-white hover:bg-brand-500`}>Turn on two-step verification</button>
         {error && <p role="alert" className="text-red-600">{error}</p>}
@@ -35,7 +35,7 @@ export function TwoFactor({ factorId }: { factorId: string | null }) {
   }
 
   return (
-    <div className="space-y-4 px-5 pb-5 text-sm">
+    <div className="space-y-4 text-sm">
       <ol className="list-decimal space-y-1 pl-5 text-slate-700">
         <li>Install an authenticator app on your phone: <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong> (both free).</li>
         <li>In the app, tap <strong>+</strong> and scan this code.</li>

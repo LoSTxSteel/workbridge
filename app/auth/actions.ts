@@ -42,7 +42,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     },
   });
   if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
-  if (data.session) redirect("/"); // email confirmation is switched off
+  if (data.session) redirect("/dashboard"); // email confirmation is switched off
   return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
 
@@ -77,7 +77,7 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
     };
   }
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  redirect(aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" ? "/login/verify" : "/");
+  redirect(aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" ? "/login/verify" : "/dashboard");
 }
 
 /** Workbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
@@ -113,7 +113,7 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   const { error: err } = await supabase.auth.updateUser({ password: pw });
   if (err) return { error: "Your reset link has expired. Please request a new one from the login page." };
-  redirect("/");
+  redirect("/dashboard");
 }
 
 /** Starts the session from an invite link, then the new user picks a password. Supabase checks the tokens are genuine. */

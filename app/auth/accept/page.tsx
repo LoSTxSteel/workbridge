@@ -18,7 +18,7 @@ export default function AcceptInvitePage() {
   }, []);
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="max-w-sm rounded-2xl border border-slate-200 bg-card p-8 text-center shadow-sm">
+      <div className="max-w-sm rounded-xl border border-slate-200 bg-card p-8 text-center shadow-sm">
         {problem ? (
           <>
             <h1 className="text-lg font-semibold text-slate-900">That link didn&apos;t work</h1>

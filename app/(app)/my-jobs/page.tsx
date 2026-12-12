@@ -12,11 +12,11 @@ export default async function MyJobsPage() {
   const jobs = (data ?? []) as MyJob[];
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">My jobs</h1>
-      {jobs.length === 0 && <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">You&apos;re not on any jobs yet. Your manager adds you to a job&apos;s team.</p>}
+      <h1 className="text-2xl font-semibold text-slate-900">My jobs</h1>
+      {jobs.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">You&apos;re not on any jobs yet. Your manager adds you to a job&apos;s team.</p>}
       {jobs.map((j) => (
         <Card key={j.id} title={j.name} subtitle={`${STATUS[j.status] ?? j.status}${j.customer_name ? ` · ${j.customer_name}` : ""}`}>
-          <dl className="grid gap-2 px-5 pb-5 text-sm sm:grid-cols-3">
+          <dl className="grid gap-2 text-sm sm:grid-cols-3">
             <div className="sm:col-span-3"><dt className="text-slate-500">Site</dt><dd className="whitespace-pre-line text-slate-900">{j.site_address ?? "—"}</dd></div>
             <div><dt className="text-slate-500">Starts</dt><dd className="text-slate-900">{day(j.start_date)}</dd></div>
             <div><dt className="text-slate-500">Due</dt><dd className="text-slate-900">{day(j.due_date)}</dd></div>

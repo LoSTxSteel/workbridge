@@ -6,7 +6,7 @@ import { CheckCircle2, FileUp, TriangleAlert } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { previewImport, runImport, type ImportState } from "./actions";
 
-const box = "rounded-2xl border border-slate-200 bg-card p-5 shadow-sm";
+const box = "rounded-xl border border-slate-200 bg-card p-5 shadow-sm";
 
 export function ImportForm({ section, title, singular }: { section: string; title: string; singular: string }) {
   const [text, setText] = useState("");

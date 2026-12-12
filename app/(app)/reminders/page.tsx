@@ -35,7 +35,7 @@ export default async function RemindersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Reminders</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Reminders</h1>
           <p className="text-sm text-slate-500">{unread} unread · checked automatically every morning</p>
         </div>
         {unread > 0 && (

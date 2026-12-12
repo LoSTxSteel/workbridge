@@ -11,7 +11,7 @@ export default async function AccountPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Your account</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Your account</h1>
         <p className="text-sm text-slate-500">{me?.email} · {me?.member?.business?.name} · <span className="capitalize">{role}</span></p>
       </div>
       <Card title="Change password"><PasswordForm /></Card>

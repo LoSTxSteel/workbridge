@@ -23,15 +23,16 @@ body {
 /* Dark mode: <html class="dark"> swaps the colour palette, so every page switches without per-element changes. */
 .dark {
   color-scheme: dark;
-  --color-card: #121c30;
-  --color-slate-50: #18233a;
-  --color-slate-100: #0b1222;
-  --color-slate-200: #24314b;
-  --color-slate-300: #34425e;
-  --color-slate-400: #64748b;
-  --color-slate-500: #8b99b0;
-  --color-slate-600: #a3b0c4;
-  --color-slate-700: #c3cddb;
+  /* graphite, matching the menu */
+  --color-card: #1a2028;
+  --color-slate-50: #20272f;
+  --color-slate-100: #11151a;
+  --color-slate-200: #2b333d;
+  --color-slate-300: #3a4450;
+  --color-slate-400: #6b7682;
+  --color-slate-500: #939daa;
+  --color-slate-600: #aab3bf;
+  --color-slate-700: #c8cfd8;
   --color-slate-800: #dde4ee;
   --color-slate-900: #f1f5f9;
   --color-red-50: rgb(239 68 68 / 0.14);

@@ -22,13 +22,13 @@ export default async function NewDocumentPage({ searchParams }: { searchParams: 
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
         <Link href={`/invoices?kind=${kind}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← Quotes &amp; invoices</Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">New {kind}</h1>
+        <h1 className="mt-1 text-2xl font-semibold text-slate-900">New {kind}</h1>
         <p className="text-sm text-slate-500">It&apos;s saved as a draft. The number is given automatically.</p>
       </div>
       {customers.length === 0 ? (
         <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Add a customer first. <Link href="/customers/new" className="font-medium underline">Add customer</Link></p>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
+        <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
           <DocumentForm
             action={createDocument.bind(null, kind)}
             kind={kind}

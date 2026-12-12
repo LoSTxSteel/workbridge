@@ -30,9 +30,9 @@ export default async function NewRecordPage({ params, searchParams }: { params: 
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <Link href={`/${section}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {r.title}</Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">New {r.singular}</h1>
+        <h1 className="mt-1 text-2xl font-semibold text-slate-900">New {r.singular}</h1>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
+      <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
         <RecordForm fields={r.fields} values={values} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, null)} submitLabel={`Save ${r.singular}`} />
       </div>
     </div>
