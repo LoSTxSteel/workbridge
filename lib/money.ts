@@ -10,7 +10,8 @@ export function lineNet(l: Pick<Line, "quantity" | "unit_price">) {
   return Math.round(l.quantity * l.unit_price * 100 + Number.EPSILON) / 100;
 }
 
-export function totals(lines: Line[]) {
+/** With the reverse charge the VAT is still shown, but the customer pays it to HMRC, so it isn't in the total. */
+export function totals(lines: Line[], reverseCharge = false) {
   let net = 0;
   let vat = 0;
   const byRate = new Map<number, number>();
@@ -24,7 +25,7 @@ export function totals(lines: Line[]) {
   return {
     net: net / 100,
     vat: vat / 100,
-    total: (net + vat) / 100,
+    total: (net + (reverseCharge ? 0 : vat)) / 100,
     vatByRate: [...byRate.entries()].filter(([, v]) => v > 0).map(([rate, v]) => ({ rate, amount: v / 100 })),
   };
 }

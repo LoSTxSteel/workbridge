@@ -72,6 +72,12 @@ A business management platform for construction, groundworks, civil engineering,
 - **Reports** (owners and admins): money received and spent, net cash flow, a month-by-month chart, spending by category, **profit by job** (labour, hire and other costs against value, invoiced and received) and **labour by employee**, for this month, quarter, year or any dates.
 - **CSV downloads** of transactions, profit by job and labour. Cells that start with `=`, `+`, `-` or `@` are made safe so spreadsheets can't run them as formulas.
 
+## Moving in and construction tax
+
+- **Import data** (menu → Import data): customers, employees, jobs, vehicles, machinery, renewals and finances from a CSV file or cells pasted from Excel/Google Sheets. Downloadable templates, automatic column matching (incl. Sage/Xero/QuickBooks names), UK dates, a preview before anything is saved, plain-English problems per row, and re-running the same file skips rows already added. Logins are never imported.
+- **CIS** (menu → CIS, owners/admins): set each subcontractor's CIS status and UTR on their employee page; record payments and Workbridge works out the deduction (labour only, rounded down to the penny), what to pay them, and the monthly CIS300 figures (6th–5th months, due on the 19th), with a CSV for your accountant. Submitting to HMRC is still done on HMRC's website.
+- **VAT reverse charge**: tick it on a quote or invoice; VAT is shown but not added to the total, and the PDF carries HMRC's wording.
+
 ## Phase 7: launch preparation
 
 Done:

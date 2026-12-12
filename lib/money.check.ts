@@ -10,6 +10,8 @@ const t = totals([
 ]);
 assert.deepEqual([t.net, t.vat, t.total], [117.49, 20.5, 137.99]);
 assert.deepEqual(t.vatByRate, [{ rate: 20, amount: 20 }, { rate: 5, amount: 0.5 }]);
+const rc = totals([{ description: "Groundworks", quantity: 1, unit_price: 1000, vat_rate: 20 }], true);
+assert.deepEqual([rc.net, rc.vat, rc.total], [1000, 200, 1000], "reverse charge: VAT shown but not added");
 assert.equal(totals([{ description: "x", quantity: 0.1, unit_price: 0.2, vat_rate: 20 }]).net, 0.02, "no floating-point drift");
 assert.equal(totals([{ description: "x", quantity: 1.15, unit_price: 100, vat_rate: 20 }]).total, 138, "1.15 x 100 = 115 + 23 VAT");
 

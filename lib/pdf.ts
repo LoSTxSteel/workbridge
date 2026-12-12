@@ -14,6 +14,7 @@ export type PdfInput = {
   lines: Line[];
   paid: number;
   notes?: string | null;
+  reverseCharge?: boolean;
 };
 
 const A4 = { w: 595.28, h: 841.89 };
@@ -141,10 +142,10 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   }
 
   // Totals
-  const t = totals(d.lines);
+  const t = totals(d.lines, d.reverseCharge);
   const rows: [string, string, boolean][] = [
     ["Subtotal (excl. VAT)", gbp(t.net), false],
-    ...t.vatByRate.map((v) => [`VAT at ${v.rate}%`, gbp(v.amount), false] as [string, string, boolean]),
+    ...t.vatByRate.map((v) => [`${d.reverseCharge ? "Reverse charge " : ""}VAT at ${v.rate}%`, gbp(v.amount), false] as [string, string, boolean]),
     ["Total", gbp(t.total), true],
   ];
   if (d.kind === "invoice" && d.paid > 0) rows.push(["Paid", `-${gbp(d.paid)}`, false], ["Balance due", gbp(Math.max(0, Math.round((t.total - d.paid) * 100) / 100)), true]);
@@ -158,6 +159,7 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
 
   // Notes, payment details, footer
   const footer: [string, string | null | undefined][] = [
+    ["VAT", d.reverseCharge ? "Reverse charge: Customer to pay the VAT to HMRC. The VAT shown above is not included in the total." : null],
     ["Notes", d.notes],
     [d.kind === "invoice" ? "How to pay" : "", d.kind === "invoice" ? d.business.bank_details : null],
   ];

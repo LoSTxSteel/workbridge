@@ -23,14 +23,15 @@ export function DocumentForm({
   kind: "quote" | "invoice";
   customers: Opt[];
   jobs: Opt[];
-  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; lines: Row[] };
+  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; lines: Row[] };
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [rows, setRows] = useState<Row[]>(initial.lines.length ? initial.lines : [blank]);
+  const [rc, setRc] = useState(initial.reverse_charge ?? false);
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const num = (s: string) => Number(s.replace(/[£,\s]/g, "")) || 0;
-  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate })));
+  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate })), rc);
 
   return (
     <form action={formAction} className="space-y-6">
@@ -98,10 +99,21 @@ export function DocumentForm({
       <dl className="ml-auto max-w-xs space-y-1 text-sm">
         <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
         {t.vatByRate.map((v) => (
-          <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>
+          <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%{rc ? " (reverse charge)" : ""}</dt><dd>{formatPence(v.amount)}</dd></div>
         ))}
         <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
       </dl>
+
+      <label className="flex gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+        <input type="checkbox" name="reverse_charge" checked={rc} onChange={(e) => setRc(e.target.checked)} className="mt-0.5 h-4 w-4" />
+        <span>
+          <span className="font-medium text-slate-900">Construction VAT reverse charge</span>
+          <span className="block text-slate-600">
+            Tick this when you&apos;re VAT registered, the work is under CIS, and your customer is a VAT-registered builder who sells the work on (not the end user, e.g. not a homeowner).
+            The VAT is shown on the invoice but not added to the total: your customer pays it to HMRC instead.
+          </span>
+        </span>
+      </label>
 
       <label className="block text-sm font-medium text-slate-700">
         Notes shown on the document

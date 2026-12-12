@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!isUuid(id) || !me?.member?.business) return new NextResponse("Not found", { status: 404 });
   const supabase = await createClient();
   const [docQ, linesQ, totQ, bizQ] = await Promise.all([
-    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, customer:customers(company_name, contact_name, address, email), job:jobs(name)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, reverse_charge, customer:customers(company_name, contact_name, address, email), job:jobs(name)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate").eq("document_id", id).order("position"),
     supabase.from("document_totals").select("paid").eq("id", id).maybeSingle(),
     supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details").eq("id", me.member.business.id).maybeSingle(),
@@ -33,6 +33,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     lines: ((linesQ.data ?? []) as unknown as Record<string, unknown>[]).map((l) => ({ description: String(l.description), quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) })),
     paid: Number(totQ.data?.paid ?? 0),
     notes: doc.notes,
+    reverseCharge: doc.reverse_charge === true,
   });
   return new NextResponse(bytes as unknown as BodyInit, {
     headers: {

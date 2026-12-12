@@ -54,7 +54,7 @@ export async function deleteRecord(section: string, id: string): Promise<SaveSta
   if (!r || !isUuid(id)) return { error: "Not found." };
   const supabase = await createClient();
   const { error } = await supabase.from(r.table).delete().eq("id", id);
-  if (error?.code === "23503") return { error: `Can't delete: this ${r.singular} still has jobs, payments or invoices linked to it.${r.archivable ? " Use Archive instead to hide it." : ""}` };
+  if (error?.code === "23503" || error?.code === "23514") return { error: `Can't delete: this ${r.singular} still has jobs, payments, CIS records or invoices linked to it.${r.archivable ? " Use Archive instead to hide it." : ""}` };
   if (error) return { error: friendly(error.message, error.code) };
   revalidatePath(`/${section}`);
   redirect(`/${section}`);

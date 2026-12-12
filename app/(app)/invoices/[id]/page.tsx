@@ -36,7 +36,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (doc.from_quote_id) doc.from_quote = (await supabase.from("documents").select("id, number").eq("id", doc.from_quote_id).maybeSingle()).data;
   const lines = ((linesQ.data ?? []) as unknown as Line[]).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) }));
   const payments = (payQ.data ?? []) as unknown as { id: string; amount: number; paid_on: string; method: string | null }[];
-  const t = totals(lines);
+  const t = totals(lines, doc.reverse_charge === true);
   const balance = Number(totalsQ.data?.balance ?? 0);
   const isQuote = doc.kind === "quote";
   const overdue = !isQuote && doc.status === "sent" && doc.due_date && toDate(doc.due_date) < new Date(new Date().toDateString());
@@ -87,8 +87,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           </table>
           <dl className="ml-auto mt-4 max-w-xs space-y-1 text-sm">
             <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
-            {t.vatByRate.map((v) => <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>)}
+            {t.vatByRate.map((v) => <div key={v.rate} className="flex justify-between text-slate-600"><dt>{doc.reverse_charge ? "Reverse charge VAT" : "VAT"} at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>)}
             <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
+            {doc.reverse_charge && <p className="pt-1 text-xs text-slate-500">Reverse charge: customer pays the VAT to HMRC.</p>}
             {!isQuote && payments.length > 0 && <div className="flex justify-between font-semibold text-slate-900"><dt>Balance due</dt><dd>{formatPence(balance)}</dd></div>}
           </dl>
           {doc.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{doc.notes}</p>}
@@ -105,7 +106,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 kind={doc.kind}
                 customers={customers}
                 jobs={jobs}
-                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate })) }}
+                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate })) }}
                 submitLabel="Save draft"
               />
             );

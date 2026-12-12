@@ -29,6 +29,7 @@ function fields(fd: FormData) {
     issue_date: optDate(fd.get("issue_date")),
     due_date: optDate(fd.get("due_date")),
     notes: String(fd.get("notes") ?? "").trim().slice(0, 2000) || null,
+    reverse_charge: fd.get("reverse_charge") === "on",
   };
 }
 
@@ -118,11 +119,11 @@ export async function quoteToJob(id: string) {
 export async function quoteToInvoice(id: string) {
   const a = await admin();
   if (!a || !isUuid(id)) return;
-  const { data: q } = await a.supabase.from("documents").select("id, customer_id, job_id, kind").eq("id", id).maybeSingle();
+  const { data: q } = await a.supabase.from("documents").select("id, customer_id, job_id, kind, reverse_charge").eq("id", id).maybeSingle();
   const { data: biz } = await a.supabase.from("businesses").select("payment_terms_days").eq("id", a.businessId).maybeSingle();
   if (!q || q.kind !== "quote") return;
   const due = new Date(Date.now() + Number(biz?.payment_terms_days ?? 30) * 86_400_000).toISOString().slice(0, 10);
-  const { data: inv } = await a.supabase.from("documents").insert({ business_id: a.businessId, kind: "invoice", customer_id: q.customer_id, job_id: q.job_id, from_quote_id: q.id, due_date: due }).select("id").single();
+  const { data: inv } = await a.supabase.from("documents").insert({ business_id: a.businessId, kind: "invoice", customer_id: q.customer_id, job_id: q.job_id, from_quote_id: q.id, due_date: due, reverse_charge: q.reverse_charge }).select("id").single();
   if (!inv) return;
   const { data: lines } = await a.supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, position").eq("document_id", id);
   await a.supabase.from("document_lines").insert((lines ?? []).map((l) => ({ ...l, business_id: a.businessId, document_id: inv.id })));
