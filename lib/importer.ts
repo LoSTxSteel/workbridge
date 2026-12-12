@@ -4,7 +4,7 @@
 import { RESOURCES, type Field, type Resource, type SectionKey } from "./resources";
 import { validate, type Row } from "./validate";
 
-export const IMPORTABLE: SectionKey[] = ["customers", "employees", "jobs", "vehicles", "machinery", "renewals", "finances"];
+export const IMPORTABLE: SectionKey[] = ["customers", "employees", "jobs", "vehicles", "machinery", "renewals", "finances", "expenses"];
 export const MAX_ROWS = 2000;
 
 /** Fields people can import. Logins are never imported: each person must be invited on purpose. */
@@ -52,6 +52,9 @@ const ALIASES: Record<string, string[]> = {
   status: ["status", "paid?", "payment status"],
   cis_status: ["cis", "cis status", "cis rate", "deduction rate"],
   utr: ["utr", "utr number", "tax reference", "unique taxpayer reference"],
+  vat: ["vat", "vat amount", "tax"],
+  paid_with: ["paid with", "payment method", "paid by"],
+  employee_id: ["who", "employee", "spent by", "staff"],
   notes: ["note", "comments", "comment", "remarks", "other"],
 };
 
@@ -231,7 +234,8 @@ export function prepareImport(section: SectionKey, text: string, refs: Partial<R
 /** Sensible values for required columns a spreadsheet often won't have. */
 function defaultFor(f: Field): string {
   const d: Record<string, string> = {
-    status: f.options?.some((o) => o.value === "planned") ? "planned" : f.options?.some((o) => o.value === "paid") ? "paid" : "",
+    status: f.options?.some((o) => o.value === "planned") ? "planned" : f.options?.some((o) => o.value === "paid") ? "paid" : f.options?.some((o) => o.value === "submitted") ? "submitted" : "",
+    paid_with: "company",
     employment_status: "employed",
     rate_period: "day",
     category: f.options?.some((o) => o.value === "Other") ? "Other" : "",

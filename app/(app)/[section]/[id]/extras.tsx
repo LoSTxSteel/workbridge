@@ -26,12 +26,14 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
-  const [tx, hires, team, everyone] = await Promise.all([
+  const [tx, hires, team, everyone, exp] = await Promise.all([
     isAdmin(role) ? supabase.from("transactions").select("amount, direction, category").eq("job_id", jobId) : Promise.resolve({ data: [] }),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
     supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
     isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
+    isStaff(role) ? supabase.from("expenses").select("amount").eq("job_id", jobId).neq("status", "rejected") : Promise.resolve({ data: [] }),
   ]);
+  const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
   const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
@@ -40,7 +42,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const otherCosts = spent.filter((t) => !LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
   const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
-  const costs = round2(otherCosts + hireTotal + labour);
+  const costs = round2(otherCosts + hireTotal + labour + expensesTotal);
   const value = Number(job.value ?? 0);
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
   const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
@@ -58,6 +60,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           <ul className="mt-4 space-y-1 text-sm text-slate-600">
             <li className="flex justify-between"><span>Labour and subcontractors (payments)</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
             <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
+            <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>
             <li className="flex justify-between"><span>Materials and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
           </ul>
           <p className="mt-3 text-xs text-slate-500">

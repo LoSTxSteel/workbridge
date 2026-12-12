@@ -2,7 +2,7 @@
 // and the save/delete actions are all driven by these descriptions.
 import type { Role } from "@/lib/supabase/server";
 
-export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals";
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses";
 
 export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
 
@@ -217,6 +217,50 @@ export const RESOURCES = {
       },
       { name: "due_date", label: "Due date", type: "date", required: true, list: true },
       { name: "provider", label: "Provider", type: "text", list: true },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  expenses: {
+    table: "expenses",
+    title: "Expenses",
+    singular: "expense",
+    titleField: "description",
+    editRoles: STAFF,
+    orderBy: { column: "date", ascending: false },
+    search: ["description", "supplier"],
+    archivable: true,
+    fields: [
+      { name: "date", label: "Date", type: "date", required: true, list: true },
+      { name: "description", label: "What was it for", type: "text", required: true, list: true, hint: "e.g. Diesel for the dumper, 20 bags of sharp sand" },
+      {
+        name: "category",
+        label: "Category",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(...(["Fuel", "Materials", "Tools", "Small plant", "PPE and workwear", "Travel and parking", "Food and subsistence", "Vehicle repairs", "Office and phone", "Other"].map((c) => [c, c]) as [string, string][])),
+      },
+      { name: "amount", label: "Total paid, including VAT (£)", type: "money", required: true, list: true },
+      { name: "vat", label: "Of which VAT (£)", type: "money", hint: "From the receipt, if it shows VAT. Leave empty if not." },
+      { name: "supplier", label: "Where from", type: "text", hint: "e.g. Travis Perkins, Shell" },
+      { name: "job_id", label: "Job", type: "ref", ref: "jobs", list: true, hint: "Linking a job adds this to the job's costs." },
+      { name: "employee_id", label: "Who spent it", type: "ref", ref: "employees" },
+      {
+        name: "paid_with",
+        label: "Paid with",
+        type: "select",
+        required: true,
+        options: opts(["company", "Company card or account"], ["own", "Their own money (to pay back)"], ["cash", "Petty cash"]),
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(["submitted", "Submitted"], ["approved", "Approved"], ["rejected", "Rejected"], ["paid_back", "Paid back"]),
+        hint: "Rejected expenses don't count towards job costs.",
+      },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },

@@ -12,6 +12,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
   machinery: { rate_period: "day" },
   finances: { direction: "out", status: "paid" },
   renewals: { category: "Business insurance" },
+  expenses: { status: "submitted", paid_with: "company" },
 };
 
 export default async function NewRecordPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<Record<string, string>> }) {
@@ -24,7 +25,7 @@ export default async function NewRecordPage({ params, searchParams }: { params: 
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   // Links like /jobs/new?customer_id=... pre-fill the form.
   const prefill = Object.fromEntries(Object.entries(await searchParams).filter(([k]) => r.fields.some((f) => f.name === k && f.type === "ref")));
-  const values = { ...DEFAULTS[section], ...(section === "finances" || section === "machinery" ? { date: iso, start_date: iso } : {}), ...prefill };
+  const values = { ...DEFAULTS[section], ...(["finances", "machinery", "expenses"].includes(section) ? { date: iso, start_date: iso } : {}), ...prefill };
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">

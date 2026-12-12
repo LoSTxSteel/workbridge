@@ -13,6 +13,7 @@ const WHAT: Record<string, string> = {
   machinery: "Plant on hire, with suppliers, rates and return dates.",
   renewals: "Insurance, inspections, licences and contracts with due dates.",
   finances: "Money in and out, e.g. a bank statement export.",
+  expenses: "Receipts and spending: fuel, materials, tools, with who spent it and on which job.",
 };
 
 export default async function ImportPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {

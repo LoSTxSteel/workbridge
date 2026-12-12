@@ -15,6 +15,10 @@ const EXAMPLE: Record<string, string> = {
 function example(f: Field, section: SectionKey): string {
   if (section === "finances" && f.name === "category") return "Fuel";
   if (section === "finances" && f.name === "status") return "Paid";
+  if (section === "expenses") {
+    const ex: Record<string, string> = { category: "Fuel", status: "Submitted", paid_with: "Company card or account", vat: "7.53", supplier: "Shell", employee_id: "Sam Taylor" };
+    if (f.name in ex) return ex[f.name];
+  }
   if (f.type === "date") return f.required || f.list ? "31/01/2026" : "";
   return EXAMPLE[f.name] ?? "";
 }

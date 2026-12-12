@@ -3,7 +3,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 const TABLES = [
   "businesses", "members", "customers", "jobs", "job_assignments", "employees", "employee_certificates", "hires", "transactions",
-  "vehicles", "renewals", "reminder_settings", "notifications", "documents", "document_lines", "document_payments", "audit_log",
+  "vehicles", "renewals", "expenses", "reminder_settings", "notifications", "documents", "document_lines", "document_payments", "audit_log",
 ];
 
 // UK GDPR data portability: owners and admins can download everything stored for their business.
