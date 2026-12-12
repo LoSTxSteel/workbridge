@@ -62,3 +62,15 @@ export async function POST(request: Request) {
   await log("ok", event.type);
   return NextResponse.json({ received: true });
 }
+
+// shortcut: temporary setup check (no secret values shown), remove once billing works.
+export async function GET() {
+  const k = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const kind = k.startsWith("sb_secret_") ? "secret" : k.startsWith("sb_publishable_") ? "publishable" : k.startsWith("eyJ") ? "jwt" : k ? "other" : "missing";
+  let db = "not tried";
+  if (k) {
+    const { error } = await createClient(SUPABASE_URL, k.trim(), { auth: { persistSession: false } }).from("webhook_log").select("id").limit(1);
+    db = error ? `error: ${error.message}` : "ok";
+  }
+  return NextResponse.json({ serviceKey: kind, length: k.length, db, stripeKey: Boolean(process.env.STRIPE_SECRET_KEY), webhookSecret: Boolean(process.env.STRIPE_WEBHOOK_SECRET) });
+}
