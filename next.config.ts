@@ -8,8 +8,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Version shown bottom-right: build date + commit, so it changes every deploy.
+// Netlify sets COMMIT_REF; GitHub Actions sets GITHUB_SHA.
+const sha = (process.env.COMMIT_REF ?? process.env.GITHUB_SHA ?? "local").slice(0, 7);
+const version = `v${new Date().toISOString().slice(0, 10).replaceAll("-", ".")}-${sha}`;
+
 const config: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

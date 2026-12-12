@@ -16,7 +16,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const light = (await cookies()).get("theme")?.value === "light"; // dark mode unless the user chose light
   return (
     <html lang="en-GB" className={`${inter.variable} ${light ? "" : "dark"}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <span className="pointer-events-none fixed bottom-1 right-2 z-50 text-[10px] text-slate-400 select-none">
+          {process.env.NEXT_PUBLIC_APP_VERSION}
+        </span>
+      </body>
     </html>
   );
 }

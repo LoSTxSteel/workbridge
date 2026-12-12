@@ -82,7 +82,7 @@ Done:
 
 ### Launch checklist (needs you)
 
-- [ ] Netlify: switch off visitor password protection so customers can reach the site.
+- [x] Netlify: switch off visitor password protection so customers can reach the site.
 - [ ] Netlify (paid plans) or a custom domain via Cloudflare: point your domain at the site, then update the Supabase Site URL and redirect URLs.
 - [ ] Supabase: connect a proper email service (e.g. Resend) so sign-up and reset emails aren't limited to a few per hour, and brand the email templates.
 - [ ] Supabase: switch on leaked-password protection (Authentication settings).
