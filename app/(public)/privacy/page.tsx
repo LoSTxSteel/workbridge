@@ -8,8 +8,7 @@ export default function PrivacyPage() {
       <h1>Privacy and cookies</h1>
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
       <p>
-        This notice explains what personal data Workbridge holds, why, who we share it with and your rights. Workbridge is run by {legalName()}
-        {LEGAL.ico ? `, registered with the Information Commissioner\u2019s Office under number ${LEGAL.ico}` : ""}.
+        This notice explains what personal data Workbridge holds, why, who we share it with and your rights. Workbridge is run by {legalName()}{LEGAL.ico ? `, registered with the Information Commissioner\u2019s Office under number ${LEGAL.ico}` : ""}.
         Contact us about privacy at {LEGAL.email}.
       </p>
 
