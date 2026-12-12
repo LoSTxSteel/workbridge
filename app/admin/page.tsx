@@ -1,8 +1,12 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { signOut } from "@/app/auth/actions";
+import { SubmitButton } from "@/components/SubmitButton";
+import { EditBusiness } from "./EditBusiness";
 import { Logo } from "@/components/AppShell";
 import { Badge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { reviewBusiness, setComplimentary } from "./actions";
 
 type Row = {
@@ -17,30 +21,64 @@ type Row = {
   plan: string;
   billing_status: string;
   trial_ends_at: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  company_number: string | null;
+  vat_number: string | null;
+  member_count: number;
+  current_period_end: string | null;
 };
 
 const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
 
 // Workbridge staff only: approve, reject or suspend business accounts.
-export default async function AdminPage() {
+export const metadata = { title: "Admin · Workbridge", robots: { index: false } };
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  if (!(await getCurrentMember())) redirect("/admin/login");
+  const { show = "all" } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("businesses_for_review");
   if (error) notFound(); // not a platform admin (or not logged in): pretend the page doesn't exist
   const rows = (data ?? []) as Row[];
   const pending = rows.filter((r) => r.status === "pending").length;
+  const count = (f: (r: Row) => boolean) => rows.filter(f).length;
+  const FILTERS: [string, string, (r: Row) => boolean][] = [
+    ["all", "All", () => true],
+    ["pending", "Waiting for review", (r) => r.status === "pending"],
+    ["paying", "Paying", (r) => r.billing_status === "active"],
+    ["trial", "On trial", (r) => r.billing_status === "trialing" && r.status === "active"],
+    ["problem", "Payment problem", (r) => ["past_due", "unpaid", "canceled"].includes(r.billing_status)],
+    ["free", "Free access", (r) => r.billing_status === "comped"],
+    ["suspended", "Suspended / rejected", (r) => r.status === "suspended" || r.status === "rejected"],
+  ];
+  const shown = rows.filter((FILTERS.find((f) => f[0] === show) ?? FILTERS[0])[2]);
 
   return (
     <div className="mx-auto max-w-5xl p-4 sm:p-8">
       <div className="mb-6 flex items-center gap-3">
         <Logo />
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Business accounts</h1>
-          <p className="text-sm text-slate-500">{pending} waiting for review</p>
+        <div className="flex-1">
+          <h1 className="text-xl font-bold text-slate-900">Workbridge admin</h1>
+          <p className="text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
         </div>
+        <form action={signOut}>
+          <SubmitButton className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
+        </form>
       </div>
+      <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
+        {FILTERS.map(([key, label, f]) => (
+          <a key={key} href={`/admin?show=${key}`} aria-current={show === key ? "page" : undefined}
+             className={`rounded-full px-3 py-1.5 font-medium ${show === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+            {label} ({count(f)})
+          </a>
+        ))}
+      </nav>
       <ul className="space-y-3">
-        {rows.map((r) => (
-          <li key={r.id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-card p-4 shadow-sm sm:flex-row sm:items-center">
+        {shown.map((r) => (
+          <li key={r.id} className="rounded-2xl border border-slate-200 bg-card p-4 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold text-slate-900">{r.name}</p>
@@ -55,6 +93,8 @@ export default async function AdminPage() {
                 {r.reviewed_at && ` · reviewed ${formatDate(new Date(r.reviewed_at))}`}
                 {` · ${r.billing_status === "comped" ? "complimentary" : `${r.plan}, ${r.billing_status}`}`}
                 {r.billing_status === "trialing" && r.trial_ends_at && ` until ${formatDate(new Date(r.trial_ends_at))}`}
+                {r.billing_status === "active" && r.current_period_end && ` · renews ${formatDate(new Date(r.current_period_end))}`}
+                {` · ${r.member_count} ${r.member_count === 1 ? "login" : "logins"}`}
               </p>
             </div>
             <form action={reviewBusiness} className="flex gap-2">
@@ -82,8 +122,14 @@ export default async function AdminPage() {
                 {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
               </button>
             </form>
+          </div>
+          <details className="mt-3 border-t border-slate-100 pt-3">
+            <summary className="cursor-pointer text-sm font-medium text-brand-600 hover:text-brand-500">Edit company details</summary>
+            <div className="mt-3"><EditBusiness b={r} /></div>
+          </details>
           </li>
         ))}
+        {shown.length === 0 && rows.length > 0 && <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
         {rows.length === 0 && <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
       </ul>
     </div>

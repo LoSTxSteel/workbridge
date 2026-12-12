@@ -79,6 +79,21 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   redirect("/");
 }
 
+/** Workbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
+export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState> {
+  const values = { email: text(fd, "email").toLowerCase() };
+  if (!EMAIL.test(values.email)) return { error: "Please enter a valid email address.", values };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: password(fd, "password") });
+  if (error) return { error: "Email or password is incorrect.", values };
+  const { error: notAdmin } = await supabase.rpc("businesses_for_review"); // the database decides who's an admin
+  if (notAdmin) {
+    await supabase.auth.signOut();
+    return { error: "This account isn't a Workbridge admin.", values };
+  }
+  redirect("/admin");
+}
+
 export async function forgotPassword(_: FormState, fd: FormData): Promise<FormState> {
   const email = text(fd, "email").toLowerCase();
   if (!EMAIL.test(email)) return { error: "Please enter a valid email address.", values: { email } };
