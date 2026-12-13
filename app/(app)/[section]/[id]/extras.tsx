@@ -7,12 +7,12 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, addJobVehicle, addKitInspection, addToJob, removeJobVehicle, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
+import { addCertificate, addJobVehicle, deleteJobDocument, addKitInspection, addToJob, removeJobVehicle, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
 import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, UNITS, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
-import { JobAddForm } from "./JobAdd";
+import { JobAddForm, UploadDocument } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -22,7 +22,7 @@ const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base te
 
 type Money = { id: string; date: string; amount: string; direction: string; category: string; description: string | null; quantity: string | null; unit: string | null };
 
-export async function JobExtras({ job, role }: { job: Record<string, unknown>; role: Role }) {
+export async function JobExtras({ job, role, tab }: { job: Record<string, unknown>; role: Role; tab: string }) {
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
@@ -69,8 +69,8 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           This job is <strong>completed and locked</strong>. Its details, team and costs can&apos;t be changed. You can still record money received, mark the customer paid and add late supplier invoices.{role === "owner" ? " As the owner you can reopen it." : ""}
         </p>
       )}
-      {isStaff(role) && <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />}
-      {isStaff(role) && (
+      {tab === "money" && isStaff(role) && <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />}
+      {tab === "money" && isStaff(role) && (
         <Card title="Job finances" subtitle="Costs so far, from payments and machinery hire" className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Agreed value" value={formatMoney(value)} />
@@ -109,6 +109,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
         </Card>
       )}
 
+      {tab === "team" && (<>
       <Card title="Team" subtitle={`${members.length} assigned`}>
         <ul className="space-y-2">
           {members.map((m) => (
@@ -214,6 +215,8 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           </Link>
         </Card>
       )}
+      </>)}
+      {tab === "documents" && <JobDocuments jobId={jobId} role={role} locked={locked} />}
     </div>
   );
 }
@@ -512,6 +515,33 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
           </details>
         )}
       </div>
+    </Card>
+  );
+}
+
+async function JobDocuments({ jobId, role, locked }: { jobId: string; role: Role; locked: boolean }) {
+  const { data } = await (await createClient()).from("job_documents").select("id, name, size_bytes, created_at").eq("job_id", jobId).order("created_at", { ascending: false });
+  const docs = (data ?? []) as { id: string; name: string; size_bytes: number; created_at: string }[];
+  return (
+    <Card title="Documents" subtitle="RAMS, drawings, permits, photos. Everyone working on this job can open them." className="lg:col-span-3">
+      {docs.length === 0 ? <p className="text-sm text-slate-500">No documents yet.</p> : (
+        <ul className="divide-y divide-slate-100">
+          {docs.map((d) => (
+            <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <a href={`/documents/${d.id}`} target="_blank" rel="noopener" className="min-w-0">
+                <span className="block truncate font-medium text-brand-600 hover:text-brand-500">{d.name}</span>
+                <span className="text-xs text-slate-500">{(d.size_bytes / 1024 / 1024).toFixed(1)} MB · added {formatDate(new Date(d.created_at))}</span>
+              </a>
+              {isStaff(role) && (
+                <form action={deleteJobDocument.bind(null, jobId, d.id)}>
+                  <SubmitButton aria-label={`Remove ${d.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {isStaff(role) && !locked && <div className="mt-5 border-t border-slate-100 pt-5"><UploadDocument jobId={jobId} /></div>}
     </Card>
   );
 }

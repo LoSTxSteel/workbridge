@@ -7,6 +7,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { isUuid, validate } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
 import { getResource } from "@/lib/resources";
+import { MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
 
@@ -190,5 +191,40 @@ export async function removeJobVehicle(jobId: string, rowId: string) {
   if (!isUuid(jobId) || !isUuid(rowId)) return;
   // Kept (with an end date) so hire days on the job can still be costed.
   await (await createClient()).from("job_vehicles").update({ off_job_on: new Date().toISOString().slice(0, 10) }).eq("id", rowId).is("off_job_on", null);
+  revalidatePath(`/jobs/${jobId}`);
+}
+
+/** Managers and above add a document to a job. The row is saved first (the database checks who may),
+ *  then the file goes to private storage. Nobody gets a direct link; see app/documents/[id]. */
+export async function uploadJobDocument(jobId: string, _: LoginState, fd: FormData): Promise<LoginState> {
+  const me = await getCurrentMember();
+  const business = me?.member?.business;
+  const file = fd.get("file");
+  if (!isUuid(jobId) || !business) return { error: "Not found." };
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
+  if (file.size > MAX_DOC_BYTES) return { error: "That file is over 4 MB. Try a smaller copy or a PDF." };
+  const name = safeDocName(file.name);
+  if (!name) return { error: "That type of file isn't allowed. Use a PDF, photo, Word or Excel file." };
+  const admin = adminClient();
+  if (!admin) return { error: "Uploads aren't set up on the server yet." };
+  const supabase = await createClient();
+  const path = `${business.id}/${jobId}/${crypto.randomUUID()}-${name}`;
+  const { data: row, error } = await supabase.from("job_documents").insert({ business_id: business.id, job_id: jobId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null }).select("id").single();
+  if (error || !row) return { error: error?.code === "P0001" ? error.message : "You can't add documents to this job." };
+  const up = await admin.storage.from("job-documents").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+  if (up.error) {
+    await supabase.from("job_documents").delete().eq("id", row.id);
+    return { error: "The upload failed. Please try again." };
+  }
+  revalidatePath(`/jobs/${jobId}`);
+  return { ok: `${file.name} uploaded.` };
+}
+
+export async function deleteJobDocument(jobId: string, docId: string) {
+  if (!isUuid(jobId) || !isUuid(docId)) return;
+  const supabase = await createClient();
+  const { data } = await supabase.from("job_documents").delete().eq("id", docId).select("path"); // the database checks who may
+  const admin = adminClient();
+  if (data?.[0]?.path && admin) await admin.storage.from("job-documents").remove([data[0].path]);
   revalidatePath(`/jobs/${jobId}`);
 }

@@ -10,6 +10,9 @@ const day = (v: string | null) => (v ? formatDate(new Date(`${v}T00:00:00`)) : "
 export default async function MyJobsPage() {
   const { data } = await (await createClient()).from("my_assigned_jobs").select("*").order("start_date", { nullsFirst: false });
   const jobs = (data ?? []) as MyJob[];
+  // Only documents for jobs they're on come back (the database checks).
+  const { data: docData } = await (await createClient()).from("job_documents").select("id, job_id, name").in("job_id", jobs.map((j) => j.id)).order("created_at");
+  const docs = (docData ?? []) as { id: string; job_id: string; name: string }[];
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold text-slate-900">My jobs</h1>
@@ -21,6 +24,11 @@ export default async function MyJobsPage() {
             <div><dt className="text-slate-500">Starts</dt><dd className="text-slate-900">{day(j.start_date)}</dd></div>
             <div><dt className="text-slate-500">Due</dt><dd className="text-slate-900">{day(j.due_date)}</dd></div>
             {j.description && <div className="sm:col-span-3"><dt className="text-slate-500">What&apos;s involved</dt><dd className="whitespace-pre-line text-slate-900">{j.description}</dd></div>}
+            {docs.some((d) => d.job_id === j.id) && (
+              <div className="sm:col-span-3"><dt className="text-slate-500">Documents</dt>
+                <dd><ul className="mt-1 space-y-1">{docs.filter((d) => d.job_id === j.id).map((d) => <li key={d.id}><a href={`/documents/${d.id}`} target="_blank" rel="noopener" className="font-medium text-brand-600 hover:text-brand-500">{d.name}</a></li>)}</ul></dd>
+              </div>
+            )}
           </dl>
         </Card>
       ))}

@@ -11,10 +11,15 @@ import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { SubmitButton } from "@/components/SubmitButton";
+
 import { completeJob, markJobPaid, reopenJob } from "./actions";
 
-export default async function RecordPage({ params }: { params: Promise<{ section: string; id: string }> }) {
+const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["documents", "Documents"]];
+
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { section, id } = await params;
+  const askedTab = (await searchParams).tab ?? "";
+  const tab = JOB_TABS.some(([t]) => t === askedTab) ? askedTab : "details";
   const r = getResource(section);
   const me = await getCurrentMember();
   if (!r || !isUuid(id) || !me?.member?.business) notFound();
@@ -82,11 +87,20 @@ export default async function RecordPage({ params }: { params: Promise<{ section
         </div>
       </div>
 
-      {section === "jobs" && <JobExtras job={row} role={role} />}
+      {section === "jobs" && (
+        <nav aria-label="Job sections" className="flex gap-1 overflow-x-auto rounded-full bg-slate-100 p-1">
+          {JOB_TABS.map(([t, label]) => (
+            <Link key={t} href={`/jobs/${id}${t === "details" ? "" : `?tab=${t}`}`} aria-current={t === tab ? "page" : undefined}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${t === tab ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
+          ))}
+        </nav>
+      )}
+      {section === "jobs" && <JobExtras job={row} role={role} tab={tab} />}
       {section === "customers" && <CustomerExtras customerId={id} role={role} />}
       {section === "employees" && <EmployeeExtras employee={row} role={role} />}
       {section === "kit" && <KitExtras kit={row} role={role} />}
 
+      {(section !== "jobs" || tab === "details") && <>
       <Card title={canEdit ? `Edit ${r.singular}` : "Details"}>
         {canEdit ? (
           <RecordForm fields={r.fields} values={row} refOptions={await options} action={saveRecord.bind(null, section, id)} submitLabel="Save changes" />
@@ -103,6 +117,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
       </Card>
 
       {canEdit && <DeleteButton action={deleteRecord.bind(null, section, id)} what={r.singular} />}
+      </>}
     </div>
   );
 }
