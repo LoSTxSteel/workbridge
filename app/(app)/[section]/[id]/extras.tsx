@@ -10,7 +10,7 @@ import { URGENCY_TONE } from "@/components/ui";
 import { addCertificate, addKitInspection, addToJob, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
-import { EXPENSE_CATEGORIES, LABOUR, RESOURCES } from "@/lib/resources";
+import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 import { JobAddForm } from "./JobAdd";
 
@@ -382,7 +382,7 @@ export async function KitExtras({ kit, role }: { kit: Record<string, unknown>; r
 const label = "block text-sm font-medium text-slate-700";
 const input = `${field} mt-1 block w-full`;
 const today = () => new Date().toISOString().slice(0, 10);
-const optionsOf = (section: keyof typeof RESOURCES, name: string) => RESOURCES[section].fields.find((f) => f.name === name)?.options ?? [];
+const optionsOf = (section: SectionKey, name: string) => (RESOURCES[section] as Resource).fields.find((f) => f.name === name)?.options ?? [];
 
 /** Everything you add to a job, from the job page. Each form saves into its own section. */
 function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: string; customerId: string; role: Role; locked: boolean; employees: { id: string; full_name: string }[] }) {
