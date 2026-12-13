@@ -3,6 +3,7 @@ import {
   CreditCard,
   Bell,
   CalendarClock,
+  CalendarDays,
   Briefcase,
   FileText,
   HardHat,
@@ -28,6 +29,7 @@ const ADMINS: Role[] = ["owner", "admin"];
 export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: Role[]; group: string }[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF, group: "Work" },
   { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF, group: "Work" },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: STAFF, group: "Work" },
   { href: "/customers", label: "Customers", icon: Users, roles: STAFF, group: "Work" },
   { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },
   { href: "/my-jobs", label: "My jobs", icon: Briefcase, roles: ["employee"], group: "Work" },
