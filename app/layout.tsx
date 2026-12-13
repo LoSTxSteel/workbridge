@@ -20,9 +20,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {children}
         <SupportChat />
-        <span className="pointer-events-none fixed bottom-1 left-2 z-50 hidden lg:block text-[10px] text-slate-400 select-none">
-          {process.env.NEXT_PUBLIC_APP_VERSION}
-        </span>
       </body>
     </html>
   );

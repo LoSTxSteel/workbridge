@@ -30,7 +30,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-slate-200 bg-card">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm text-slate-500 sm:px-6">
-        <span className="flex items-center gap-2"><Logo /> Worksbridge, for groundworks and trade businesses in the UK</span>
+        <span className="flex items-center gap-2"><Logo /> Worksbridge, for groundworks and trade businesses in the UK <span className="text-xs text-slate-400">{process.env.NEXT_PUBLIC_APP_VERSION}</span></span>
         <nav className="ml-auto flex gap-5" aria-label="Legal">
           <Link href="/pricing" className="hover:text-slate-800">Prices</Link>
           <Link href="/terms" className="hover:text-slate-800">Terms</Link>

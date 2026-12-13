@@ -72,7 +72,6 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
           </form>
         </div>
       </div>
-      <p className="px-5 pb-3 text-[10px] text-slate-400 lg:hidden">{process.env.NEXT_PUBLIC_APP_VERSION}</p>
     </nav>
   );
 
@@ -121,7 +120,10 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">{children}</main>
+      <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
+        {children}
+        <footer className="mt-12 border-t border-slate-200 pt-4 text-center text-xs text-slate-400">Worksbridge {process.env.NEXT_PUBLIC_APP_VERSION}</footer>
+      </main>
 
       {/* Phone and tablet tab bar */}
       <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
