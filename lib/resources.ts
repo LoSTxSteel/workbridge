@@ -266,7 +266,7 @@ export const RESOURCES = {
         required: true,
         list: true,
         options: opts(["submitted", "Submitted"], ["approved", "Approved"], ["rejected", "Rejected"], ["paid_back", "Paid back"]),
-        hint: "Rejected expenses don't count towards job costs.",
+        hint: "Approved and paid-back expenses are added to Finances as money out for you. Rejected ones aren't counted.",
       },
       { name: "notes", label: "Notes", type: "textarea" },
     ],

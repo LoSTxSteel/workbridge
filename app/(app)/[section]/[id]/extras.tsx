@@ -55,7 +55,8 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const otherCosts = spent.filter((t) => !LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
   const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
-  const costs = round2(otherCosts + hireTotal + hireShareTotal + labour + expensesTotal);
+  // Approved expenses are already in Finances (money out) for owners/admins; managers can't see Finances, so count them here.
+  const costs = round2(otherCosts + hireTotal + hireShareTotal + labour + (isAdmin(role) ? 0 : expensesTotal));
   const value = Number(job.value ?? 0);
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
   const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
@@ -81,7 +82,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
             <li className="flex justify-between"><span>Wages, labour and subcontractors</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
             <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
             {hireShares.length > 0 && <li className="flex justify-between"><span>Hired machines (days on this job)</span><span className="font-medium text-slate-900">{formatMoney(hireShareTotal)}</span></li>}
-            <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>
+            {!isAdmin(role) && <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>}
             <li className="flex justify-between"><span>Materials, fuel, accommodation and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
           </ul>
           <p className="mt-3 text-xs text-slate-500">
@@ -139,7 +140,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
         )}
       </Card>
 
-      <Card title="Vehicles and plant" subtitle="Your own vehicles and machines you're hiring now">
+      <Card title="Vehicles and plant" subtitle="What's on site now. Hired machines are charged by the days they're here.">
         <ul className="space-y-2">
           {vehiclesOnJob.map((v) => (
             <li key={v.id} className="flex items-center justify-between gap-2 text-sm">
@@ -187,7 +188,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
       </Card>
 
       {isStaff(role) && (
-        <Card title="Machinery on this job" className="lg:col-span-3">
+        <Card title="Hires charged to this job" subtitle="Hire records linked to this job. The whole hire counts as a job cost." className="lg:col-span-3">
           <ul className="divide-y divide-slate-100">
             {hireList.map((h) => (
               <li key={h.id}>
