@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { isoDay, monthWeeks, onDay, shift, weekBars, weekStart } from "@/lib/calendar";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { LEAVE_KINDS } from "@/lib/leave";
@@ -95,7 +95,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-sky-200 ring-1 ring-sky-300" />Planned</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-amber-100 ring-1 ring-amber-300" />On hold</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-violet-100 ring-1 ring-violet-300" />Leave</span>
-        {view !== "team" && <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500" />Something due</span>}
+        {view !== "team" && <span className="flex items-center gap-1.5"><span className="flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-red-600"><AlertTriangle className="h-2.5 w-2.5 text-white" aria-hidden /></span>Something due</span>}
         {unscheduled > 0 && <Link href="/jobs" className="font-medium text-amber-700 underline">{unscheduled} open job{unscheduled === 1 ? "" : "s"} with no start date</Link>}
       </div>
 
@@ -125,20 +125,21 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                           <Link href={href("week", day)} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold ${day === today ? "bg-brand-600 text-white" : outside ? "text-slate-400" : "text-slate-700 hover:bg-slate-100"}`}>
                             {view === "week" ? fmt(day, { day: "numeric", month: "short" }) : Number(day.slice(8))}
                           </Link>
-                          {view === "month" && dayDue.length > 0 && (
-                            <Link href={href("week", day)} className="flex items-center gap-1 text-[11px] font-medium text-red-600" title={dayDue.map((d) => d.title).join("\n")}>
-                              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />{dayDue.length}
-                            </Link>
-                          )}
                         </div>
                         <div style={{ height: `${lanes * 1.75}rem` }} aria-hidden />
+                        {view === "month" && dayDue.length > 0 && (
+                          <Link href={href("week", day)} className="mb-1 flex items-center gap-1 truncate rounded-md bg-red-600 px-1.5 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-red-700" title={dayDue.map((d) => d.title).join("\n")}>
+                            <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
+                            <span className="truncate">{dayDue.length === 1 ? dayDue[0].title : `${dayDue.length} things due`}</span>
+                          </Link>
+                        )}
                         {hidden > 0 && <Link href={href("week", day)} className="block text-[11px] font-medium text-slate-500 hover:text-slate-900">+{hidden} more</Link>}
                         {view === "week" && (
                           <ul className="mt-1 space-y-1">
                             {dayDue.map((d) => (
                               <li key={d.source_key}>
-                                <Link href={d.href} className="block rounded-md border-l-2 border-red-500 bg-red-50 px-1.5 py-1 text-[11px] leading-tight text-slate-800 hover:bg-red-100">
-                                  {d.title}<span className="block text-slate-500">{d.category}</span>
+                                <Link href={d.href} className="block rounded-md bg-red-600 px-1.5 py-1 text-[11px] font-semibold leading-tight text-white shadow-sm hover:bg-red-700">
+                                  {d.title}<span className="block font-normal text-red-100">{d.category}</span>
                                 </Link>
                               </li>
                             ))}
