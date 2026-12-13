@@ -17,7 +17,7 @@ export async function SiteHeader() {
           ) : (
             <>
               <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100">Log in</Link>
-              <Link href="/signup" className="whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Start free trial</Link>
+              <Link href="/signup" className="whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500"><span className="sm:hidden">Free trial</span><span className="hidden sm:inline">Start free trial</span></Link>
             </>
           )}
         </nav>
