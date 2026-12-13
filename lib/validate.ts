@@ -58,7 +58,7 @@ export function validate(fields: Field[], get: (name: string) => string | null):
         break;
       }
       case "number":
-        if (!/^\d{1,6}$/.test(raw)) return { error: `${f.label} must be a whole number.` };
+        if (!/^\d{1,9}(\.\d{1,3})?$/.test(raw)) return { error: `${f.label} must be a number like 10 or 2.5.` };
         row[f.name] = Number(raw);
         break;
       case "select":

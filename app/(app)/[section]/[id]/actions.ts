@@ -176,3 +176,18 @@ export async function reopenJob(jobId: string) {
   revalidatePath(`/jobs/${jobId}`);
   revalidatePath("/jobs");
 }
+
+/** Puts an owned vehicle ("v:<id>") or a current hire ("h:<id>") on a job. */
+export async function addJobVehicle(jobId: string, fd: FormData) {
+  const [kind, id] = String(fd.get("pick") ?? "").split(":");
+  const me = await getCurrentMember();
+  if (!isUuid(jobId) || !isUuid(id ?? "") || (kind !== "v" && kind !== "h") || !me?.member?.business) return;
+  await (await createClient()).from("job_vehicles").insert({ business_id: me.member.business.id, job_id: jobId, [kind === "v" ? "vehicle_id" : "hire_id"]: id });
+  revalidatePath(`/jobs/${jobId}`);
+}
+
+export async function removeJobVehicle(jobId: string, rowId: string) {
+  if (!isUuid(jobId) || !isUuid(rowId)) return;
+  await (await createClient()).from("job_vehicles").delete().eq("id", rowId);
+  revalidatePath(`/jobs/${jobId}`);
+}

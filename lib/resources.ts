@@ -38,6 +38,7 @@ export const JOB_STATUS = opts(["planned", "Planned"], ["in_progress", "In progr
 export const EXPENSE_CATEGORIES = ["Materials", "Wages", "Labour", "Subcontractors", "Fuel", "Accommodation", "Machinery hire", "Vehicles", "Insurance", "Other costs"];
 // Counted as labour in job costs and reports.
 export const LABOUR = ["Wages", "Labour", "Subcontractors"];
+export const UNITS = ["each", "bags", "tonnes", "m³", "m²", "metres", "litres", "loads", "hours", "days", "nights", "weeks"];
 export const INCOME_CATEGORIES = ["Customer payment", "Deposit", "Other income"];
 
 export const RESOURCES = {
@@ -178,6 +179,8 @@ export const RESOURCES = {
       { name: "customer_id", label: "Customer", type: "ref", ref: "customers" },
       { name: "supplier", label: "Supplier", type: "text" },
       { name: "reference", label: "Reference", type: "text" },
+      { name: "quantity", label: "How much (quantity)", type: "number", hint: "For costs: e.g. 10 for 10 tonnes." },
+      { name: "unit", label: "Unit", type: "select", options: [{ value: "", label: "—" }, ...UNITS.map((u) => ({ value: u, label: u }))] },
     ],
   },
   vehicles: {

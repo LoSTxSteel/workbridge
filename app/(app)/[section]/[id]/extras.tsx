@@ -7,10 +7,10 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, addKitInspection, addToJob, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
+import { addCertificate, addJobVehicle, addKitInspection, addToJob, removeJobVehicle, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
-import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, type Resource, type SectionKey } from "@/lib/resources";
+import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, UNITS, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 import { JobAddForm } from "./JobAdd";
 
@@ -20,19 +20,24 @@ const smallButton = "inline-flex items-center gap-1 rounded-full bg-brand-600 px
 const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 
 
-type Money = { id: string; date: string; amount: string; direction: string; category: string; description: string | null };
+type Money = { id: string; date: string; amount: string; direction: string; category: string; description: string | null; quantity: string | null; unit: string | null };
 
 export async function JobExtras({ job, role }: { job: Record<string, unknown>; role: Role }) {
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
-  const [tx, hires, team, everyone, exp] = await Promise.all([
-    isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description").eq("job_id", jobId).order("date", { ascending: false }) : Promise.resolve({ data: [] }),
+  const [tx, hires, team, everyone, exp, onJob, fleet, onHire] = await Promise.all([
+    isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description, quantity, unit").eq("job_id", jobId).order("date", { ascending: false }) : Promise.resolve({ data: [] }),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
     supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
     isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
     isStaff(role) ? supabase.from("expenses").select("amount").eq("job_id", jobId).neq("status", "rejected") : Promise.resolve({ data: [] }),
+    supabase.from("job_vehicles").select("id, vehicle:vehicles(registration, make_model), hire:hires(machine, supplier)").eq("job_id", jobId).order("created_at"),
+    isStaff(role) ? supabase.from("vehicles").select("id, registration, make_model").eq("archived", false).order("registration") : Promise.resolve({ data: [] }),
+    isStaff(role) ? supabase.from("hires").select("id, machine, supplier").is("actual_return", null).order("machine") : Promise.resolve({ data: [] }),
   ]);
+  type JobVehicle = { id: string; vehicle: { registration: string; make_model: string | null } | null; hire: { machine: string; supplier: string | null } | null };
+  const vehiclesOnJob = (onJob.data ?? []) as unknown as JobVehicle[];
   const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
@@ -81,8 +86,8 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
                   <li key={t.id}>
                     <Link href={`/finances/${t.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-slate-900">{t.category}{t.description ? `: ${t.description}` : ""}</span>
-                        <span className="text-xs text-slate-500">{formatDate(toDate(t.date))}</span>
+                        <span className="block truncate font-medium text-slate-900">{t.description ?? t.category}</span>
+                        <span className="text-xs text-slate-500">{formatDate(toDate(t.date))} · {t.category}{t.quantity ? ` · ${Number(t.quantity)} ${t.unit ?? ""}` : ""}</span>
                       </span>
                       <span className={`font-medium ${t.direction === "in" ? "text-emerald-700" : "text-slate-900"}`}>{t.direction === "in" ? "+" : "−"}{formatMoney(Number(t.amount))}</span>
                     </Link>
@@ -123,6 +128,40 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
             <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
           </form>
         )}
+      </Card>
+
+      <Card title="Vehicles and plant" subtitle="Your own vehicles and machines you're hiring now">
+        <ul className="space-y-2">
+          {vehiclesOnJob.map((v) => (
+            <li key={v.id} className="flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 truncate text-slate-900">
+                {v.vehicle ? <>{v.vehicle.registration} <span className="text-slate-500">{v.vehicle.make_model}</span></> : <>{v.hire?.machine} <span className="text-slate-500">on hire{v.hire?.supplier ? ` from ${v.hire.supplier}` : ""}</span></>}
+              </span>
+              {isStaff(role) && !locked && (
+                <form action={removeJobVehicle.bind(null, jobId, v.id)}>
+                  <SubmitButton aria-label="Take off this job" className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
+                </form>
+              )}
+            </li>
+          ))}
+          {vehiclesOnJob.length === 0 && <li className="text-sm text-slate-500">None on this job.</li>}
+        </ul>
+        {isStaff(role) && !locked && (
+          <form action={addJobVehicle.bind(null, jobId)} className="mt-4 flex gap-2">
+            <label className="sr-only" htmlFor="pick">Vehicle or machine</label>
+            <select id="pick" name="pick" required className={`${field} min-w-0 flex-1`}>
+              <option value="">Choose…</option>
+              <optgroup label="Our vehicles">
+                {((fleet.data ?? []) as { id: string; registration: string; make_model: string | null }[]).map((v) => <option key={v.id} value={`v:${v.id}`}>{v.registration}{v.make_model ? ` · ${v.make_model}` : ""}</option>)}
+              </optgroup>
+              <optgroup label="On hire now">
+                {((onHire.data ?? []) as { id: string; machine: string; supplier: string | null }[]).map((h) => <option key={h.id} value={`h:${h.id}`}>{h.machine}{h.supplier ? ` · ${h.supplier}` : ""}</option>)}
+              </optgroup>
+            </select>
+            <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
+          </form>
+        )}
+        {locked && <p className="mt-3 text-xs text-slate-500">People and vehicles were taken off when the job was completed.</p>}
       </Card>
 
       {isStaff(role) && (
@@ -397,10 +436,14 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
             <summary className={summary}>Cost: materials, wages, fuel, accommodation…</summary>
             <JobAddForm action={add("finances")} submitLabel="Add cost">
               <input type="hidden" name="direction" value="out" /><input type="hidden" name="status" value="paid" />
-              <label className={label}>What for<select name="category" required defaultValue="Materials" className={input}>{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label className={label}>Amount (£)<input name="amount" inputMode="decimal" required className={input} /></label>
+              <label className={label}>Type of cost<select name="category" required defaultValue="Materials" className={input}>{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label className={label}>What was bought<input name="description" required maxLength={200} placeholder="e.g. MOT type 1, B&B, diesel" className={input} /></label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className={label}>How much<input name="quantity" inputMode="decimal" placeholder="e.g. 10" className={input} /></label>
+                <label className={label}>Unit<select name="unit" defaultValue="" className={input}><option value="">—</option>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></label>
+              </div>
+              <label className={label}>Total cost (£)<input name="amount" inputMode="decimal" required className={input} /></label>
               <label className={label}>Date<input name="date" type="date" required defaultValue={today()} className={input} /></label>
-              <label className={label}>Details <span className="font-normal text-slate-500">(optional)</span><input name="description" maxLength={200} placeholder="e.g. 10 tonnes MOT type 1" className={input} /></label>
             </JobAddForm>
           </details>
         )}

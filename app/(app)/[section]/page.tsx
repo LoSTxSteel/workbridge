@@ -4,6 +4,8 @@ import { Hammer, Plus, Search, Upload } from "lucide-react";
 import { IMPORTABLE } from "@/lib/importer";
 import { COMING_IN, NAV } from "@/lib/nav";
 import { getResource, selectFor } from "@/lib/resources";
+
+const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { display } from "@/components/records/display";
 
@@ -32,6 +34,10 @@ export default async function SectionPage({
   const { data, error } = await query;
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
   const cols = r.fields.filter((f) => f.list);
+  // Jobs are split into one section per status, busiest first.
+  const groups: [string | null, Record<string, unknown>[]][] = section === "jobs"
+    ? JOB_GROUPS.map(([s, label]) => [label, rows.filter((row) => row.status === s)] as [string, Record<string, unknown>[]]).filter(([, g]) => g.length > 0)
+    : [[null, rows]];
 
   return (
     <div className="space-y-5">
@@ -87,10 +93,14 @@ export default async function SectionPage({
           )}
         </div>
       ) : (
+        <div className="space-y-6">
+          {groups.map(([heading, group]) => (
+            <section key={heading ?? "all"} aria-label={heading ?? undefined}>
+              {heading && <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">{heading} <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{group.length}</span></h2>}
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-card">
           {/* Phones: stacked cards */}
           <ul className="divide-y divide-slate-100 md:hidden">
-            {rows.map((row) => (
+            {group.map((row) => (
               <li key={String(row.id)}>
                 <Link href={`/${section}/${row.id}`} className="block px-4 py-3 hover:bg-slate-50">
                   <p className="font-medium text-slate-900">{display(cols[0], row)}</p>
@@ -115,7 +125,7 @@ export default async function SectionPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((row) => (
+              {group.map((row) => (
                 <tr key={String(row.id)} className="cursor-pointer hover:bg-slate-50">
                   {cols.map((f, i) => (
                     <td key={f.name} className={`px-4 py-3 text-slate-600 ${f.type === "money" ? "whitespace-nowrap text-right font-medium text-slate-900" : ""}`}>
@@ -128,6 +138,9 @@ export default async function SectionPage({
               ))}
             </tbody>
           </table>
+        </div>
+            </section>
+          ))}
         </div>
       )}
     </div>
