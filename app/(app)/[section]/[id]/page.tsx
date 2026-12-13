@@ -9,7 +9,7 @@ import { loadRefOptions } from "@/lib/records";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
-import { CustomerExtras, EmployeeExtras, JobExtras } from "./extras";
+import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function RecordPage({ params }: { params: Promise<{ section: string; id: string }> }) {
@@ -48,6 +48,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
       {section === "jobs" && <JobExtras job={row} role={role} />}
       {section === "customers" && <CustomerExtras customerId={id} role={role} />}
       {section === "employees" && <EmployeeExtras employee={row} role={role} />}
+      {section === "kit" && <KitExtras kit={row} role={role} />}
 
       <Card title={canEdit ? `Edit ${r.singular}` : "Details"}>
         {canEdit ? (

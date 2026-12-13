@@ -15,12 +15,12 @@ begin
   -- Owner: bill unpaid -> on tracker, not in finances; paid -> one finance row; unpaid again -> gone
   execute as_user using a; execute 'set local role authenticated';
   insert into bills(business_id,supplier,invoice_number,due_date,amount,category) values (biz_a,'TP','INV9',current_date+3,120,'Materials') returning id into bill;
-  select count(*) into n from due_items where href='/bills/'||bill; assert n=1,'bill on tracker';
+  select count(*) into n from due_items where href='/received-invoices/'||bill; assert n=1,'bill on tracker';
   select count(*) into n from transactions; assert n=0,'unpaid not in finances';
   update bills set status='paid' where id=bill;
   select count(*) into n from transactions where direction='out' and amount=120 and status='paid' and reference='INV9'; assert n=1,'paid adds finance row';
   select paid_date into d from bills where id=bill; assert d=current_date,'paid date defaults';
-  select count(*) into n from due_items where href='/bills/'||bill; assert n=0,'paid off tracker';
+  select count(*) into n from due_items where href='/received-invoices/'||bill; assert n=0,'paid off tracker';
   update bills set amount=150 where id=bill;
   select count(*) into n from transactions where amount=150; assert n=1,'finance row follows bill';
   update bills set status='unpaid' where id=bill;

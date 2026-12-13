@@ -2,7 +2,7 @@
 // and the save/delete actions are all driven by these descriptions.
 import type { Role } from "@/lib/supabase/server";
 
-export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses" | "bills" | "kit";
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses" | "received-invoices" | "kit";
 
 export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
 
@@ -264,17 +264,17 @@ export const RESOURCES = {
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
-  bills: {
+  "received-invoices": {
     table: "bills",
-    title: "Bills to pay",
-    singular: "bill",
+    title: "Received invoices",
+    singular: "received invoice",
     titleField: "supplier",
     editRoles: ADMINS,
     orderBy: { column: "due_date", ascending: true },
     search: ["supplier", "invoice_number", "notes"],
     archivable: true,
     fields: [
-      { name: "supplier", label: "Who sent it", type: "text", required: true, list: true, hint: "e.g. Travis Perkins, Speedy Hire, your subcontractor" },
+      { name: "supplier", label: "Who sent it", type: "text", required: true, list: true, hint: "The supplier or subcontractor who sent you the invoice, e.g. Travis Perkins, Speedy Hire" },
       { name: "invoice_number", label: "Their invoice number", type: "text", list: true },
       { name: "invoice_date", label: "Invoice date", type: "date", required: true },
       { name: "due_date", label: "Pay by", type: "date", list: true, hint: "Shows on your Reminders as it gets close." },
@@ -282,7 +282,7 @@ export const RESOURCES = {
       { name: "vat", label: "Of which VAT (£)", type: "money" },
       { name: "category", label: "Category", type: "select", required: true, options: EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c })) },
       { name: "job_id", label: "Job", type: "ref", ref: "jobs", hint: "Once paid, it counts towards this job's costs." },
-      { name: "status", label: "Status", type: "select", required: true, list: true, options: opts(["unpaid", "Not paid yet"], ["paid", "Paid"]), hint: "Set to Paid when you pay it. It's then added to Finances as money out for you, so don't add it there too." },
+      { name: "status", label: "Status", type: "select", required: true, list: true, options: opts(["unpaid", "Not paid yet"], ["paid", "Paid"]), hint: "Set to Paid when you've paid it. It's then added to Finances as money out for you, so don't add it there too." },
       { name: "paid_date", label: "Date paid", type: "date", hint: "Leave empty to use today." },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
@@ -308,7 +308,6 @@ export const RESOURCES = {
       },
       { name: "serial_number", label: "Serial or ID number", type: "text", list: true },
       { name: "employee_id", label: "Who has it", type: "ref", ref: "employees", list: true },
-      { name: "last_inspected", label: "Last thorough inspection", type: "date" },
       {
         name: "inspect_every_months",
         label: "Inspect every",
@@ -316,8 +315,7 @@ export const RESOURCES = {
         required: true,
         options: opts(["1", "Month"], ["3", "3 months (heavy use)"], ["6", "6 months (usual for harnesses)"], ["12", "12 months"]),
       },
-      { name: "next_inspection", label: "Next inspection due", type: "date", list: true, hint: "Leave empty and it's worked out from the last inspection. Shows on your Reminders." },
-      { name: "inspected_by", label: "Inspected by", type: "text", hint: "The competent person or company who did the inspection." },
+      { name: "next_inspection", label: "Next inspection due", type: "date", list: true, hint: "Worked out for you each time you add an inspection below. Shows on your Reminders." },
       { name: "retire_by", label: "Replace by (end of life)", type: "date", hint: "From the maker's label or manual, e.g. harnesses often 5 to 10 years." },
       {
         name: "status",
@@ -326,6 +324,7 @@ export const RESOURCES = {
         required: true,
         list: true,
         options: opts(["in_use", "OK to use"], ["quarantined", "Do not use (failed or damaged)"], ["retired", "Retired"]),
+        hint: "Set for you by the latest inspection (fail = Do not use). Change it if it gets damaged in between.",
       },
       { name: "notes", label: "Notes", type: "textarea", hint: "Faults found, repairs, where it's kept." },
     ],

@@ -7,7 +7,7 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, assignEmployee, removeCertificate, unassignEmployee } from "./actions";
+import { addCertificate, addKitInspection, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 
@@ -283,5 +283,78 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
         )}
       </Card>
     </div>
+  );
+}
+
+export async function KitExtras({ kit, role }: { kit: Record<string, unknown>; role: Role }) {
+  const supabase = await createClient();
+  const kitId = String(kit.id);
+  const { data } = await supabase.from("kit_inspections").select("id, inspected_on, inspected_by, result, notes").eq("kit_id", kitId).order("inspected_on", { ascending: false }).order("created_at", { ascending: false });
+  const rows = (data ?? []) as { id: string; inspected_on: string; inspected_by: string | null; result: string; notes: string | null }[];
+  const next = kit.next_inspection ? toDate(String(kit.next_inspection)) : null;
+  const today = new Date();
+  const u = next ? urgency(next, today) : null;
+
+  return (
+    <Card title="Inspection history" subtitle="Every inspection on this item, newest first. Keep it as your record for audits and site checks.">
+      <p className="mb-3 text-sm text-slate-600">
+        Next inspection:{" "}
+        {next && u ? <Badge tone={u === "upcoming" ? "green" : URGENCY_TONE[u]}>{formatDate(next)} · {dueLabel(next, today)}</Badge> : <span className="text-slate-500">add the first inspection below</span>}
+      </p>
+      <ul className="divide-y divide-slate-100">
+        {rows.map((r) => (
+          <li key={r.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+            <span className="min-w-0">
+              <span className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
+                {formatDate(toDate(r.inspected_on))}
+                <Badge tone={r.result === "pass" ? "green" : "red"}>{r.result === "pass" ? "Passed" : "Failed"}</Badge>
+              </span>
+              {r.inspected_by && <span className="block text-xs text-slate-500">By {r.inspected_by}</span>}
+              {r.notes && <span className="mt-1 block whitespace-pre-line text-slate-600">{r.notes}</span>}
+            </span>
+            {isAdmin(role) && (
+              <form action={removeKitInspection.bind(null, kitId, r.id)}>
+                <SubmitButton aria-label={`Remove inspection on ${r.inspected_on}`} title="Remove (added by mistake)" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
+              </form>
+            )}
+          </li>
+        ))}
+        {rows.length === 0 && <li className="py-3 text-sm text-slate-500">No inspections recorded yet.</li>}
+      </ul>
+      {isStaff(role) && (
+        <form action={addKitInspection.bind(null, kitId)} className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+          <p className="text-sm font-semibold text-slate-900 sm:col-span-2">Add an inspection</p>
+          <label className="block text-sm font-medium text-slate-700">
+            Date inspected
+            <input name="inspected_on" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={`${field} mt-1 block w-full`} />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Inspected by
+            <input name="inspected_by" maxLength={200} placeholder="Competent person or company" className={`${field} mt-1 block w-full`} />
+          </label>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-medium text-slate-700">Result</legend>
+            <div className="mt-1 grid gap-2 sm:grid-cols-2">
+              <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-mint">
+                <input type="radio" name="result" value="pass" defaultChecked className="mt-0.5" />
+                <span className="font-medium text-slate-900">Passed: OK to use</span>
+              </label>
+              <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-red-400 has-[:checked]:bg-red-50">
+                <input type="radio" name="result" value="fail" className="mt-0.5" />
+                <span className="font-medium text-slate-900">Failed: take out of use</span>
+              </label>
+            </div>
+          </fieldset>
+          <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+            Notes
+            <textarea name="notes" rows={2} maxLength={2000} placeholder="e.g. Webbing fine, stitching fine, buckle replaced" className={`${field} mt-1 block w-full`} />
+          </label>
+          <div className="sm:col-span-2">
+            <SubmitButton className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add inspection</SubmitButton>
+            <p className="mt-2 text-xs text-slate-500">Next inspection date and status update automatically.</p>
+          </div>
+        </form>
+      )}
+    </Card>
   );
 }

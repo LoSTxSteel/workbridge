@@ -103,3 +103,27 @@ export async function resetEmployeeTwoFactor(employeeId: string, _: LoginState):
   for (const f of data?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: e.user_id, id: f.id });
   return { ok: "Two-step verification removed. They can log in with their password and turn it on again from their Account page." };
 }
+
+/** Adds an inspection to a kit item's history. The database then updates the item's dates and status. */
+export async function addKitInspection(kitId: string, fd: FormData) {
+  const on = String(fd.get("inspected_on") ?? "");
+  const me = await getCurrentMember();
+  if (!isUuid(kitId) || !/^\d{4}-\d{2}-\d{2}$/.test(on) || !me?.member?.business) return;
+  const supabase = await createClient();
+  await supabase.from("kit_inspections").insert({
+    business_id: me.member.business.id,
+    kit_id: kitId,
+    inspected_on: on,
+    inspected_by: String(fd.get("inspected_by") ?? "").trim().slice(0, 200) || null,
+    result: fd.get("result") === "fail" ? "fail" : "pass",
+    notes: String(fd.get("notes") ?? "").trim().slice(0, 2000) || null,
+  });
+  revalidatePath(`/kit/${kitId}`);
+}
+
+export async function removeKitInspection(kitId: string, inspectionId: string) {
+  if (!isUuid(kitId) || !isUuid(inspectionId)) return;
+  const supabase = await createClient();
+  await supabase.from("kit_inspections").delete().eq("id", inspectionId);
+  revalidatePath(`/kit/${kitId}`);
+}
