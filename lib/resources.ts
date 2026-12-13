@@ -35,7 +35,9 @@ const ADMINS: Role[] = ["owner", "admin"];
 const opts = (...pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
 
 export const JOB_STATUS = opts(["planned", "Planned"], ["in_progress", "In progress"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]);
-export const EXPENSE_CATEGORIES = ["Materials", "Machinery hire", "Fuel", "Labour", "Subcontractors", "Vehicles", "Insurance", "Other costs"];
+export const EXPENSE_CATEGORIES = ["Materials", "Wages", "Labour", "Subcontractors", "Fuel", "Accommodation", "Machinery hire", "Vehicles", "Insurance", "Other costs"];
+// Counted as labour in job costs and reports.
+export const LABOUR = ["Wages", "Labour", "Subcontractors"];
 export const INCOME_CATEGORIES = ["Customer payment", "Deposit", "Other income"];
 
 export const RESOURCES = {

@@ -1,9 +1,9 @@
 // Calculations behind the Reports page and CSV exports. Pure functions: data in, figures out.
 import { hireCost, round2, type HireLike } from "./costs";
+import { LABOUR } from "./resources";
 
 // Hire costs come from hire records, so "Machinery hire" payments aren't counted twice.
 export const CALCULATED = ["Machinery hire"];
-const LABOUR = ["Labour", "Subcontractors"];
 
 export type Tx = { date: string; direction: "in" | "out"; amount: number; category: string; status: string; job_id: string | null };
 export type JobRow = { id: string; name: string; status: string; value: number | null; customer: string | null };

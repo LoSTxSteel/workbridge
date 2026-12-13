@@ -22,6 +22,8 @@ assert.equal(j.hire, 500, "5 days x £100 from the hire record");
 assert.equal(j.other, 300, "materials only; the 'Machinery hire' payment isn't counted again");
 assert.equal(j.costs, 960);
 assert.equal(j.profit, 4040);
+const [w] = jobProfit([{ id: "j2", name: "W", status: "in_progress", value: 0, customer: null }], [{ date: "2026-12-06", direction: "out", amount: 90, category: "Wages", status: "paid", job_id: "j2" }], [], [], today);
+assert.equal(w.labour, 90, "wages count as labour");
 assert.equal(j.margin, 81);
 assert.equal(j.invoiced, 3000, "void invoices ignored");
 assert.equal(j.received, 2000);

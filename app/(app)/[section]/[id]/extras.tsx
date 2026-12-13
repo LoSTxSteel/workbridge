@@ -7,8 +7,10 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, addKitInspection, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
+import { addCertificate, addJobCost, addKitInspection, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { CALCULATED } from "@/lib/reports";
+import { EXPENSE_CATEGORIES, LABOUR } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
@@ -16,18 +18,15 @@ const isStaff = (role: Role) => role !== "employee";
 const smallButton = "inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
 const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 
-// Hire costs come from hire records, so "Machinery hire" payments aren't counted twice.
-const CALCULATED = ["Machinery hire"];
-const LABOUR = ["Labour", "Subcontractors"];
 
-type Money = { amount: string; direction: string; category: string };
+type Money = { id: string; date: string; amount: string; direction: string; category: string; description: string | null };
 
 export async function JobExtras({ job, role }: { job: Record<string, unknown>; role: Role }) {
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
   const [tx, hires, team, everyone, exp] = await Promise.all([
-    isAdmin(role) ? supabase.from("transactions").select("amount, direction, category").eq("job_id", jobId) : Promise.resolve({ data: [] }),
+    isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description").eq("job_id", jobId).order("date", { ascending: false }) : Promise.resolve({ data: [] }),
     supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
     supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
     isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
@@ -36,6 +35,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
+  const costRows = money.filter((t) => t.direction === "out").slice(0, 20);
   const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
   const spent = money.filter((t) => t.direction === "out" && !CALCULATED.includes(t.category));
   const labour = spent.filter((t) => LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
@@ -58,17 +58,64 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
             {isAdmin(role) ? <Stat label="Money received" value={formatMoney(income)} /> : <Stat label="Money received" value="—" />}
           </div>
           <ul className="mt-4 space-y-1 text-sm text-slate-600">
-            <li className="flex justify-between"><span>Labour and subcontractors (payments)</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
+            <li className="flex justify-between"><span>Wages, labour and subcontractors</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
             <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
             <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>
-            <li className="flex justify-between"><span>Materials and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
+            <li className="flex justify-between"><span>Materials, fuel, accommodation and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
           </ul>
           <p className="mt-3 text-xs text-slate-500">
             Estimated profit = agreed value minus costs so far. Payments recorded under &ldquo;Machinery hire&rdquo; aren&apos;t added again, because hire costs come from the hire records.
           </p>
           {isAdmin(role) && (
-            <Link href={`/finances/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
-              + Record a payment for this job
+            <>
+              <form action={addJobCost.bind(null, jobId)} className="mt-5 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                <p className="text-sm font-semibold text-slate-900 sm:col-span-2">Record a cost</p>
+                <label className="block text-sm font-medium text-slate-700">
+                  What for
+                  <select name="category" required defaultValue="Materials" className={`${field} mt-1 block w-full`}>
+                    {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Amount (£)
+                  <input name="amount" type="number" inputMode="decimal" step="0.01" min="0.01" max="9999999" required className={`${field} mt-1 block w-full`} />
+                </label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Date
+                  <input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={`${field} mt-1 block w-full`} />
+                </label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Details <span className="font-normal text-slate-500">(optional)</span>
+                  <input name="description" maxLength={200} placeholder="e.g. 10 tonnes MOT type 1, B&B for 2 nights" className={`${field} mt-1 block w-full`} />
+                </label>
+                <div className="sm:col-span-2">
+                  <SubmitButton className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add cost</SubmitButton>
+                  <p className="mt-2 text-xs text-slate-500">Saved in Finances as money out, linked to this job. To add VAT, a supplier or mark it unpaid, edit it there.</p>
+                </div>
+              </form>
+              {costRows.length > 0 && (
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="text-sm font-semibold text-slate-900">Costs recorded on this job</p>
+                  <ul className="mt-2 divide-y divide-slate-100">
+                    {costRows.map((t) => (
+                      <li key={t.id}>
+                        <Link href={`/finances/${t.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-slate-900">{t.category}{t.description ? `: ${t.description}` : ""}</span>
+                            <span className="text-xs text-slate-500">{formatDate(toDate(t.date))}</span>
+                          </span>
+                          <span className="font-medium text-slate-900">{formatMoney(Number(t.amount))}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+          {role === "manager" && (
+            <Link href={`/expenses/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
+              + Add an expense for this job
             </Link>
           )}
         </Card>

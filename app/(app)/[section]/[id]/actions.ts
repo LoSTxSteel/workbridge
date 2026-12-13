@@ -6,6 +6,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
+import { EXPENSE_CATEGORIES } from "@/lib/resources";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
 
@@ -126,4 +127,25 @@ export async function removeKitInspection(kitId: string, inspectionId: string) {
   const supabase = await createClient();
   await supabase.from("kit_inspections").delete().eq("id", inspectionId);
   revalidatePath(`/kit/${kitId}`);
+}
+
+/** Quick cost from the job page: saved as a paid "money out" row in Finances, linked to the job. */
+export async function addJobCost(jobId: string, fd: FormData) {
+  const category = String(fd.get("category") ?? "");
+  const amount = Math.round(Number(fd.get("amount")) * 100) / 100;
+  const date = String(fd.get("date") ?? "");
+  const me = await getCurrentMember();
+  if (!isUuid(jobId) || !EXPENSE_CATEGORIES.includes(category) || !(amount > 0 && amount < 10_000_000) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !me?.member?.business) return;
+  const supabase = await createClient();
+  await supabase.from("transactions").insert({
+    business_id: me.member.business.id,
+    job_id: jobId,
+    direction: "out",
+    status: "paid",
+    category,
+    amount,
+    date,
+    description: String(fd.get("description") ?? "").trim().slice(0, 200) || null,
+  });
+  revalidatePath(`/jobs/${jobId}`);
 }
