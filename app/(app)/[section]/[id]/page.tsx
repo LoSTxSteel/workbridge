@@ -25,7 +25,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   if (!r || !isUuid(id) || !me?.member?.business) notFound();
 
   const supabase = await createClient();
-  const options = loadRefOptions(r); // started now, used below, so both requests run together
+  // Started now and used below, so both requests run together. Job tabs other than Details don't show the form.
+  const options = section !== "jobs" || tab === "details" ? loadRefOptions(r) : Promise.resolve({});
   const { data } = await supabase.from(r.table).select(selectFor(r)).eq("id", id).maybeSingle();
   if (!data) notFound(); // missing, or belongs to another business
   const row = data as unknown as Record<string, unknown>;

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Plus, X } from "lucide-react";
-import { Badge, Card, Stat } from "@/components/ui";
+import { ArrowDownLeft, ArrowUpRight, FileClock, Plus, Receipt, Truck, Wallet, X, HandCoins } from "lucide-react";
+import { Badge, Card } from "@/components/ui";
 import { toDate } from "@/components/records/display";
 import { hireCost, hireOnJob, round2 } from "@/lib/costs";
 import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
@@ -22,19 +22,26 @@ const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base te
 
 type Money = { id: string; date: string; amount: string; direction: string; category: string; description: string | null; quantity: string | null; unit: string | null };
 
+type Row = { key: string; date: string; title: string; meta: string; amount: number; dir: "in" | "out"; icon: "in" | "out" | "hire" | "bill"; href?: string; note?: string };
+
 export async function JobExtras({ job, role, tab }: { job: Record<string, unknown>; role: Role; tab: string }) {
   const supabase = await createClient();
   const jobId = String(job.id);
   const today = new Date();
-  const [tx, hires, team, everyone, exp, onJob, fleet, onHire] = await Promise.all([
-    isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description, quantity, unit").eq("job_id", jobId).order("date", { ascending: false }) : Promise.resolve({ data: [] }),
-    supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date"),
-    supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
-    isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
-    isStaff(role) ? supabase.from("expenses").select("amount").eq("job_id", jobId).neq("status", "rejected") : Promise.resolve({ data: [] }),
-    supabase.from("job_vehicles").select("id, on_job_from, off_job_on, vehicle:vehicles(registration, make_model), hire:hires(machine, supplier, job_id, start_date, actual_return, rate, rate_period)").eq("job_id", jobId).order("created_at"),
-    isStaff(role) ? supabase.from("vehicles").select("id, registration, make_model").eq("archived", false).order("registration") : Promise.resolve({ data: [] }),
-    isStaff(role) ? supabase.from("hires").select("id, machine, supplier").is("actual_return", null).order("machine") : Promise.resolve({ data: [] }),
+  const money_ = tab === "money" && isStaff(role);
+  const team_ = tab === "team";
+  // Each tab only asks the database for what it shows.
+  const none = Promise.resolve({ data: [] as unknown[] });
+  const [tx, hires, team, everyone, exp, onJob, fleet, onHire, bills] = await Promise.all([
+    money_ && isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description, quantity, unit").eq("job_id", jobId).order("date", { ascending: false }) : none,
+    money_ || team_ ? supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date") : none,
+    team_ ? supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId) : none,
+    (money_ || team_) && isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : none,
+    money_ && !isAdmin(role) ? supabase.from("expenses").select("id, date, description, amount").eq("job_id", jobId).neq("status", "rejected").neq("status", "submitted") : none,
+    money_ || team_ ? supabase.from("job_vehicles").select("id, on_job_from, off_job_on, vehicle:vehicles(registration, make_model), hire:hires(machine, supplier, job_id, start_date, actual_return, rate, rate_period)").eq("job_id", jobId).order("created_at") : none,
+    team_ ? supabase.from("vehicles").select("id, registration, make_model").eq("archived", false).order("registration") : none,
+    team_ ? supabase.from("hires").select("id, machine, supplier").is("actual_return", null).order("machine") : none,
+    money_ && isAdmin(role) ? supabase.from("bills").select("id, supplier, invoice_number, amount, due_date").eq("job_id", jobId).eq("status", "unpaid").eq("archived", false) : none,
   ]);
   type JobVehicle = {
     id: string; on_job_from: string; off_job_on: string | null;
@@ -43,10 +50,11 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
   };
   const allOnJob = (onJob.data ?? []) as unknown as JobVehicle[];
   const vehiclesOnJob = allOnJob.filter((v) => !v.off_job_on);
-  // Hires charged by days on this job. A hire already linked to this job is costed in full below, so skip it here.
+  // Hires charged by days on this job. A hire already linked to this job is costed in full, so skip it here.
   const hireShares = allOnJob.flatMap((v) => (v.hire && v.hire.job_id !== jobId ? [{ v, ...hireOnJob(v.hire, v.on_job_from, v.off_job_on, today) }] : []));
   const hireShareTotal = round2(hireShares.reduce((s, x) => s + x.cost, 0));
-  const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
+  const expenses = (exp.data ?? []) as { id: string; date: string; description: string; amount: string }[];
+  const expensesTotal = expenses.reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
   const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
@@ -55,13 +63,34 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
   const otherCosts = spent.filter((t) => !LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
   const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
+  const plant = round2(hireTotal + hireShareTotal);
   // Approved expenses are already in Finances (money out) for owners/admins; managers can't see Finances, so count them here.
-  const costs = round2(otherCosts + hireTotal + hireShareTotal + labour + (isAdmin(role) ? 0 : expensesTotal));
+  const costs = round2(otherCosts + plant + labour + (isAdmin(role) ? 0 : expensesTotal));
   const value = Number(job.value ?? 0);
+  const profit = round2(value - costs);
+  const unpaid = (bills.data ?? []) as { id: string; supplier: string; invoice_number: string | null; amount: string; due_date: string | null }[];
+  const unpaidTotal = unpaid.reduce((s, b) => s + Number(b.amount), 0);
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
   const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
-
   const locked = job.status === "completed";
+
+  const pct = (n: number) => (value > 0 ? `${Math.round((n / value) * 100)}%` : "");
+  const parts = [
+    { label: "Labour", amount: isAdmin(role) ? labour : 0, colour: "bg-brand-600" },
+    { label: "Plant hire", amount: plant, colour: "bg-sky-500" },
+    { label: isAdmin(role) ? "Materials and other" : "Expenses", amount: isAdmin(role) ? otherCosts : expensesTotal, colour: "bg-amber-400" },
+  ].filter((p) => p.amount > 0);
+  const rows: Row[] = [
+    ...money.map((t): Row => ({
+      key: t.id, date: t.date, title: t.description ?? t.category, dir: t.direction === "in" ? "in" : "out", icon: t.direction === "in" ? "in" : "out", href: `/finances/${t.id}`, amount: Number(t.amount),
+      meta: [t.category, t.quantity ? `${Number(t.quantity)} ${t.unit ?? ""}`.trim() : ""].filter(Boolean).join(" · "),
+    })),
+    ...hireList.map((h): Row => ({ key: `h${h.id}`, date: h.start_date, title: `${h.machine} hire`, meta: `${h.supplier ? `${h.supplier} · ` : ""}${h.actual_return ? "returned" : "still on hire"}`, dir: "out", icon: "hire", href: `/machinery/${h.id}`, amount: round2(hireCost(h, today)) })),
+    ...hireShares.map(({ v, days, perDay, cost }): Row => ({ key: `s${v.id}`, date: v.on_job_from, title: `${v.hire!.machine} on site`, meta: `${days} day${days === 1 ? "" : "s"} × ${formatMoney(perDay)}${v.off_job_on ? "" : " so far"}`, dir: "out", icon: "hire", amount: cost })),
+    ...expenses.map((e): Row => ({ key: `e${e.id}`, date: e.date, title: e.description, meta: "Expense", dir: "out", icon: "out", amount: Number(e.amount) })),
+    ...unpaid.map((b): Row => ({ key: `b${b.id}`, date: b.due_date ?? "", title: `${b.supplier}${b.invoice_number ? ` ${b.invoice_number}` : ""}`, meta: b.due_date ? `Supplier invoice · pay by ${formatDate(toDate(b.due_date))}` : "Supplier invoice", dir: "out", icon: "bill", href: `/received-invoices/${b.id}`, amount: Number(b.amount), note: "Not paid yet" })),
+  ].sort((x, y) => (y.date || "9").localeCompare(x.date || "9"));
+
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       {locked && (
@@ -69,45 +98,68 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
           This job is <strong>completed and locked</strong>. Its details, team and costs can&apos;t be changed. You can still record money received, mark the customer paid and add late supplier invoices.{role === "owner" ? " As the owner you can reopen it." : ""}
         </p>
       )}
-      {tab === "money" && isStaff(role) && <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />}
-      {tab === "money" && isStaff(role) && (
-        <Card title="Job finances" subtitle="Costs so far, from payments and machinery hire" className="lg:col-span-2">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Agreed value" value={formatMoney(value)} />
-            <Stat label="Costs so far" value={formatMoney(costs)} />
-            <Stat label="Estimated profit" value={formatMoney(value - costs)} tone={value - costs < 0 ? "red" : undefined} />
-            {isAdmin(role) ? <Stat label="Money received" value={formatMoney(income)} /> : <Stat label="Money received" value="—" />}
-          </div>
-          <ul className="mt-4 space-y-1 text-sm text-slate-600">
-            <li className="flex justify-between"><span>Wages, labour and subcontractors</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
-            <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
-            {hireShares.length > 0 && <li className="flex justify-between"><span>Hired machines (days on this job)</span><span className="font-medium text-slate-900">{formatMoney(hireShareTotal)}</span></li>}
-            {!isAdmin(role) && <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>}
-            <li className="flex justify-between"><span>Materials, fuel, accommodation and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
-          </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            Estimated profit = agreed value minus costs so far. Payments recorded under &ldquo;Machinery hire&rdquo; aren&apos;t added again, because hire costs come from the hire records.
-          </p>
-          {isAdmin(role) && money.length > 0 && (
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <p className="text-sm font-semibold text-slate-900">Money on this job</p>
-              <ul className="mt-2 divide-y divide-slate-100">
-                {money.slice(0, 20).map((t) => (
-                  <li key={t.id}>
-                    <Link href={`/finances/${t.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-slate-900">{t.description ?? t.category}</span>
-                        <span className="text-xs text-slate-500">{formatDate(toDate(t.date))} · {t.category}{t.quantity ? ` · ${Number(t.quantity)} ${t.unit ?? ""}` : ""}</span>
-                      </span>
-                      <span className={`font-medium ${t.direction === "in" ? "text-emerald-700" : "text-slate-900"}`}>{t.direction === "in" ? "+" : "−"}{formatMoney(Number(t.amount))}</span>
-                    </Link>
-                  </li>
-                ))}
+      {money_ && (<>
+        <section aria-label="Job money summary" className="rounded-2xl border border-slate-200 bg-card p-5 lg:col-span-3">
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Figure label="Agreed value" value={formatMoney(value)} sub={value ? undefined : "Add it on the Details tab"} />
+            <Figure label="Costs so far" value={formatMoney(costs)} sub={value ? `${pct(costs)} of the value` : undefined} />
+            <Figure label="Profit so far" value={formatMoney(profit)} sub={value ? `${pct(profit)} margin` : undefined} tone={profit < 0 ? "red" : "green"} />
+            {isAdmin(role)
+              ? <Figure label="Money received" value={formatMoney(income)} sub={value ? (income >= value ? "Paid in full" : `${formatMoney(value - income)} still to come in`) : undefined} />
+              : <Figure label="Money received" value="—" sub="Owners and admins only" />}
+          </dl>
+          {costs > 0 && (
+            <div className="mt-5">
+              <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Costs: ${parts.map((p) => `${p.label} ${formatMoney(p.amount)}`).join(", ")}`}>
+                {parts.map((p) => <span key={p.label} className={p.colour} style={{ width: `${(p.amount / Math.max(costs, value || costs)) * 100}%` }} />)}
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+                {parts.map((p) => <li key={p.label} className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-sm ${p.colour}`} />{p.label} <strong className="font-semibold text-slate-900">{formatMoney(p.amount)}</strong></li>)}
+                {value > costs && <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-slate-200" />Left as profit <strong className="font-semibold text-slate-900">{formatMoney(profit)}</strong></li>}
               </ul>
             </div>
           )}
+          {unpaidTotal > 0 && (
+            <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <strong>{formatMoney(unpaidTotal)}</strong> of supplier invoices on this job aren&apos;t paid yet. After paying them, profit would be <strong>{formatMoney(profit - unpaidTotal)}</strong>.
+            </p>
+          )}
+        </section>
+
+        <Card title="Money in and out" subtitle={rows.length ? `${rows.length} item${rows.length === 1 ? "" : "s"}, newest first` : undefined} className="lg:col-span-2">
+          {rows.length === 0 ? (
+            <p className="text-sm text-slate-500">Nothing recorded yet. Use <strong>Add to this job</strong> to record costs and payments as they happen.</p>
+          ) : (
+            <ul className="-mx-2 divide-y divide-slate-100">
+              {rows.slice(0, 60).map((r) => {
+                const body = (
+                  <>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${r.dir === "in" ? "bg-emerald-50 text-emerald-700" : r.icon === "bill" ? "bg-amber-50 text-amber-700" : r.icon === "hire" ? "bg-sky-50 text-sky-700" : "bg-slate-100 text-slate-600"}`}>
+                      {r.icon === "in" ? <ArrowDownLeft className="h-4 w-4" aria-hidden /> : r.icon === "hire" ? <Truck className="h-4 w-4" aria-hidden /> : r.icon === "bill" ? <FileClock className="h-4 w-4" aria-hidden /> : <ArrowUpRight className="h-4 w-4" aria-hidden />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-slate-900">{r.title}</span>
+                      <span className="block truncate text-xs text-slate-500">{[r.date && r.icon !== "bill" ? formatDate(toDate(r.date)) : "", r.meta].filter(Boolean).join(" · ")}</span>
+                    </span>
+                    <span className="text-right">
+                      <span className={`block text-sm font-semibold tabular-nums ${r.dir === "in" ? "text-emerald-700" : "text-slate-900"}`}>{r.dir === "in" ? "+" : "−"}{formatMoney(r.amount)}</span>
+                      {r.note && <span className="block text-[11px] font-medium text-amber-700">{r.note}</span>}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={r.key}>
+                    {r.href ? <Link href={r.href} className="flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50">{body}</Link> : <div className="flex items-center gap-3 px-2 py-2.5">{body}</div>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="mt-4 text-xs text-slate-500">Hire costs come from the hire records and days on site, so payments marked &ldquo;Machinery hire&rdquo; aren&apos;t counted twice. Unpaid supplier invoices aren&apos;t in &ldquo;Costs so far&rdquo; until they&apos;re paid.</p>
         </Card>
-      )}
+
+        <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />
+      </>)}
 
       {tab === "team" && (<>
       <Card title="Team" subtitle={`${members.length} assigned`}>
@@ -452,14 +504,15 @@ const optionsOf = (section: SectionKey, name: string) => (RESOURCES[section] as 
 /** Everything you add to a job, from the job page. Each form saves into its own section. */
 function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: string; customerId: string; role: Role; locked: boolean; employees: { id: string; full_name: string }[] }) {
   const add = (section: string) => addToJob.bind(null, jobId, section);
-  const item = "rounded-xl border border-slate-200 px-4 py-3 open:bg-slate-50/60";
-  const summary = "cursor-pointer text-sm font-semibold text-slate-900";
+  const item = "group rounded-xl border border-slate-200 px-3 py-2.5 open:border-brand-500 open:bg-mint/40";
+  const summary = "flex cursor-pointer list-none items-center gap-3 text-sm font-semibold text-slate-900 [&::-webkit-details-marker]:hidden";
+  const icon = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full";
   return (
-    <Card title="Add to this job" subtitle="Fill it in here. It's saved in the right place (Finances, Received invoices or Expenses) and linked to this job." className="lg:col-span-3">
+    <Card title="Add to this job" subtitle="Tap one, fill it in, save. It goes in the right place and links to this job.">
       <div className="space-y-2">
         {isAdmin(role) && !locked && (
           <details name="job-add" className={item}>
-            <summary className={summary}>Cost: materials, wages, fuel, accommodation…</summary>
+            <summary className={summary}><span className={`${icon} bg-slate-100 text-slate-700`}><Receipt className="h-4 w-4" aria-hidden /></span><span>A cost<span className="block text-xs font-normal text-slate-500">Materials, wages, fuel, accommodation</span></span></summary>
             <JobAddForm action={add("finances")} submitLabel="Add cost">
               <input type="hidden" name="direction" value="out" /><input type="hidden" name="status" value="paid" />
               <label className={label}>Type of cost<select name="category" required defaultValue="Materials" className={input}>{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -475,7 +528,7 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
         )}
         {isAdmin(role) && (
           <details name="job-add" className={item}>
-            <summary className={summary}>Payment received from the customer</summary>
+            <summary className={summary}><span className={`${icon} bg-emerald-50 text-emerald-700`}><HandCoins className="h-4 w-4" aria-hidden /></span><span>Money received<span className="block text-xs font-normal text-slate-500">A payment from the customer</span></span></summary>
             <JobAddForm action={add("finances")} submitLabel="Add payment">
               <input type="hidden" name="direction" value="in" /><input type="hidden" name="status" value="paid" />
               <input type="hidden" name="category" value="Customer payment" /><input type="hidden" name="customer_id" value={customerId} />
@@ -487,7 +540,7 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
         )}
         {isAdmin(role) && (
           <details name="job-add" className={item}>
-            <summary className={summary}>Invoice received from a supplier</summary>
+            <summary className={summary}><span className={`${icon} bg-amber-50 text-amber-700`}><FileClock className="h-4 w-4" aria-hidden /></span><span>Supplier invoice<span className="block text-xs font-normal text-slate-500">A bill you&apos;ve been sent to pay</span></span></summary>
             <JobAddForm action={add("received-invoices")} submitLabel="Add received invoice">
               <input type="hidden" name="status" value="unpaid" />
               <label className={label}>Who sent it<input name="supplier" required maxLength={200} placeholder="e.g. Travis Perkins" className={input} /></label>
@@ -502,7 +555,7 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
         )}
         {!locked && (
           <details name="job-add" className={item}>
-            <summary className={summary}>Expense: something a worker paid for</summary>
+            <summary className={summary}><span className={`${icon} bg-sky-50 text-sky-700`}><Wallet className="h-4 w-4" aria-hidden /></span><span>Expense<span className="block text-xs font-normal text-slate-500">Something a worker paid for</span></span></summary>
             <JobAddForm action={add("expenses")} submitLabel="Add expense">
               <input type="hidden" name="status" value="approved" />
               <label className={label}>What was it for<input name="description" required maxLength={200} placeholder="e.g. Diesel for the dumper" className={input} /></label>
@@ -543,5 +596,15 @@ async function JobDocuments({ jobId, role, locked }: { jobId: string; role: Role
       )}
       {isStaff(role) && !locked && <div className="mt-5 border-t border-slate-100 pt-5"><UploadDocument jobId={jobId} /></div>}
     </Card>
+  );
+}
+
+function Figure({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "red" | "green" }) {
+  return (
+    <div>
+      <dt className="text-xs font-medium text-slate-500">{label}</dt>
+      <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone === "red" ? "text-red-600" : tone === "green" ? "text-brand-600" : "text-slate-900"}`}>{value}</dd>
+      {sub && <dd className="text-xs text-slate-500">{sub}</dd>}
+    </div>
   );
 }

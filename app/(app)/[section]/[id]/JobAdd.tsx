@@ -8,10 +8,10 @@ import { uploadJobDocument, type LoginState } from "./actions";
 export function JobAddForm({ action, submitLabel, children }: { action: (s: LoginState, fd: FormData) => Promise<LoginState>; submitLabel: string; children: React.ReactNode }) {
   const [state, formAction] = useActionState<LoginState, FormData>(action, undefined);
   return (
-    <form action={formAction} className="grid gap-3 pt-3 sm:grid-cols-2">
+    <form action={formAction} className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-1">
       {children}
-      <div className="sm:col-span-2">
-        <SubmitButton className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">{submitLabel}</SubmitButton>
+      <div className="sm:col-span-2 lg:col-span-1">
+        <SubmitButton className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 sm:w-auto lg:w-full">{submitLabel}</SubmitButton>
         {state?.error && <p role="alert" className="mt-2 text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="mt-2 text-sm text-emerald-700">{state.ok}</p>}
       </div>
