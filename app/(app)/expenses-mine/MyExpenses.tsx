@@ -7,22 +7,22 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteMyExpense } from "./actions";
 import { MyExpenseForm } from "./MyExpenseForm";
 
-const STATUS = { submitted: ["Waiting for approval", "amber"], approved: ["Approved", "green"], paid_back: ["Paid back", "green"], rejected: ["Rejected", "red"] } as const;
+const STATUS = { submitted: ["Recorded", "grey"], approved: ["Recorded", "grey"], paid_back: ["Paid back", "green"], rejected: ["Rejected", "red"] } as const;
 const opts = (name: string) => (RESOURCES.expenses as Resource).fields.find((f) => f.name === name)?.options ?? [];
 
 /** The Expenses page for a normal team member: their own expenses only. */
 export async function MyExpenses() {
   const supabase = await createClient();
   const [expQ, jobsQ] = await Promise.all([
-    supabase.from("expenses").select("id, date, description, category, amount, status").order("date", { ascending: false }).limit(100),
+    supabase.from("expenses").select("id, date, description, category, amount, status, paid_with").order("date", { ascending: false }).limit(100),
     supabase.from("my_assigned_jobs").select("id, name").in("status", ["planned", "in_progress", "on_hold"]).order("name"),
   ]);
-  const rows = (expQ.data ?? []) as { id: string; date: string; description: string; category: string; amount: string; status: keyof typeof STATUS }[];
+  const rows = (expQ.data ?? []) as { id: string; date: string; description: string; category: string; amount: string; status: keyof typeof STATUS; paid_with: string }[];
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Expenses</h1>
-        <p className="text-sm text-slate-500">Things you paid for on the job. Your manager approves each one.</p>
+        <p className="text-sm text-slate-500">Things you paid for on the job. If you used your own money, your manager sees you need paying back.</p>
       </div>
       <Card title="Add an expense">
         <MyExpenseForm categories={opts("category")} paidWith={opts("paid_with")} jobs={(jobsQ.data ?? []) as { id: string; name: string }[]} today={isoDay(new Date())} />
@@ -37,8 +37,8 @@ export async function MyExpenses() {
                   <span className="text-xs text-slate-500">{formatDate(new Date(`${e.date}T00:00:00`))} · {e.category} · {formatMoney(Number(e.amount))}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <Badge tone={STATUS[e.status]?.[1] ?? "grey"}>{STATUS[e.status]?.[0] ?? e.status}</Badge>
-                  {e.status === "submitted" && <form action={deleteMyExpense.bind(null, e.id)}><SubmitButton className="text-xs font-medium text-slate-500 hover:text-red-600">Delete</SubmitButton></form>}
+                  {e.paid_with === "own" && e.status === "approved" ? <Badge tone="amber">To be paid back to you</Badge> : <Badge tone={STATUS[e.status]?.[1] ?? "grey"}>{STATUS[e.status]?.[0] ?? e.status}</Badge>}
+                  {e.status === "approved" && <form action={deleteMyExpense.bind(null, e.id)}><SubmitButton className="text-xs font-medium text-slate-500 hover:text-red-600">Delete</SubmitButton></form>}
                 </span>
               </li>
             ))}

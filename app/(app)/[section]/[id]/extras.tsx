@@ -501,7 +501,7 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
           <details name="job-add" className={item}>
             <summary className={summary}>Expense: something a worker paid for</summary>
             <JobAddForm action={add("expenses")} submitLabel="Add expense">
-              <input type="hidden" name="status" value="submitted" />
+              <input type="hidden" name="status" value="approved" />
               <label className={label}>What was it for<input name="description" required maxLength={200} placeholder="e.g. Diesel for the dumper" className={input} /></label>
               <label className={label}>Category<select name="category" required className={input}>{optionsOf("expenses", "category").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
               <label className={label}>Total paid, inc VAT (£)<input name="amount" inputMode="decimal" required className={input} /></label>

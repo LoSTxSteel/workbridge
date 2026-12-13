@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { billingState } from "@/lib/plans";
 import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
-import { getCurrentMember, needsMfa } from "@/lib/supabase/server";
+import { getCurrentMember, mfaExpired, needsMfa } from "@/lib/supabase/server";
 import { SupportChatUser } from "@/components/SupportChat";
 import { SetupScreen } from "./setup/SetupScreen";
 import { signOut } from "@/app/auth/actions";
@@ -15,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [me, unread] = await Promise.all([getCurrentMember(), unreadCount()]); // in parallel: each is a trip to the database
   if (!me) redirect("/login");
   if (await needsMfa()) redirect("/login/verify"); // 2FA on but no code yet this session
+  if (await mfaExpired()) redirect("/auth/expired"); // code too old: 12 hours, or 14 days on a remembered device
 
   const business = me.member?.business;
   if (!business) {

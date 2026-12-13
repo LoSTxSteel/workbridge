@@ -7,6 +7,7 @@ import { getResource, selectFor } from "@/lib/resources";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { display } from "@/components/records/display";
 import { MyExpenses } from "../expenses-mine/MyExpenses";
+import { PayBackPanel } from "../expenses-mine/PayBackPanel";
 
 const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
@@ -68,6 +69,8 @@ export default async function SectionPage({
           </div>
         )}
       </div>
+
+      {section === "expenses" && !showArchived && <PayBackPanel />}
 
       <form className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-0 flex-1 sm:max-w-sm">

@@ -15,7 +15,10 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       <AuthForm
         action={verifyLoginCode.bind(null, next)}
         submitLabel="Continue"
-        fields={[{ name: "code", label: "6-digit code", autoComplete: "one-time-code" }]}
+        fields={[
+          { name: "code", label: "6-digit code", autoComplete: "one-time-code" },
+          { name: "remember", label: "Remember this device for 14 days", type: "checkbox", hint: "Only tick this on your own phone or computer, not a shared one." },
+        ]}
       />
       <details className="mt-6 rounded-lg border border-slate-200 p-3">
         <summary className="cursor-pointer text-sm font-medium text-brand-600">Lost your phone? Use a backup code</summary>

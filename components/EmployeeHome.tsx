@@ -12,12 +12,10 @@ export async function EmployeeHome({ name }: { name: string }) {
   const supabase = await createClient();
   const [jobsQ, expQ] = await Promise.all([
     supabase.from("my_assigned_jobs").select("id, name, site_address, start_date, due_date, status").in("status", ["planned", "in_progress", "on_hold"]).order("start_date", { nullsFirst: false }).limit(10),
-    supabase.from("expenses").select("amount, status").in("status", ["submitted", "approved"]),
+    supabase.from("expenses").select("amount").eq("status", "approved").eq("paid_with", "own"),
   ]);
   const jobs = (jobsQ.data ?? []) as { id: string; name: string; site_address: string | null; start_date: string | null; due_date: string | null; status: string }[];
-  const exp = (expQ.data ?? []) as { amount: string; status: string }[];
-  const waiting = exp.filter((e) => e.status === "submitted");
-  const owed = exp.filter((e) => e.status === "approved").reduce((s, e) => s + Number(e.amount), 0);
+  const owed = ((expQ.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
   const btn = "inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50";
 
   return (
@@ -50,8 +48,7 @@ export async function EmployeeHome({ name }: { name: string }) {
         </Card>
         <Card title="Your expenses" href="/expenses">
           <p className="text-sm text-slate-700">
-            {waiting.length ? `${waiting.length} waiting for your manager to approve.` : "Nothing waiting for approval."}
-            {owed > 0 && <> {formatMoney(owed)} approved and due to be paid back to you.</>}
+            {owed > 0 ? <><strong>{formatMoney(owed)}</strong> to be paid back to you.</> : "Nothing owed to you."}
           </p>
         </Card>
       </div>

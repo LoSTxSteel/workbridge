@@ -12,7 +12,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
   machinery: { rate_period: "day" },
   finances: { direction: "out", status: "paid" },
   renewals: { category: "Business insurance" },
-  expenses: { status: "submitted", paid_with: "company" },
+  expenses: { status: "approved", paid_with: "company" },
   "received-invoices": { status: "unpaid", category: "Materials" },
   kit: { kind: "Harness", inspect_every_months: "6", status: "in_use" },
 };

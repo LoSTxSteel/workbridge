@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { mfaSessionExpired, TRUST_COOKIE } from "@/lib/trust";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 
@@ -49,4 +50,10 @@ export async function needsMfa() {
   const supabase = await createClient();
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   return data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
+
+/** True when a two-step login has run out: 12 hours, or 14 days on a remembered device (see lib/trust). */
+export async function mfaExpired() {
+  const { data } = await (await createClient()).auth.getClaims();
+  return data ? mfaSessionExpired(data.claims as never, (await cookies()).get(TRUST_COOKIE)?.value) : false;
 }

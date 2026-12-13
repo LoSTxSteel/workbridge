@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { TRUST_COOKIE, TRUST_DAYS, trustValue } from "@/lib/trust";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { hashCode, makeBackupCodes } from "@/lib/backupCodes";
@@ -81,5 +83,9 @@ export async function verifyLoginCode(next: string, _: FormState, fd: FormData):
   if (!factor) redirect(safe(next));
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   if (error) return { error: "That code didn't work. Codes change every 30 seconds, so try the newest one." };
+  const jar = await cookies();
+  const { data: who } = await supabase.auth.getUser();
+  if (fd.get("remember") === "on" && who.user) jar.set(TRUST_COOKIE, trustValue(who.user.id), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: TRUST_DAYS * 86_400 });
+  else jar.delete(TRUST_COOKIE);
   redirect(safe(next));
 }

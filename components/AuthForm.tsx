@@ -22,7 +22,12 @@ export function AuthForm({
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      {fields.map((f) => (
+      {fields.map((f) => f.type === "checkbox" ? (
+        <label key={f.name} className="flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" name={f.name} className="mt-0.5 h-4 w-4 rounded border-slate-300" />
+          <span>{f.label}{f.hint && <span className="block text-xs text-slate-500">{f.hint}</span>}</span>
+        </label>
+      ) : (
         <div key={f.name}>
           <label htmlFor={f.name} className="block text-sm font-medium text-slate-700">
             {f.label}
