@@ -16,7 +16,7 @@ const DEFAULT_PRICES: Record<string, string> = {
   STRIPE_PRICE_STARTER_YEAR: "price_1UlENcRzT3vsaHG60TvINBhz",
   STRIPE_PRICE_PROFESSIONAL_MONTH: "price_1UlEMgRzT3vsaHG6gUPGFh39",
   STRIPE_PRICE_PROFESSIONAL_YEAR: "price_1UlEOoRzT3vsaHG61rqMPFXk",
-  STRIPE_PRICE_BUSINESS_MONTH: "price_1UlENFRzT3vsaHG6LE44EJ0v",
+  STRIPE_PRICE_BUSINESS_MONTH: "price_1UmDiVRzT3vsaHG6Z93Q3tis",
   STRIPE_PRICE_BUSINESS_YEAR: "price_1UlEPCRzT3vsaHG6FkrjMQ7R",
 };
 
@@ -25,8 +25,14 @@ export function priceId(plan: PlanKey, interval: Interval) {
   return process.env[name] ?? DEFAULT_PRICES[name] ?? null;
 }
 
+// Prices that were replaced but still have paying subscribers on them.
+const OLD_PRICES: Record<string, { plan: PlanKey; interval: Interval }> = {
+  price_1UlENFRzT3vsaHG6LE44EJ0v: { plan: "business", interval: "month" },
+};
+
 /** Which plan and interval a Stripe price belongs to. */
 export function planForPrice(price: string): { plan: PlanKey; interval: Interval } | null {
+  if (OLD_PRICES[price]) return OLD_PRICES[price];
   for (const plan of ["starter", "professional", "business"] as PlanKey[]) {
     for (const interval of ["month", "year"] as Interval[]) if (priceId(plan, interval) === price) return { plan, interval };
   }

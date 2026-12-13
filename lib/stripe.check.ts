@@ -29,3 +29,9 @@ assert.equal(billingState({ plan: "trial", billing_status: "trialing", trial_end
 assert.equal(billingState({ plan: "starter", billing_status: "active", trial_ends_at: null }, now2).hasDocuments, false, "starter has no invoices");
 assert.equal(billingState({ plan: "starter", billing_status: "comped", trial_ends_at: null }, now2).hasDocuments, true);
 console.log("stripe checks passed");
+
+// Business monthly price was replaced; old subscribers still map to Business.
+import { planForPrice as pfp } from "./stripe";
+assert.deepEqual(pfp("price_1UmDiVRzT3vsaHG6Z93Q3tis"), { plan: "business", interval: "month" });
+assert.deepEqual(pfp("price_1UlENFRzT3vsaHG6LE44EJ0v"), { plan: "business", interval: "month" });
+console.log("stripe price checks passed");
