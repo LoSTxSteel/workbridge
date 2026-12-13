@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
-import { verifyLoginCode } from "@/app/auth/mfa";
+import { redeemBackupCode, verifyLoginCode } from "@/app/auth/mfa";
 import { signOut } from "@/app/auth/actions";
 import { getCurrentMember, needsMfa } from "@/lib/supabase/server";
 
@@ -17,10 +17,15 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
         submitLabel="Continue"
         fields={[{ name: "code", label: "6-digit code", autoComplete: "one-time-code" }]}
       />
-      <form action={signOut} className="mt-6 text-center">
-        <button className="text-sm font-medium text-brand-600 hover:text-brand-500">Lost your phone? Log out</button>
+      <details className="mt-6 rounded-lg border border-slate-200 p-3">
+        <summary className="cursor-pointer text-sm font-medium text-brand-600">Lost your phone? Use a backup code</summary>
+        <p className="mb-3 mt-2 text-xs text-slate-500">You got 5 backup codes when you turned on two-step verification. Using one turns two-step verification off so you can get in. Set it up again straight after.</p>
+        <AuthForm action={redeemBackupCode} submitLabel="Use backup code" fields={[{ name: "backup", label: "Backup code", autoComplete: "off" }]} />
+      </details>
+      <form action={signOut} className="mt-4 text-center">
+        <button className="text-sm font-medium text-slate-500 hover:text-slate-700">Log out</button>
       </form>
-      <p className="mt-2 text-center text-xs text-slate-500">If you can&apos;t get a code, ask your business owner, or Worksbridge support, to reset it.</p>
+      <p className="mt-2 text-center text-xs text-slate-500">No backup codes either? Ask your business owner, or Worksbridge support, to reset it.</p>
     </>
   );
 }

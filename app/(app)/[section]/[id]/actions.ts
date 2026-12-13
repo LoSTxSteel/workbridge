@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
+import { inviteWait } from "@/lib/backupCodes";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
 
@@ -75,6 +76,10 @@ export async function inviteEmployee(employeeId: string, _: LoginState, fd: Form
   if (e.user_id) return { error: "They already have a login." };
   const admin = adminClient();
   if (!admin) return { error: "Invites aren't set up on the server yet." };
+  // One invite per person per 30 minutes. Kept in a server-only table so it can't be reset from the browser.
+  const { data: last } = await admin.from("invite_sends").select("sent_at").eq("employee_id", employeeId).maybeSingle();
+  const wait = inviteWait(last?.sent_at);
+  if (wait) return { error: `An invite was sent to them recently. You can send another in ${wait} minute${wait === 1 ? "" : "s"}.` };
   const { error } = await admin.auth.admin.inviteUserByEmail(e.email, {
     redirectTo: `${process.env.URL ?? `https://${(await headers()).get("host")}`}/auth/accept`,
     data: { full_name: e.full_name },
@@ -84,7 +89,8 @@ export async function inviteEmployee(employeeId: string, _: LoginState, fd: Form
     if (/rate limit/i.test(error.message)) return { error: "Too many emails sent in the last hour. Please try again later." };
     return { error: "Couldn't send the invite. Please check the email address." };
   }
-  return { ok: `Invite sent to ${e.email}. They click the link in the email and choose a password. If the link expires before they use it, just send another.` };
+  await admin.from("invite_sends").upsert({ employee_id: employeeId, sent_at: new Date().toISOString() });
+  return { ok: `Invite sent to ${e.email}. They click the link in the email and choose a password. If the link expires before they use it, you can send another after 30 minutes.` };
 }
 
 /** For a lost phone: clears the employee's 2FA so they can log in with just their password and set it up again. */

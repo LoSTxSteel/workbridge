@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
+import { hashCode, makeBackupCodes } from "@/lib/backupCodes";
 import type { FormState } from "./actions";
 
 const CODE = /^\d{6}$/;
@@ -19,14 +21,45 @@ export async function startTwoFactor(): Promise<{ factorId: string; qr: string; 
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }
 
-/** Step 2: the first code from the app proves it's set up. */
-export async function confirmTwoFactor(factorId: string, code: string): Promise<{ error?: string }> {
+/** Step 2: the first code from the app proves it's set up. Returns 5 one-use backup codes, shown once. */
+export async function confirmTwoFactor(factorId: string, code: string): Promise<{ error?: string; codes?: string[] }> {
   if (!CODE.test(code.trim())) return { error: "Enter the 6-digit code from your app." };
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
   if (error) return { error: "That code didn't work. Codes change every 30 seconds, so try the newest one." };
-  revalidatePath("/account");
-  return {};
+  const codes = await newBackupCodes();
+  return codes ? { codes } : {};
+}
+
+/** Replaces the user's backup codes. Only stores hashes; the plain codes are shown once. */
+async function newBackupCodes(): Promise<string[] | null> {
+  const admin = adminClient();
+  const { data } = await (await createClient()).auth.getUser();
+  if (!admin || !data.user) return null;
+  const codes = makeBackupCodes();
+  await admin.from("mfa_backup_codes").delete().eq("user_id", data.user.id);
+  const { error } = await admin.from("mfa_backup_codes").insert(codes.map((c) => ({ user_id: data.user.id, code_hash: hashCode(data.user.id, c) })));
+  return error ? null : codes;
+}
+
+/** Lost phone at login: a backup code removes 2FA so they can get in, then they set it up again. */
+export async function redeemBackupCode(_: FormState, fd: FormData): Promise<FormState> {
+  const code = String(fd.get("backup") ?? "");
+  if (code.replace(/[^a-z0-9]/gi, "").length !== 12) return { error: "Backup codes look like abcd-efgh-jkmn." };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const admin = adminClient();
+  if (!data.user || !admin) return { error: "Not available right now. Please contact support." };
+  const userId = data.user.id;
+  // Mark used and check in one step, so a code can only ever work once.
+  const { data: hit } = await admin.from("mfa_backup_codes").update({ used_at: new Date().toISOString() })
+    .eq("user_id", userId).eq("code_hash", hashCode(userId, code)).is("used_at", null).select("user_id");
+  if (!hit?.length) return { error: "That backup code didn't work, or it's already been used." };
+  const { data: f } = await admin.auth.admin.mfa.listFactors({ userId });
+  for (const x of f?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId, id: x.id });
+  await admin.from("mfa_backup_codes").delete().eq("user_id", userId);
+  await supabase.auth.refreshSession();
+  redirect("/account?backup=used");
 }
 
 /** Turn 2FA off. Only works in a session that already passed 2FA. */
