@@ -4,7 +4,7 @@ export const LEGAL = {
   company: "Worksbridge",
   number: "", // Companies House number, if registered as a limited company
   address: "", // registered office or business address
-  email: "kenneththesteel@outlook.com",
+  email: "support@worksbridge.co.uk",
   ico: "", // ICO registration number, once registered
   updated: "12 December 2026",
   refundDays: 14,
