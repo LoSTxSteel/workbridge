@@ -452,7 +452,7 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
   const item = "rounded-xl border border-slate-200 px-4 py-3 open:bg-slate-50/60";
   const summary = "cursor-pointer text-sm font-semibold text-slate-900";
   return (
-    <Card title="Add to this job" subtitle="Fill it in here. It's saved in the right place (Finances, Received invoices, Expenses or Machinery hire) and linked to this job." className="lg:col-span-3">
+    <Card title="Add to this job" subtitle="Fill it in here. It's saved in the right place (Finances, Received invoices or Expenses) and linked to this job." className="lg:col-span-3">
       <div className="space-y-2">
         {isAdmin(role) && !locked && (
           <details name="job-add" className={item}>
@@ -508,19 +508,6 @@ function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: st
               <label className={label}>Date<input name="date" type="date" required defaultValue={today()} className={input} /></label>
               <label className={label}>Who spent it<select name="employee_id" className={input}><option value="">—</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
               <label className={label}>Paid with<select name="paid_with" required className={input}>{optionsOf("expenses", "paid_with").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-            </JobAddForm>
-          </details>
-        )}
-        {!locked && (
-          <details name="job-add" className={item}>
-            <summary className={summary}>Machinery hire</summary>
-            <JobAddForm action={add("machinery")} submitLabel="Add hire">
-              <label className={label}>Machine<input name="machine" required maxLength={200} placeholder="e.g. 8T excavator" className={input} /></label>
-              <label className={label}>Hire company<input name="supplier" maxLength={200} className={input} /></label>
-              <label className={label}>Hire start<input name="start_date" type="date" required defaultValue={today()} className={input} /></label>
-              <label className={label}>Expected return<input name="expected_return" type="date" className={input} /></label>
-              <label className={label}>Hire rate (£)<input name="rate" inputMode="decimal" className={input} /></label>
-              <label className={label}>Rate is per<select name="rate_period" required className={input}><option value="day">Day</option><option value="week">Week</option></select></label>
             </JobAddForm>
           </details>
         )}

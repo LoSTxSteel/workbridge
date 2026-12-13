@@ -129,7 +129,7 @@ export async function removeKitInspection(kitId: string, inspectionId: string) {
   revalidatePath(`/kit/${kitId}`);
 }
 
-const JOB_ADD = ["finances", "received-invoices", "expenses", "machinery"];
+const JOB_ADD = ["finances", "received-invoices", "expenses"];
 
 /** "Add to this job" forms: saves into the right section (Finances, Received invoices, Expenses, Machinery hire)
  *  using that section's own field rules. The job is bound on the server, not taken from the form. */
