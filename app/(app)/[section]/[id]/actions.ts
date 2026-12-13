@@ -84,7 +84,7 @@ export async function inviteEmployee(employeeId: string, _: LoginState, fd: Form
     if (/rate limit/i.test(error.message)) return { error: "Too many emails sent in the last hour. Please try again later." };
     return { error: "Couldn't send the invite. Please check the email address." };
   }
-  return { ok: `Invite sent to ${e.email}. They click the link in the email and choose a password. The link expires after 24 hours; send another if needed.` };
+  return { ok: `Invite sent to ${e.email}. They click the link in the email and choose a password. If the link expires before they use it, just send another.` };
 }
 
 /** For a lost phone: clears the employee's 2FA so they can log in with just their password and set it up again. */

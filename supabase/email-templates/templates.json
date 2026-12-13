@@ -1,0 +1,32 @@
+[
+ {
+  "slug": "confirm-signup",
+  "name": "Confirm signup",
+  "subject": "Confirm your email for Worksbridge"
+ },
+ {
+  "slug": "invite-user",
+  "name": "Invite user",
+  "subject": "You've been invited to Worksbridge"
+ },
+ {
+  "slug": "magic-link",
+  "name": "Magic link",
+  "subject": "Your Worksbridge login link"
+ },
+ {
+  "slug": "change-email",
+  "name": "Change email address",
+  "subject": "Confirm your new email address"
+ },
+ {
+  "slug": "reset-password",
+  "name": "Reset password",
+  "subject": "Reset your Worksbridge password"
+ },
+ {
+  "slug": "reauthentication",
+  "name": "Reauthentication",
+  "subject": "Your Worksbridge confirmation code"
+ }
+]
