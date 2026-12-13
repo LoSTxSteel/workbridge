@@ -16,8 +16,8 @@ export async function SiteHeader() {
             <Link href="/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Go to dashboard</Link>
           ) : (
             <>
-              <Link href="/login" className="rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100">Log in</Link>
-              <Link href="/signup" className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Start free trial</Link>
+              <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100">Log in</Link>
+              <Link href="/signup" className="whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Start free trial</Link>
             </>
           )}
         </nav>
@@ -28,7 +28,7 @@ export async function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-card">
+    <footer className="border-t border-slate-200 bg-card pb-16 sm:pb-0">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm text-slate-500 sm:px-6">
         <span className="flex items-center gap-2"><Logo /> Worksbridge, for groundworks and trade businesses in the UK <span className="text-xs text-slate-400">{process.env.NEXT_PUBLIC_APP_VERSION}</span></span>
         <nav className="ml-auto flex gap-5" aria-label="Legal">
