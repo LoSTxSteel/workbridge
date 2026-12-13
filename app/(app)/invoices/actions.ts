@@ -5,9 +5,6 @@ import { redirect } from "next/navigation";
 import { parseLines, totals } from "@/lib/money";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
-import { formatMoney } from "@/lib/dates";
-import { documentPdf } from "@/lib/documentPdf";
-import { documentEmailHtml, EMAIL_RE, sendEmail } from "@/lib/email";
 
 export type DocState = { error?: string; ok?: string } | undefined;
 type Kind = "quote" | "invoice";
@@ -163,29 +160,3 @@ export async function recordPayment(id: string, _: DocState, fd: FormData): Prom
   return { ok: "Payment recorded and added to Finances." };
 }
 
-/** Emails the quote/invoice PDF to the customer. A draft becomes "sent" once it has gone. */
-export async function emailDocument(id: string, _: DocState, fd: FormData): Promise<DocState> {
-  const a = await admin();
-  if (!a || !isUuid(id)) return { error: "Only owners and admins can send this." };
-  const to = String(fd.get("to") ?? "").trim().toLowerCase();
-  if (!EMAIL_RE.test(to) || to.length > 254) return { error: "Enter one valid email address." };
-  const message = String(fd.get("message") ?? "").trim().slice(0, 2000);
-  const pdf = await documentPdf(a.supabase, id, a.businessId);
-  if (!pdf) return { error: "Not found." };
-  if (pdf.status === "void") return { error: "This has been voided, so it can't be sent." };
-  const name = pdf.business.name.replace(/[\r\n"<>]/g, "").slice(0, 80) || "Worksbridge";
-  const replyTo = pdf.business.email && EMAIL_RE.test(pdf.business.email) ? pdf.business.email : null;
-  const sent = await sendEmail({
-    from: `${name} <documents@worksbridge.co.uk>`,
-    to,
-    replyTo,
-    subject: `${pdf.kind === "quote" ? "Quote" : "Invoice"} ${pdf.number} from ${name}`,
-    html: documentEmailHtml({ business: name, kind: pdf.kind, number: pdf.number, amount: formatMoney(pdf.kind === "invoice" && pdf.status === "sent" ? pdf.balance : pdf.total), dueDate: pdf.dueDate, message, replyTo }),
-    attachments: [{ filename: pdf.filename, content: pdf.bytes }],
-  });
-  if (sent.error) return sent;
-  await a.supabase.from("documents").update({ emailed_at: new Date().toISOString(), emailed_to: to, ...(pdf.status === "draft" ? { status: "sent" } : {}) }).eq("id", id);
-  revalidatePath(`/invoices/${id}`);
-  revalidatePath("/invoices");
-  return { ok: `Sent to ${to}.${pdf.status === "draft" ? " It's now marked as sent." : ""}` };
-}

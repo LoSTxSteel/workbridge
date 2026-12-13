@@ -1,98 +1,199 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { isoDay, onDay, shift, weekStart } from "@/lib/calendar";
+import { isoDay, monthWeeks, onDay, shift, weekBars, weekStart } from "@/lib/calendar";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 type Job = {
-  id: string; name: string; status: string; start_date: string | null; due_date: string | null; site_address: string | null;
+  id: string; name: string; status: string; start_date: string | null; due_date: string | null;
   job_assignments: { employee: { full_name: string } | null }[];
   job_vehicles: { off_job_on: string | null; vehicle: { registration: string } | null; hire: { machine: string } | null }[];
 };
 type Due = { source_key: string; category: string; title: string; href: string; due_date: string };
+type Person = { id: string; full_name: string; job_assignments: { job_id: string }[] };
+type View = "month" | "week" | "team";
 
-const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const nice = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const OPEN = ["planned", "in_progress", "on_hold"];
+const BAR: Record<string, string> = {
+  in_progress: "bg-brand-600 text-white",
+  planned: "bg-sky-100 text-sky-900 ring-1 ring-inset ring-sky-300",
+  on_hold: "bg-amber-100 text-amber-900 ring-1 ring-inset ring-amber-300",
+};
+const MAX_LANES = 3; // month cells stay readable; the rest is one click away in Week view
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", o);
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string }> }) {
   const me = await getCurrentMember();
   if (!me?.member || me.member.role === "employee") notFound();
-  const start = weekStart((await searchParams).week);
-  const end = shift(start, 6);
+  const sp = await searchParams;
+  const view: View = sp.view === "week" || sp.view === "team" ? sp.view : "month";
   const today = isoDay(new Date());
-  const days = Array.from({ length: 7 }, (_, i) => shift(start, i));
+  const anchor = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
+  const weeks = view === "month" ? monthWeeks(anchor) : [weekStart(anchor)];
+  const from = weeks[0];
+  const to = shift(weeks[weeks.length - 1], 6);
+  const month = anchor.slice(0, 7);
 
   const supabase = await createClient();
-  const [jobsQ, dueQ, unschedQ] = await Promise.all([
+  const [jobsQ, dueQ, peopleQ, unschedQ] = await Promise.all([
     supabase.from("jobs")
-      .select("id, name, status, start_date, due_date, site_address, job_assignments(employee:employees(full_name)), job_vehicles(off_job_on, vehicle:vehicles(registration), hire:hires(machine))")
-      .eq("archived", false).in("status", ["planned", "in_progress", "on_hold"])
-      .lte("start_date", end).or(`due_date.gte.${start},due_date.is.null`).order("start_date").limit(300),
-    supabase.from("due_items").select("source_key, category, title, href, due_date").gte("due_date", start).lte("due_date", end).order("due_date").limit(300),
-    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("archived", false).in("status", ["planned", "in_progress", "on_hold"]).is("start_date", null),
+      .select("id, name, status, start_date, due_date, job_assignments(employee:employees(full_name)), job_vehicles(off_job_on, vehicle:vehicles(registration), hire:hires(machine))")
+      .eq("archived", false).in("status", OPEN).lte("start_date", to).or(`due_date.gte.${from},due_date.is.null`).order("start_date").limit(500),
+    view === "team" ? Promise.resolve({ data: [] }) : supabase.from("due_items").select("source_key, category, title, href, due_date").gte("due_date", from).lte("due_date", to).order("due_date").limit(500),
+    view === "team" ? supabase.from("employees").select("id, full_name, job_assignments(job_id)").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
+    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("archived", false).in("status", OPEN).is("start_date", null),
   ]);
   const jobs = (jobsQ.data ?? []) as unknown as Job[];
   const due = (dueQ.data ?? []) as Due[];
+  const people = (peopleQ.data ?? []) as unknown as Person[];
   const unscheduled = unschedQ.count ?? 0;
-  const nav = "inline-flex items-center gap-1 rounded-full border border-slate-300 bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50";
+
+  const step = view === "month" ? (n: number) => { const d = new Date(`${month}-01T00:00:00`); d.setMonth(d.getMonth() + n); return isoDay(d); } : (n: number) => shift(weeks[0], 7 * n);
+  const title = view === "month" ? fmt(anchor, { month: "long", year: "numeric" }) : `${fmt(from, { day: "numeric", month: "short" })} – ${fmt(to, { day: "numeric", month: "short", year: "numeric" })}`;
+  const href = (v: View, d: string) => `/calendar?view=${v}&date=${d}`;
+  const pill = "rounded-full px-3 py-1.5 text-sm font-medium";
+  const btn = "inline-flex h-9 items-center justify-center rounded-full border border-slate-300 bg-card px-3 text-sm font-medium text-slate-700 hover:bg-slate-50";
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Calendar</h1>
-          <p className="text-sm text-slate-500">Week of {nice(start)} to {nice(end)}: jobs on site, who and what is on them, and what&apos;s due.</p>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
         </div>
-        <div className="flex gap-2">
-          <Link href={`/calendar?week=${shift(start, -7)}`} className={nav} aria-label="Previous week"><ChevronLeft className="h-4 w-4" aria-hidden />Prev</Link>
-          <Link href="/calendar" className={nav}>This week</Link>
-          <Link href={`/calendar?week=${shift(start, 7)}`} className={nav} aria-label="Next week">Next<ChevronRight className="h-4 w-4" aria-hidden /></Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Calendar view" className="flex rounded-full bg-slate-100 p-1">
+            {(["month", "week", "team"] as View[]).map((v) => (
+              <Link key={v} href={href(v, anchor)} aria-current={v === view ? "page" : undefined} className={`${pill} ${v === view ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>
+                {v[0].toUpperCase() + v.slice(1)}
+              </Link>
+            ))}
+          </nav>
+          <Link href={href(view, step(-1))} className={btn} aria-label={`Previous ${view === "month" ? "month" : "week"}`}><ChevronLeft className="h-4 w-4" aria-hidden /></Link>
+          <Link href={href(view, today)} className={btn}>Today</Link>
+          <Link href={href(view, step(1))} className={btn} aria-label={`Next ${view === "month" ? "month" : "week"}`}><ChevronRight className="h-4 w-4" aria-hidden /></Link>
         </div>
       </div>
 
-      {unscheduled > 0 && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          {unscheduled} open job{unscheduled === 1 ? " has" : "s have"} no start date, so {unscheduled === 1 ? "it isn't" : "they aren't"} on the calendar. Add a start date on the <Link href="/jobs" className="font-semibold underline">job</Link> to plan it.
-        </p>
-      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-brand-600" />In progress</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-sky-200 ring-1 ring-sky-300" />Planned</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-amber-100 ring-1 ring-amber-300" />On hold</span>
+        {view !== "team" && <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500" />Something due</span>}
+        {unscheduled > 0 && <Link href="/jobs" className="font-medium text-amber-700 underline">{unscheduled} open job{unscheduled === 1 ? "" : "s"} with no start date</Link>}
+      </div>
 
-      <div className="grid gap-3 md:grid-cols-7">
-        {days.map((day, i) => {
-          const dayJobs = jobs.filter((j) => onDay(j, day));
-          const dayDue = due.filter((d) => d.due_date === day);
-          const isToday = day === today;
-          return (
-            <section key={day} aria-label={`${DAY_NAMES[i]} ${nice(day)}`} className={`min-h-28 rounded-2xl border bg-card p-3 ${isToday ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200"}`}>
-              <h2 className={`mb-2 text-sm font-semibold ${isToday ? "text-brand-600" : "text-slate-900"}`}>{DAY_NAMES[i]} {nice(day)}{isToday && " · Today"}</h2>
-              <ul className="space-y-2">
-                {dayJobs.map((j) => {
-                  const team = j.job_assignments.flatMap((a) => (a.employee ? [a.employee.full_name] : []));
-                  const kit = j.job_vehicles.filter((v) => !v.off_job_on).flatMap((v) => (v.vehicle ? [v.vehicle.registration] : v.hire ? [v.hire.machine] : []));
-                  return (
-                    <li key={j.id}>
-                      <Link href={`/jobs/${j.id}`} className="block rounded-lg bg-mint px-2.5 py-2 text-xs hover:ring-1 hover:ring-brand-500">
-                        <span className="block text-sm font-semibold text-slate-900">{j.name}</span>
-                        {j.status === "on_hold" && <span className="block font-medium text-amber-700">On hold</span>}
-                        {team.length > 0 && <span className="block text-slate-700">{team.join(", ")}</span>}
-                        {kit.length > 0 && <span className="block text-slate-500">{kit.join(", ")}</span>}
+      {view === "team" ? (
+        <TeamGrid days={Array.from({ length: 7 }, (_, i) => shift(from, i))} people={people} jobs={jobs} today={today} />
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-card">
+          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+            {DAYS.map((d) => <div key={d} className="px-2 py-2">{d}</div>)}
+          </div>
+          {weeks.map((monday) => {
+            const days = Array.from({ length: 7 }, (_, i) => shift(monday, i));
+            const bars = weekBars(jobs, monday);
+            const shown = view === "month" ? bars.filter((b) => b.lane < MAX_LANES) : bars;
+            const lanes = Math.max(view === "month" ? 1 : 2, ...shown.map((b) => b.lane + 1));
+            return (
+              <div key={monday} className="relative border-b border-slate-100 last:border-b-0">
+                {/* day cells: numbers, due dots and (week view) the due list */}
+                <div className="grid grid-cols-7">
+                  {days.map((day) => {
+                    const dayDue = due.filter((d) => d.due_date === day);
+                    const hidden = view === "month" ? bars.filter((b) => b.lane >= MAX_LANES && onDay(b.item, day)).length : 0;
+                    const outside = view === "month" && !day.startsWith(month);
+                    return (
+                      <div key={day} className={`border-r border-slate-100 px-1.5 pb-1 pt-1.5 last:border-r-0 ${outside ? "bg-slate-50/70" : ""} ${view === "week" ? "min-h-64" : "min-h-28"}`}>
+                        <div className="flex items-center justify-between gap-1">
+                          <Link href={href("week", day)} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold ${day === today ? "bg-brand-600 text-white" : outside ? "text-slate-400" : "text-slate-700 hover:bg-slate-100"}`}>
+                            {view === "week" ? fmt(day, { day: "numeric", month: "short" }) : Number(day.slice(8))}
+                          </Link>
+                          {view === "month" && dayDue.length > 0 && (
+                            <Link href={href("week", day)} className="flex items-center gap-1 text-[11px] font-medium text-red-600" title={dayDue.map((d) => d.title).join("\n")}>
+                              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />{dayDue.length}
+                            </Link>
+                          )}
+                        </div>
+                        <div style={{ height: `${lanes * 1.75}rem` }} aria-hidden />
+                        {hidden > 0 && <Link href={href("week", day)} className="block text-[11px] font-medium text-slate-500 hover:text-slate-900">+{hidden} more</Link>}
+                        {view === "week" && (
+                          <ul className="mt-1 space-y-1">
+                            {dayDue.map((d) => (
+                              <li key={d.source_key}>
+                                <Link href={d.href} className="block rounded-md border-l-2 border-red-500 bg-red-50 px-1.5 py-1 text-[11px] leading-tight text-slate-800 hover:bg-red-100">
+                                  {d.title}<span className="block text-slate-500">{d.category}</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {/* job bars laid over the cells, spanning their days */}
+                <div className="pointer-events-none absolute inset-x-0 top-8 grid grid-cols-7 gap-y-1 px-0.5" style={{ gridAutoRows: "1.5rem" }}>
+                  {shown.map((b) => {
+                    const team = b.item.job_assignments.flatMap((a) => (a.employee ? [a.employee.full_name.split(" ")[0]] : []));
+                    return (
+                      <Link
+                        key={`${b.item.id}-${monday}`}
+                        href={`/jobs/${b.item.id}`}
+                        style={{ gridColumn: `${b.from + 1} / ${b.to + 2}`, gridRow: b.lane + 1 }}
+                        className={`pointer-events-auto mx-0.5 flex items-center truncate px-2 text-xs font-semibold shadow-sm hover:brightness-95 ${BAR[b.item.status] ?? BAR.planned} ${b.continued ? "rounded-l-none" : "rounded-l-md"} ${b.continues ? "rounded-r-none" : "rounded-r-md"}`}
+                        title={[b.item.name, team.length ? `Team: ${team.join(", ")}` : ""].filter(Boolean).join("\n")}
+                      >
+                        {b.continued && "‹ "}{b.item.name}{view === "week" && team.length > 0 && <span className="ml-1.5 font-normal opacity-80">· {team.join(", ")}</span>}
                       </Link>
-                    </li>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-xs text-slate-500">Jobs run from their start date to their expected completion. Click a day to see that week in detail, or a job to open it.</p>
+    </div>
+  );
+}
+
+function TeamGrid({ days, people, jobs, today }: { days: string[]; people: Person[]; jobs: Job[]; today: string }) {
+  const byId = new Map(jobs.map((j) => [j.id, j]));
+  if (people.length === 0) return <p className="rounded-2xl border border-slate-200 bg-card p-6 text-sm text-slate-600">Add employees and put them on jobs to see who&apos;s where.</p>;
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-card">
+      <table className="w-full min-w-[720px] table-fixed text-left text-xs">
+        <thead className="bg-slate-50 text-slate-500">
+          <tr>
+            <th className="w-36 px-3 py-2 font-semibold">Person</th>
+            {days.map((d, i) => (
+              <th key={d} className={`px-2 py-2 font-semibold ${d === today ? "text-brand-600" : ""}`}>{DAYS[i]} {Number(d.slice(8))}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {people.map((p) => {
+            const theirs = p.job_assignments.flatMap((a) => (byId.has(a.job_id) ? [byId.get(a.job_id)!] : []));
+            return (
+              <tr key={p.id}>
+                <th scope="row" className="truncate px-3 py-2 text-sm font-medium text-slate-900">{p.full_name}</th>
+                {days.map((d) => {
+                  const on = theirs.filter((j) => onDay(j, d));
+                  return (
+                    <td key={d} className={`px-1 py-1.5 align-top ${d === today ? "bg-mint/50" : ""}`}>
+                      {on.length === 0 ? <span className="block px-1 text-slate-300">Free</span> : on.map((j) => (
+                        <Link key={j.id} href={`/jobs/${j.id}`} className={`mb-1 block truncate rounded-md px-1.5 py-1 font-semibold ${BAR[j.status] ?? BAR.planned}`}>{j.name}</Link>
+                      ))}
+                    </td>
                   );
                 })}
-                {dayDue.map((d) => (
-                  <li key={d.source_key}>
-                    <Link href={d.href} className="block rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 hover:border-amber-400">
-                      <span className="font-medium">{d.title}</span> <span className="text-amber-700">· {d.category}</span>
-                    </Link>
-                  </li>
-                ))}
-                {dayJobs.length === 0 && dayDue.length === 0 && <li className="text-xs text-slate-400">Nothing booked</li>}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-      <p className="text-xs text-slate-500">Jobs show from their start date to their expected completion date. Green = job on site, amber = something due that day.</p>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

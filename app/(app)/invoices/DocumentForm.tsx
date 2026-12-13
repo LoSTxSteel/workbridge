@@ -145,24 +145,3 @@ export function PaymentForm({ action, balance }: { action: (s: DocState, fd: For
   );
 }
 
-export function EmailForm({ action, to, kind }: { action: (s: DocState, fd: FormData) => Promise<DocState>; to: string; kind: string }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
-  return (
-    <form action={formAction} className="grid gap-3">
-      <label className="text-sm font-medium text-slate-700">
-        Send to
-        <input name="to" type="email" required defaultValue={to} placeholder="customer@example.co.uk" className={field} />
-      </label>
-      <label className="text-sm font-medium text-slate-700">
-        Message <span className="font-normal text-slate-500">(optional)</span>
-        <textarea name="message" rows={3} maxLength={2000} placeholder={`e.g. Hi Sam, here's the ${kind} for the driveway. Thanks.`} className={field} />
-      </label>
-      <div>
-        <button disabled={pending} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Sending…" : `Email ${kind}`}</button>
-        <p className="mt-2 text-xs text-slate-500">The PDF is attached. Replies go to your business email from Settings.</p>
-      </div>
-      {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
-    </form>
-  );
-}

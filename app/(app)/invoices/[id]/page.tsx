@@ -7,8 +7,8 @@ import { formatDate, formatPence } from "@/lib/dates";
 import { totals } from "@/lib/money";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
-import { deleteDraft, emailDocument, quoteToInvoice, quoteToJob, recordPayment, setStatus, updateDraft } from "../actions";
-import { DocumentForm, EmailForm, PaymentForm } from "../DocumentForm";
+import { deleteDraft, quoteToInvoice, quoteToJob, recordPayment, setStatus, updateDraft } from "../actions";
+import { DocumentForm, PaymentForm } from "../DocumentForm";
 import { pickLists, STATUS_TONE } from "../data";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -25,7 +25,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (!isUuid(id) || (role !== "owner" && role !== "admin")) notFound();
   const supabase = await createClient();
   const [docQ, linesQ, payQ, totalsQ] = await Promise.all([
-    supabase.from("documents").select("*, customer:customers(company_name, email), job:jobs(id, name)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate").eq("document_id", id).order("position"),
     supabase.from("document_payments").select("id, amount, paid_on, method").eq("document_id", id).order("paid_on"),
     supabase.from("document_totals").select("paid, balance").eq("id", id).maybeSingle(),
@@ -66,12 +66,6 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           {isQuote && doc.status !== "void" && doc.status !== "declined" && <form action={quoteToInvoice.bind(null, id)}><SubmitButton className={secondary}>Create invoice</SubmitButton></form>}
         </div>
       </div>
-
-      {doc.status !== "void" && (
-        <Card title={`Email this ${doc.kind}`} subtitle={doc.emailed_at ? `Last emailed to ${doc.emailed_to} on ${formatDate(new Date(doc.emailed_at))}` : `Sends the PDF to your customer${draft ? " and marks it as sent" : ""}`}>
-          <EmailForm action={emailDocument.bind(null, id)} to={doc.emailed_to ?? doc.customer?.email ?? ""} kind={doc.kind} />
-        </Card>
-      )}
 
       {!draft && (
         <Card title={isQuote ? "Quote" : "Invoice"} subtitle={`${formatDate(toDate(doc.issue_date))}${doc.due_date ? ` · ${isQuote ? "valid until" : "due"} ${formatDate(toDate(doc.due_date))}` : ""}`}>
