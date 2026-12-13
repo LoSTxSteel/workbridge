@@ -78,7 +78,6 @@ export const RESOURCES = {
       { name: "start_date", label: "Start date", type: "date", list: true },
       { name: "due_date", label: "Expected completion", type: "date", list: true },
       { name: "completed_date", label: "Actual completion", type: "date" },
-      { name: "team_can_see", label: "Show on the whole team's calendar", type: "checkbox", hint: "Everyone with a login sees this job's name and dates on their calendar. Otherwise only people on the job see it." },
       { name: "customer_paid_on", label: "Customer paid on", type: "date", hint: "Set by the \"Mark customer paid\" button. Clear it if the payment didn't go through." },
       { name: "value", label: "Agreed job value (£)", type: "money", list: true },
       { name: "description", label: "Job description", type: "textarea" },

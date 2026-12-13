@@ -43,7 +43,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   const supabase = await createClient();
   const [jobsQ, dueQ, peopleQ, unschedQ, leaveQ] = await Promise.all([
-    // Team members: their own jobs plus ones a manager shared with the team (names and dates only), and their own ticket expiries.
+    // Team members: only jobs they work on (names and dates only), and their own ticket expiries.
     !staff ? supabase.from("team_calendar_jobs").select("id, name, status, start_date, due_date").in("status", OPEN).lte("start_date", to).or(`due_date.gte.${from},due_date.is.null`).limit(500) :
     supabase.from("jobs")
       .select("id, name, status, start_date, due_date, job_assignments(employee:employees(full_name)), job_vehicles(off_job_on, vehicle:vehicles(registration), hire:hires(machine))")
