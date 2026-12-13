@@ -19,10 +19,10 @@ const WEEK = [
 
 const FEATURES = [
   { icon: HardHat, title: "Your team and their tickets", body: "CSCS, CPCS, NPORS and first aid on each person, with a warning before anything expires. Staff log in and see only their jobs." },
-  { icon: Tractor, title: "Plant hire and vans", body: "Know what's on hire, what it's costing per day and when it's due back. MOT, insurance and tax dates for every vehicle." },
-  { icon: FileText, title: "Quotes, invoices and job profit", body: "Turn a quote into a job and an invoice. See what each job has cost against what it's worth, before it's too late." },
+  { icon: Tractor, title: "Plant hire and vans", body: "Know what's on hire, what it costs on each job and when it's due back. Off-hire several machines at once. MOT, insurance and tax dates for every vehicle." },
+  { icon: FileText, title: "Quotes, invoices and job profit", body: "Turn an accepted quote into an invoice in one click. Add costs, payments and supplier invoices on the job page and watch its profit as you go." },
   { icon: Landmark, title: "CIS and reverse charge, done right", body: "Worksbridge works out what to hold back from each subcontractor and adds up your monthly return. Reverse charge VAT on invoices with one tick." },
-  { icon: CalendarClock, title: "Nothing slips", body: "Insurance renewals, inspections, overdue invoices and returns in one list, with reminders before they're due." },
+  { icon: CalendarClock, title: "Nothing slips", body: "Insurance renewals, harness and lifting gear inspections, bills to pay and hire returns in one list, with reminders before they're due." },
   { icon: Upload, title: "Bring your data with you", body: "Paste from Excel or upload exports from Sage, Xero or QuickBooks. You see a preview before anything is saved." },
 ];
 
