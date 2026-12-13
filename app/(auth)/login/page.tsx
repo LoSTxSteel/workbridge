@@ -7,11 +7,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, deleted } = await searchParams;
   return (
     <>
-      <Link href="/employee-login" className="mb-6 flex items-center justify-center gap-2 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-        <HardHat className="h-4 w-4" aria-hidden /> I&apos;m an employee: go to employee login
-      </Link>
-      <h1 className="text-xl font-semibold text-slate-900">Business login</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">Welcome back.</p>
+      <h1 className="text-xl font-semibold text-slate-900">Log in</h1>
+      <p className="mb-6 mt-1 text-sm text-slate-500">For business owners and their teams.</p>
       {deleted && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your business and all its data have been deleted.</p>}
       {error === "link" && (
         <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-600/20">
@@ -29,6 +26,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="mt-6 flex justify-between text-sm">
         <Link href="/forgot-password" className="font-medium text-brand-600 hover:text-brand-500">Forgot password?</Link>
         <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-500">Create an account</Link>
+      </div>
+      <div className="mt-6 flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+        <HardHat className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+        <p>
+          <strong className="text-slate-900">Working for a business on Worksbridge?</strong> Log in here with the email your employer used. First time? Open the invite email they sent and click the link to choose your password.
+        </p>
       </div>
     </>
   );
