@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CalendarClock, Check, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
+import { PriceCompare } from "@/components/PriceCompare";
 import { SiteFooter, SiteHeader } from "@/components/Site";
 import { money, PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = {
-  title: "Worksbridge: run your groundworks business from one place",
-  description: "Jobs, quotes and invoices, plant hire, vehicles, staff tickets and CIS for UK groundworks and trade businesses. 14-day free trial.",
+  title: "Worksbridge: job, plant and money software for small groundworks and trade firms",
+  description: "Know what every job made. Jobs, plant hire, staff tickets, invoices and CIS for small UK groundworks and trade firms, from £14.99 a month for the whole business. 14-day free trial, no card.",
 };
 
 // What a real Monday looks like in Worksbridge: the hero shows the product's job, not a slogan.
@@ -26,13 +27,26 @@ const FEATURES = [
   { icon: Upload, title: "Bring your data with you", body: "Paste from Excel or upload exports from Sage, Xero or QuickBooks. You see a preview before anything is saved." },
 ];
 
+// The owners' own words (from talking to small firms), each with what changes.
+const PAINS = [
+  ["\u201cI don't know if a job made money until the accountant tells me, months later.\u201d", "Every job shows its value, costs and profit as you go."],
+  ["\u201cForgot to off-hire the digger. Paid for two extra weeks.\u201d", "Hire returns remind you, and each machine is costed by the day."],
+  ["\u201cA lad's card ran out and we got turned away from site.\u201d", "Tickets and training warn you before they expire."],
+  ["\u201cChasing who owes me, and who I owe, takes my Sunday.\u201d", "Unpaid invoices and bills to pay sit in one list with due dates."],
+  ["\u201cThe CIS return stresses me out every month.\u201d", "Deductions are worked out as you pay, and the month adds itself up."],
+  ["\u201cEverything's in texts, paper, spreadsheets and my head.\u201d", "One place for jobs, people, plant and money, on your phone."],
+];
+
 const FAQ = [
   ["Do I need a card to try it?", `No. You get ${TRIAL_DAYS} days with everything switched on. Choose a plan when you're ready, or simply stop.`],
   ["Can my lads see what jobs are worth?", "No. Employees only see the jobs they're on: site, dates and what's involved. Prices, invoices and money are for owners and admins only, and that's enforced by the database, not just hidden on screen."],
   ["We use Sage or Xero for the books. Does this replace it?", "No. Worksbridge runs the jobs, people, plant and paperwork. Your accountant still does the books, and you can download everything as spreadsheets for them, including your monthly CIS figures."],
   ["How do I get my existing customers and staff in?", "Copy them out of Excel and paste them in, or upload an export from Sage, Xero or QuickBooks. You see a preview first, and running the same file twice won't make duplicates."],
   ["Is my data safe?", "Every business's records are kept apart and checked on every request. Logins can use a code from your phone as a second step, and every change is recorded behind the scenes."],
-  ["Can I cancel?", "Yes, any time, from your billing page. You can download all your data before you go."],
+  ["Will it work on my phone?", "Yes. Worksbridge runs in your phone's web browser, so there's nothing to install. Tip: use \"Add to Home Screen\" and it opens like an app."],
+  ["Is there a contract?", "No contract and no setup fee. Pay monthly, or yearly to get 2 months free. Cancel any time from your billing page and download all your data before you go."],
+  ["Is it only for groundworkers?", "It's built around groundworks (plant hire, CIS, tickets, job profit), and it suits most small trade firms with a crew: civils, drainage, landscaping, building and more."],
+  ["Is it just me if I get stuck?", "No. Press the Help button to chat with us, or email support@worksbridge.co.uk. If moving your spreadsheets over is a pain, send them to us and we'll help."],
 ];
 
 export default function HomePage() {
@@ -42,15 +56,18 @@ export default function HomePage() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div>
-            <h1 className="max-w-[15ch] text-[2.6rem] font-extrabold leading-[1.04] tracking-tight text-slate-900 sm:text-6xl">Run your groundworks business from one place</h1>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-sm font-semibold text-brand-600">Built for small firms of 1 to 20 people</p>
+            <h1 className="max-w-[16ch] text-[2.6rem] font-extrabold leading-[1.04] tracking-tight text-slate-900 sm:text-6xl">Know what every job made. Before the accountant does.</h1>
             <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-slate-600">
-              Jobs, plant hire, staff tickets, invoices and CIS, without the spreadsheets and the paper diary. Built for UK groundworkers and trades.
+              Jobs, plant hire, staff tickets, invoices and CIS in one simple app for small UK groundworks and trade firms. One price for the whole business, not per person.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="rounded-full bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
               <Link href="/pricing" className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">See prices</Link>
             </div>
-            <p className="mt-3 text-sm text-slate-500">No card needed. From £{money(PLANS.starter.monthly)} a month after that.</p>
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+              {["No card needed", "No contract", "Cancel any time", `From £${money(PLANS.starter.monthly)} a month`].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-brand-600" aria-hidden />{t}</li>)}
+            </ul>
           </div>
 
           <figure className="overflow-hidden rounded-3xl border border-slate-200 bg-card">
@@ -73,6 +90,19 @@ export default function HomePage() {
           </figure>
         </section>
 
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Sound familiar?</h2>
+          <p className="mt-2 max-w-[60ch] text-lg text-slate-600">What small firm owners told us, and what changes with Worksbridge.</p>
+          <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {PAINS.map(([pain, fix]) => (
+              <li key={pain} className="rounded-3xl border border-slate-200 p-6">
+                <p className="text-lg font-semibold leading-snug text-slate-900">{pain}</p>
+                <p className="mt-3 flex gap-2 leading-relaxed text-slate-600"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{fix}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="bg-slate-100">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <h2 className="max-w-[30ch] text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Everything a small contractor keeps in their head, written down</h2>
@@ -93,7 +123,7 @@ export default function HomePage() {
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
               ["Sign up", "Tell us your business name. We check every new account before it goes live, to keep out fake businesses."],
-              ["Bring your lists across", "Paste your customers, staff, vans and plant from Excel, or upload an export from your accounts software."],
+              ["Bring your lists across", "Paste your customers, staff, vans and plant from Excel, or upload an export from your accounts software. Stuck? Send it to us and we'll help."],
               ["Invite your team", "Each person gets an email, picks their own password and sees only what you allow."],
             ].map(([t, d], i) => (
               <li key={t} className="rounded-3xl border border-slate-200 p-6">
@@ -111,6 +141,8 @@ export default function HomePage() {
               <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">One price per business, not per person</h2>
               <Link href="/pricing" className="font-semibold text-brand-600 hover:text-brand-500">Compare plans in full</Link>
             </div>
+            <p className="mt-2 max-w-[62ch] text-lg text-slate-600">Most job apps charge for every person who logs in, so the bill grows with your crew. Worksbridge doesn&apos;t.</p>
+            <div className="mt-8"><PriceCompare /></div>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {(Object.keys(PLANS) as PlanKey[]).map((k) => (
                 <div key={k} className={`rounded-3xl border bg-card p-7 ${k === "professional" ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"}`}>
