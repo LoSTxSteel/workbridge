@@ -104,7 +104,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap gap-3">
         {[["transactions", "All transactions"], ["jobs", "Profit by job"]] .map(([type, label]) => (
           <a key={type} href={`/reports/export?type=${type}&${q}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <Download className="h-4 w-4" aria-hidden /> {label} (CSV)
+            <Download className="h-4 w-4" aria-hidden /> {label} (Excel)
           </a>
         ))}
       </div>

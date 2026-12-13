@@ -5,7 +5,8 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 export type SettingsState = { error?: string; ok?: string } | undefined;
 
-const LIMITS: Record<string, number> = { name: 120, address: 500, phone: 50, email: 200, vat_number: 30, company_number: 30, bank_details: 500 };
+// The business name isn't here: only Worksbridge support can change it (the database enforces this too).
+const LIMITS: Record<string, number> = { address: 500, phone: 50, email: 200, vat_number: 30, company_number: 30, bank_details: 500 };
 
 export async function saveBusiness(_: SettingsState, fd: FormData): Promise<SettingsState> {
   const me = await getCurrentMember();
@@ -17,7 +18,6 @@ export async function saveBusiness(_: SettingsState, fd: FormData): Promise<Sett
     if (v.length > max) return { error: `${key.replace("_", " ")} is too long.` };
     row[key] = v || null;
   }
-  if (!row.name || String(row.name).length < 2) return { error: "Please enter your business name." };
   if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(row.email))) return { error: "Please enter a valid email address." };
   const terms = Number(fd.get("payment_terms_days"));
   if (!Number.isInteger(terms) || terms < 0 || terms > 365) return { error: "Payment terms must be between 0 and 365 days." };
