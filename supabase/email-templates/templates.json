@@ -28,5 +28,47 @@
   "slug": "reauthentication",
   "name": "Reauthentication",
   "subject": "Your Worksbridge confirmation code"
+ },
+ {
+  "slug": "password-changed",
+  "name": "Password changed",
+  "subject": "Your Worksbridge password was changed",
+  "kind": "security"
+ },
+ {
+  "slug": "email-changed",
+  "name": "Email address changed",
+  "subject": "Your Worksbridge login email was changed",
+  "kind": "security"
+ },
+ {
+  "slug": "phone-changed",
+  "name": "Phone number changed",
+  "subject": "Your Worksbridge phone number was changed",
+  "kind": "security"
+ },
+ {
+  "slug": "identity-linked",
+  "name": "Sign-in method linked",
+  "subject": "A new way to log in was added to your Worksbridge account",
+  "kind": "security"
+ },
+ {
+  "slug": "identity-unlinked",
+  "name": "Sign-in method removed",
+  "subject": "A way to log in was removed from your Worksbridge account",
+  "kind": "security"
+ },
+ {
+  "slug": "mfa-added",
+  "name": "MFA method added",
+  "subject": "Two-step verification is now on for your Worksbridge account",
+  "kind": "security"
+ },
+ {
+  "slug": "mfa-removed",
+  "name": "MFA method removed",
+  "subject": "Two-step verification was turned off on your Worksbridge account",
+  "kind": "security"
  }
 ]
