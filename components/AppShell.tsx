@@ -21,7 +21,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 
   const items = NAV.filter((n) => n.roles.includes(user.role));
   // Phone tab bar: the pages people use most on site, plus "More" for the full menu.
-  const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/calendar", "/leave", "/expenses", "/customers", "/account"];
+  const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/calendar", "/leave", "/expenses", "/reminders", "/customers", "/account"];
   const tabs = TAB_ORDER.flatMap((h) => items.filter((n) => n.href === h)).slice(0, 4);
   const groups = [...new Set(items.map((n) => n.group))];
   const sidebar = (

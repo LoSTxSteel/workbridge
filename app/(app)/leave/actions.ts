@@ -36,7 +36,7 @@ export async function requestLeave(_: LeaveState, fd: FormData): Promise<LeaveSt
   });
   if (error) return { error: error.code === "23514" ? "Leave can be up to a year at a time." : "Couldn't send the request. Please try again." };
   done();
-  return { ok: staff ? "Leave added and approved." : "Request sent. Your manager will approve or decline it." };
+  return { ok: staff ? "Leave added and approved." : "Applied. It isn't booked until a manager approves it. You'll see the answer here." };
 }
 
 /** Owners, admins and managers only (the database checks). */

@@ -1,5 +1,5 @@
+import { EmployeeHome } from "@/components/EmployeeHome";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ActiveJobs } from "@/components/ActiveJobs";
 import { AttentionPanel } from "@/components/AttentionPanel";
 import dynamic from "next/dynamic";
@@ -16,7 +16,7 @@ import { getCurrentMember } from "@/lib/supabase/server";
 export default async function DashboardPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  if (role === "employee") redirect("/my-jobs"); // employees don't see business figures
+  if (role === "employee") return <EmployeeHome name={me?.member?.full_name ?? me?.email ?? ""} />; // no business figures
   const seesFinances = role === "owner" || role === "admin";
   const today = new Date();
   const { jobs, hires, employees, reminders, money } = await getDashboard();

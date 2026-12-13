@@ -30,9 +30,10 @@ const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:0
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string }> }) {
   const me = await getCurrentMember();
-  if (!me?.member || me.member.role === "employee") notFound();
+  if (!me?.member) notFound();
+  const staff = me.member.role !== "employee";
   const sp = await searchParams;
-  const view: View = sp.view === "week" || sp.view === "team" ? sp.view : "month";
+  const view: View = sp.view === "week" || (sp.view === "team" && staff) ? sp.view : "month";
   const today = isoDay(new Date());
   const anchor = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
   const weeks = view === "month" ? monthWeeks(anchor) : [weekStart(anchor)];
@@ -42,21 +43,24 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   const supabase = await createClient();
   const [jobsQ, dueQ, peopleQ, unschedQ, leaveQ] = await Promise.all([
+    // Team members: their own jobs plus ones a manager shared with the team (names and dates only), and their own ticket expiries.
+    !staff ? supabase.from("team_calendar_jobs").select("id, name, status, start_date, due_date").in("status", OPEN).lte("start_date", to).or(`due_date.gte.${from},due_date.is.null`).limit(500) :
     supabase.from("jobs")
       .select("id, name, status, start_date, due_date, job_assignments(employee:employees(full_name)), job_vehicles(off_job_on, vehicle:vehicles(registration), hire:hires(machine))")
       .eq("archived", false).in("status", OPEN).lte("start_date", to).or(`due_date.gte.${from},due_date.is.null`).order("start_date").limit(500),
+    !staff ? supabase.from("employee_certificates").select("id, name, expires_on").gte("expires_on", from).lte("expires_on", to).then((r) => ({ data: (r.data ?? []).map((c) => ({ source_key: `cert:${c.id}`, category: "Your ticket", title: `${c.name} expires`, href: "/reminders", due_date: c.expires_on })) })) :
     view === "team" ? Promise.resolve({ data: [] }) : supabase.from("due_items").select("source_key, category, title, href, due_date").gte("due_date", from).lte("due_date", to).order("due_date").limit(500),
     view === "team" ? supabase.from("employees").select("id, full_name, job_assignments(job_id)").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
-    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("archived", false).in("status", OPEN).is("start_date", null),
+    staff ? supabase.from("jobs").select("id", { count: "exact", head: true }).eq("archived", false).in("status", OPEN).is("start_date", null) : Promise.resolve({ count: 0 }),
     supabase.from("leave_requests").select("id, employee_id, start_date, end_date, kind, employee:employees(full_name)").eq("status", "approved").lte("start_date", to).gte("end_date", from).limit(500),
   ]);
   const leave = (leaveQ.data ?? []) as unknown as Leave[];
-  const jobs = (jobsQ.data ?? []) as unknown as Job[];
+  const jobs = ((jobsQ.data ?? []) as unknown as Job[]).map((j) => ({ ...j, job_assignments: j.job_assignments ?? [], job_vehicles: j.job_vehicles ?? [] }));
   const due = (dueQ.data ?? []) as Due[];
   const people = (peopleQ.data ?? []) as unknown as Person[];
   const unscheduled = unschedQ.count ?? 0;
   const items: Bar[] = [
-    ...jobs.map((j) => ({ id: j.id, name: j.name, status: j.status, start_date: j.start_date, due_date: j.due_date, href: `/jobs/${j.id}`, team: j.job_assignments.flatMap((a) => (a.employee ? [a.employee.full_name.split(" ")[0]] : [])) })),
+    ...jobs.map((j) => ({ id: j.id, name: j.name, status: j.status, start_date: j.start_date, due_date: j.due_date, href: staff ? `/jobs/${j.id}` : "/my-jobs", team: j.job_assignments.flatMap((a) => (a.employee ? [a.employee.full_name.split(" ")[0]] : [])) })),
     ...leave.map((l) => ({ id: l.id, name: `${l.employee?.full_name ?? "Someone"}: ${LEAVE_KINDS[l.kind] ?? "Leave"}`, status: "leave", start_date: l.start_date, due_date: l.end_date, href: "/leave", team: [] })),
   ];
 
@@ -74,7 +78,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <nav aria-label="Calendar view" className="flex rounded-full bg-slate-100 p-1">
-            {(["month", "week", "team"] as View[]).map((v) => (
+            {((staff ? ["month", "week", "team"] : ["month", "week"]) as View[]).map((v) => (
               <Link key={v} href={href(v, anchor)} aria-current={v === view ? "page" : undefined} className={`${pill} ${v === view ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>
                 {v[0].toUpperCase() + v.slice(1)}
               </Link>

@@ -1,3 +1,4 @@
+import { MyReminders } from "@/components/MyReminders";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check, CheckCheck, EyeOff } from "lucide-react";
@@ -17,7 +18,16 @@ const iconButton = "rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-
 export default async function RemindersPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  if (!role || role === "employee") redirect("/my-jobs");
+  if (!role) redirect("/login");
+  if (role === "employee") return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">Reminders</h1>
+        <p className="text-sm text-slate-500">Your tickets and training with expiry dates, and your leave requests. Tell your manager before anything runs out.</p>
+      </div>
+      <Card title="Your reminders"><MyReminders /></Card>
+    </div>
+  );
   const today = new Date();
   const horizon = new Date(today.getTime() + 60 * 86_400_000).toISOString().slice(0, 10);
   const supabase = await createClient();

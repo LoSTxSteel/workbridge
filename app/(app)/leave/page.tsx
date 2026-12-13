@@ -33,7 +33,7 @@ export default async function LeavePage() {
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0 text-sm">
         <p className="font-medium text-slate-900">
-          {staff && <>{l.employee?.full_name ?? "—"} · </>}{LEAVE_KINDS[l.kind] ?? l.kind} <Badge tone={TONE[l.status as keyof typeof TONE] ?? "grey"}>{l.status}</Badge>
+          {staff && <>{l.employee?.full_name ?? "—"} · </>}{LEAVE_KINDS[l.kind] ?? l.kind} <Badge tone={TONE[l.status as keyof typeof TONE] ?? "grey"}>{l.status === "pending" ? (staff ? "Needs approval" : "Waiting for a manager") : l.status === "approved" ? "Approved" : "Declined"}</Badge>
         </p>
         <p className="text-slate-600">{nice(l.start_date)}{l.end_date !== l.start_date && <> to {nice(l.end_date)}</>} · {workingDays(l.start_date, l.end_date)} working day{workingDays(l.start_date, l.end_date) === 1 ? "" : "s"}</p>
         {l.note && <p className="text-xs text-slate-500">{l.note}</p>}
@@ -46,7 +46,7 @@ export default async function LeavePage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Leave</h1>
-        <p className="text-sm text-slate-500">{staff ? "Approve requests and add leave for your team. Approved leave shows on the Calendar." : "Ask for time off. Your manager approves it, and you'll see the answer here."}</p>
+        <p className="text-sm text-slate-500">{staff ? "Approve requests and add leave for your team. Approved leave shows on the Calendar." : "Apply for time off here. It isn't booked until a manager approves it. You'll see the answer below and on your dashboard."}</p>
       </div>
 
       {staff && (
@@ -64,7 +64,7 @@ export default async function LeavePage() {
         </Card>
       )}
 
-      <Card title={staff ? "Add leave" : "Ask for leave"} subtitle={staff ? "For someone on your team. It's approved straight away." : undefined}>
+      <Card title={staff ? "Add leave" : "Apply for leave"} subtitle={staff ? "For someone on your team. It's approved straight away." : "A manager has to approve this before it's booked."}>
         <LeaveForm people={staff ? ((peopleQ.data ?? []) as { id: string; full_name: string }[]) : null} today={today} />
       </Card>
 

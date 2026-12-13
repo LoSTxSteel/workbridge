@@ -28,9 +28,9 @@ const ADMINS: Role[] = ["owner", "admin"];
 
 // The menu only shows what each role can use; the database enforces the same rules.
 export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: Role[]; group: string }[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: STAFF, group: "Work" },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL, group: "Work" },
   { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF, group: "Work" },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: STAFF, group: "Work" },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: ALL, group: "Work" },
   { href: "/customers", label: "Customers", icon: Users, roles: STAFF, group: "Work" },
   { href: "/leave", label: "Leave", icon: Palmtree, roles: ALL, group: "Team and kit" },
   { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },
@@ -40,12 +40,12 @@ export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: 
   { href: "/kit", label: "Kit inspections", icon: Anchor, roles: STAFF, group: "Team and kit" },
   { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF, group: "Team and kit" },
   { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS, group: "Money" },
-  { href: "/expenses", label: "Expenses", icon: Receipt, roles: STAFF, group: "Money" },
+  { href: "/expenses", label: "Expenses", icon: Receipt, roles: ALL, group: "Money" },
   { href: "/cis", label: "CIS", icon: Landmark, roles: ADMINS, group: "Money" },
   { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS, group: "Money" },
   { href: "/received-invoices", label: "Received invoices", icon: FileInput, roles: ADMINS, group: "Money" },
   { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS, group: "Money" },
-  { href: "/reminders", label: "Reminders", icon: Bell, roles: STAFF, group: "Business" },
+  { href: "/reminders", label: "Reminders", icon: Bell, roles: ALL, group: "Business" },
   { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS, group: "Business" },
   { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS, group: "Business" },
   { href: "/account", label: "Account & security", icon: ShieldCheck, roles: ALL, group: "Business" },

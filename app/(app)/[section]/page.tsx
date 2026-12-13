@@ -6,6 +6,7 @@ import { COMING_IN, NAV } from "@/lib/nav";
 import { getResource, selectFor } from "@/lib/resources";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { display } from "@/components/records/display";
+import { MyExpenses } from "../expenses-mine/MyExpenses";
 
 const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
@@ -22,6 +23,7 @@ export default async function SectionPage({
 
   const { q = "", archived } = await searchParams;
   const me = await getCurrentMember();
+  if (section === "expenses" && me?.member?.role === "employee") return <MyExpenses />;
   const canEdit = !!me?.member && r.editRoles.includes(me.member.role);
   const showArchived = r.archivable && archived === "1";
 
