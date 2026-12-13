@@ -26,7 +26,8 @@ export async function saveRecord(section: string, id: string | null, _: SaveStat
   if (!r || !business || (id && !isUuid(id))) return { error: "Not found." };
   if (!r.editRoles.includes(me.member!.role)) return { error: "You don't have permission to do that." };
 
-  const result = validate(r.fields, (name) => fd.get(name)?.toString() ?? null);
+  // Hidden fields aren't on this form, so leave whatever is stored untouched.
+  const result = validate(r.fields.filter((f) => !f.formHidden), (name) => fd.get(name)?.toString() ?? null);
   if ("error" in result) return result;
 
   const supabase = await createClient();

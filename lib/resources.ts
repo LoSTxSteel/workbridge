@@ -15,6 +15,7 @@ export type Field = {
   ref?: SectionKey; // for "ref" fields: which section the value points to (spelled out to avoid a circular type)
   hint?: string;
   list?: boolean; // show as a column in the list page
+  formHidden?: boolean; // kept in the data (set from the job page or by the app) but not shown on this section's form
   pattern?: { re: string; message: string }; // regex source (plain text so it can go to the browser form); spaces removed before checking
 };
 
@@ -177,10 +178,10 @@ export const RESOURCES = {
       { name: "due_date", label: "Due date (if not paid yet)", type: "date" },
       { name: "job_id", label: "Job", type: "ref", ref: "jobs" },
       { name: "customer_id", label: "Customer", type: "ref", ref: "customers" },
-      { name: "supplier", label: "Supplier", type: "text" },
+      { name: "supplier", label: "Supplier", type: "text", formHidden: true },
       { name: "reference", label: "Reference", type: "text" },
-      { name: "quantity", label: "How much (quantity)", type: "number", hint: "For costs: e.g. 10 for 10 tonnes." },
-      { name: "unit", label: "Unit", type: "select", options: [{ value: "", label: "—" }, ...UNITS.map((u) => ({ value: u, label: u }))] },
+      { name: "quantity", label: "How much (quantity)", type: "number", formHidden: true },
+      { name: "unit", label: "Unit", type: "select", formHidden: true, options: [{ value: "", label: "—" }, ...UNITS.map((u) => ({ value: u, label: u }))] },
     ],
   },
   vehicles: {

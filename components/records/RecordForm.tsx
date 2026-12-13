@@ -26,7 +26,7 @@ export function RecordForm({
 
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
-      {fields.map((f) => {
+      {fields.filter((f) => !f.formHidden).map((f) => {
         const value = values[f.name];
         const def = value === null || value === undefined ? "" : String(value);
         const wide = f.type === "textarea";
