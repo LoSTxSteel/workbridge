@@ -149,3 +149,24 @@ export async function addJobCost(jobId: string, fd: FormData) {
   });
   revalidatePath(`/jobs/${jobId}`);
 }
+
+/** Header button on a job: status Completed, finish date today unless one was already set. */
+export async function completeJob(jobId: string) {
+  if (!isUuid(jobId)) return;
+  const supabase = await createClient();
+  const { data } = await supabase.from("jobs").select("completed_date").eq("id", jobId).maybeSingle();
+  if (!data) return;
+  const today = new Date().toISOString().slice(0, 10);
+  await supabase.from("jobs").update({ status: "completed", completed_date: data.completed_date ?? today }).eq("id", jobId);
+  revalidatePath(`/jobs/${jobId}`);
+  revalidatePath("/jobs");
+}
+
+/** Header button on a job: the customer has paid in full. Records the date only; money goes in via "Add payment received". */
+export async function markJobPaid(jobId: string) {
+  if (!isUuid(jobId)) return;
+  const supabase = await createClient();
+  await supabase.from("jobs").update({ customer_paid_on: new Date().toISOString().slice(0, 10) }).eq("id", jobId).is("customer_paid_on", null);
+  revalidatePath(`/jobs/${jobId}`);
+  revalidatePath("/jobs");
+}

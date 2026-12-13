@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Archive, ArchiveRestore } from "lucide-react";
+import { Archive, ArchiveRestore, BadgeCheck, CheckCircle2, PoundSterling } from "lucide-react";
 import { DeleteButton, RecordForm } from "@/components/records/RecordForm";
 import { display } from "@/components/records/display";
 import { Card } from "@/components/ui";
@@ -11,6 +11,7 @@ import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { SubmitButton } from "@/components/SubmitButton";
+import { completeJob, markJobPaid } from "./actions";
 
 export default async function RecordPage({ params }: { params: Promise<{ section: string; id: string }> }) {
   const { section, id } = await params;
@@ -35,6 +36,33 @@ export default async function RecordPage({ params }: { params: Promise<{ section
           <h1 className="mt-1 truncate text-2xl font-semibold text-slate-900">{title}</h1>
           {row.archived === true && <p className="text-sm font-medium text-amber-600">Archived</p>}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {section === "jobs" && (role === "owner" || role === "admin") && (
+          <Link
+            href={`/finances/new?${new URLSearchParams({ job_id: id, ...(row.customer_id ? { customer_id: String(row.customer_id) } : {}), direction: "in", category: "Customer payment", status: "paid", description: `Payment for ${title}` })}`}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <PoundSterling className="h-4 w-4" aria-hidden />Add payment received
+          </Link>
+        )}
+        {section === "jobs" && canEdit && (row.customer_paid_on ? (
+          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><BadgeCheck className="h-4 w-4" aria-hidden />Customer paid</span>
+        ) : (
+          <form action={markJobPaid.bind(null, id)}>
+            <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-brand-600 px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-mint">
+              <BadgeCheck className="h-4 w-4" aria-hidden />Mark customer paid
+            </SubmitButton>
+          </form>
+        ))}
+        {section === "jobs" && canEdit && (row.status === "completed" ? (
+          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><CheckCircle2 className="h-4 w-4" aria-hidden />Completed</span>
+        ) : (
+          <form action={completeJob.bind(null, id)}>
+            <SubmitButton className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-500">
+              <CheckCircle2 className="h-4 w-4" aria-hidden />Mark as completed
+            </SubmitButton>
+          </form>
+        ))}
         {canEdit && r.archivable && (
           <form action={archiveRecord.bind(null, section, id, row.archived !== true)}>
             <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -43,6 +71,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
             </SubmitButton>
           </form>
         )}
+        </div>
       </div>
 
       {section === "jobs" && <JobExtras job={row} role={role} />}

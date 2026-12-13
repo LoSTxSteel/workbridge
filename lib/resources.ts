@@ -76,6 +76,7 @@ export const RESOURCES = {
       { name: "start_date", label: "Start date", type: "date", list: true },
       { name: "due_date", label: "Expected completion", type: "date", list: true },
       { name: "completed_date", label: "Actual completion", type: "date" },
+      { name: "customer_paid_on", label: "Customer paid on", type: "date", hint: "Set by the \"Mark customer paid\" button. Clear it if the payment didn't go through." },
       { name: "value", label: "Agreed job value (£)", type: "money", list: true },
       { name: "description", label: "Job description", type: "textarea" },
       { name: "notes", label: "Notes", type: "textarea" },

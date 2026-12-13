@@ -25,8 +25,8 @@ export default async function NewRecordPage({ params, searchParams }: { params: 
 
   const today = new Date();
   const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  // Links like /jobs/new?customer_id=... pre-fill the form.
-  const prefill = Object.fromEntries(Object.entries(await searchParams).filter(([k]) => r.fields.some((f) => f.name === k && f.type === "ref")));
+  // Links like /jobs/new?customer_id=... pre-fill the form (only known fields; the save still checks everything).
+  const prefill = Object.fromEntries(Object.entries(await searchParams).filter(([k, v]) => typeof v === "string" && v.length <= 200 && r.fields.some((f) => f.name === k)));
   const values = { ...DEFAULTS[section], ...(["finances", "machinery", "expenses"].includes(section) ? { date: iso, start_date: iso } : section === "received-invoices" ? { invoice_date: iso } : {}), ...prefill };
 
   return (
