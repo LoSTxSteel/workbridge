@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { Badge, Card, Stat } from "@/components/ui";
 import { toDate } from "@/components/records/display";
-import { hireCost, round2 } from "@/lib/costs";
+import { hireCost, hireOnJob, round2 } from "@/lib/costs";
 import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
@@ -32,12 +32,20 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
     supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId),
     isStaff(role) ? supabase.from("employees").select("id, full_name").eq("archived", false).neq("employment_status", "left").order("full_name") : Promise.resolve({ data: [] }),
     isStaff(role) ? supabase.from("expenses").select("amount").eq("job_id", jobId).neq("status", "rejected") : Promise.resolve({ data: [] }),
-    supabase.from("job_vehicles").select("id, vehicle:vehicles(registration, make_model), hire:hires(machine, supplier)").eq("job_id", jobId).order("created_at"),
+    supabase.from("job_vehicles").select("id, on_job_from, off_job_on, vehicle:vehicles(registration, make_model), hire:hires(machine, supplier, job_id, start_date, actual_return, rate, rate_period)").eq("job_id", jobId).order("created_at"),
     isStaff(role) ? supabase.from("vehicles").select("id, registration, make_model").eq("archived", false).order("registration") : Promise.resolve({ data: [] }),
     isStaff(role) ? supabase.from("hires").select("id, machine, supplier").is("actual_return", null).order("machine") : Promise.resolve({ data: [] }),
   ]);
-  type JobVehicle = { id: string; vehicle: { registration: string; make_model: string | null } | null; hire: { machine: string; supplier: string | null } | null };
-  const vehiclesOnJob = (onJob.data ?? []) as unknown as JobVehicle[];
+  type JobVehicle = {
+    id: string; on_job_from: string; off_job_on: string | null;
+    vehicle: { registration: string; make_model: string | null } | null;
+    hire: { machine: string; supplier: string | null; job_id: string | null; start_date: string; actual_return: string | null; rate: string | null; rate_period: string } | null;
+  };
+  const allOnJob = (onJob.data ?? []) as unknown as JobVehicle[];
+  const vehiclesOnJob = allOnJob.filter((v) => !v.off_job_on);
+  // Hires charged by days on this job. A hire already linked to this job is costed in full below, so skip it here.
+  const hireShares = allOnJob.flatMap((v) => (v.hire && v.hire.job_id !== jobId ? [{ v, ...hireOnJob(v.hire, v.on_job_from, v.off_job_on, today) }] : []));
+  const hireShareTotal = round2(hireShares.reduce((s, x) => s + x.cost, 0));
   const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
@@ -47,7 +55,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const otherCosts = spent.filter((t) => !LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
   const hireList = (hires.data ?? []) as { id: string; machine: string; supplier: string | null; start_date: string; expected_return: string | null; actual_return: string | null; rate: string | null; rate_period: string }[];
   const hireTotal = hireList.reduce((s, h) => s + hireCost(h, today), 0);
-  const costs = round2(otherCosts + hireTotal + labour + expensesTotal);
+  const costs = round2(otherCosts + hireTotal + hireShareTotal + labour + expensesTotal);
   const value = Number(job.value ?? 0);
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
   const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
@@ -72,6 +80,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           <ul className="mt-4 space-y-1 text-sm text-slate-600">
             <li className="flex justify-between"><span>Wages, labour and subcontractors</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(labour) : "Owners and admins only"}</span></li>
             <li className="flex justify-between"><span>Machinery hire</span><span className="font-medium text-slate-900">{formatMoney(hireTotal)}</span></li>
+            {hireShares.length > 0 && <li className="flex justify-between"><span>Hired machines (days on this job)</span><span className="font-medium text-slate-900">{formatMoney(hireShareTotal)}</span></li>}
             <li className="flex justify-between"><span>Expenses (not rejected)</span><span className="font-medium text-slate-900">{formatMoney(expensesTotal)}</span></li>
             <li className="flex justify-between"><span>Materials, fuel, accommodation and other costs</span><span className="font-medium text-slate-900">{isAdmin(role) ? formatMoney(otherCosts) : "Owners and admins only"}</span></li>
           </ul>
@@ -160,6 +169,19 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
             </select>
             <button className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add</button>
           </form>
+        )}
+        {hireShares.length > 0 && (
+          <div className="mt-4 border-t border-slate-100 pt-3">
+            <p className="text-xs font-semibold text-slate-900">Hire cost on this job</p>
+            <ul className="mt-1 space-y-1 text-xs text-slate-600">
+              {hireShares.map(({ v, days, perDay, cost }) => (
+                <li key={v.id} className="flex justify-between gap-2">
+                  <span>{v.hire!.machine}: {days} day{days === 1 ? "" : "s"} × {formatMoney(perDay)}{v.off_job_on ? "" : " (so far)"}</span>
+                  <span className="font-medium text-slate-900">{formatMoney(cost)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {locked && <p className="mt-3 text-xs text-slate-500">People and vehicles were taken off when the job was completed.</p>}
       </Card>

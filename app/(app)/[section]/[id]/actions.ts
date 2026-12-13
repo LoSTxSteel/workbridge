@@ -188,6 +188,7 @@ export async function addJobVehicle(jobId: string, fd: FormData) {
 
 export async function removeJobVehicle(jobId: string, rowId: string) {
   if (!isUuid(jobId) || !isUuid(rowId)) return;
-  await (await createClient()).from("job_vehicles").delete().eq("id", rowId);
+  // Kept (with an end date) so hire days on the job can still be costed.
+  await (await createClient()).from("job_vehicles").update({ off_job_on: new Date().toISOString().slice(0, 10) }).eq("id", rowId).is("off_job_on", null);
   revalidatePath(`/jobs/${jobId}`);
 }

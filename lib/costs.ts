@@ -22,4 +22,15 @@ export function hireCost(h: HireLike, today: Date) {
 }
 
 
+/** A hired machine's share on one job: day rate × days it was on the job (weekly rates split per day),
+ *  counting only days it was actually on hire. */
+export function hireOnJob(h: HireLike, onJob: string, offJob: string | null, today: Date) {
+  const start = onJob > h.start_date ? onJob : h.start_date;
+  const ends = [offJob, h.actual_return].filter((d): d is string => !!d);
+  const end = ends.length ? ends.sort()[0] : null;
+  const days = end && end < start ? 0 : hireDays({ start_date: start, actual_return: end, rate: null, rate_period: "day" }, today);
+  const perDay = Number(h.rate ?? 0) / (h.rate_period === "week" ? 7 : 1);
+  return { days, perDay: round2(perDay), cost: round2(days * perDay) };
+}
+
 export const round2 = (n: number) => Math.round(n * 100) / 100;
