@@ -7,21 +7,21 @@ export type Interval = "month" | "year";
 export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: number; staff: number | null; features: string[] }> = {
   starter: {
     name: "Starter",
-    monthly: 29,
+    monthly: 14.99,
     yearly: 290,
     staff: 5,
     features: ["Up to 5 staff", "Jobs, customers and staff", "Machinery hire and vehicles", "Finances and dashboard", "Automatic reminders"],
   },
   professional: {
     name: "Professional",
-    monthly: 59,
+    monthly: 29.99,
     yearly: 590,
     staff: 20,
     features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "CSV exports"],
   },
   business: {
     name: "Business",
-    monthly: 99,
+    monthly: 44.99,
     yearly: 990,
     staff: null,
     features: ["Unlimited staff", "Everything in Professional", "Priority support"],

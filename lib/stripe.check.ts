@@ -34,4 +34,6 @@ console.log("stripe checks passed");
 import { planForPrice as pfp } from "./stripe";
 assert.deepEqual(pfp("price_1UmDiVRzT3vsaHG6Z93Q3tis"), { plan: "business", interval: "month" });
 assert.deepEqual(pfp("price_1UlENFRzT3vsaHG6LE44EJ0v"), { plan: "business", interval: "month" });
+assert.deepEqual(pfp("price_1UmDh5RzT3vsaHG6gxdqo2ik"), { plan: "professional", interval: "month" });
+assert.deepEqual(pfp("price_1UlEMgRzT3vsaHG6gUPGFh39"), { plan: "professional", interval: "month" });
 console.log("stripe price checks passed");
