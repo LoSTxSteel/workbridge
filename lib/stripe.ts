@@ -40,6 +40,38 @@ export function planForPrice(price: string): { plan: PlanKey; interval: Interval
   return null;
 }
 
+const productOf = new Map<string, string>();
+async function priceProduct(id: string) {
+  if (!productOf.has(id)) productOf.set(id, (await stripe<{ product: string }>("GET", `prices/${id}`)).product);
+  return productOf.get(id)!;
+}
+
+/** The plan's live price. Editing an amount in Stripe archives the old price and makes a new one,
+ *  so if the configured one is archived, use the product's active price for that interval instead. */
+export async function livePrice(plan: PlanKey, interval: Interval): Promise<string | null> {
+  const id = priceId(plan, interval);
+  if (!id) return null;
+  const p = await stripe<{ active: boolean; product: string }>("GET", `prices/${id}`);
+  if (p.active) return id;
+  const list = await stripe<{ data: { id: string; recurring: { interval: string } | null }[] }>("GET", "prices", { product: p.product, active: "true", type: "recurring", limit: 100 });
+  return list.data.find((x) => x.recurring?.interval === interval)?.id ?? null;
+}
+
+/** Like planForPrice, but also recognises a new price made by editing one of ours in Stripe (same product). */
+export async function planForStripePrice(price: { id: string; product: string; recurring?: { interval: string } | null }) {
+  const known = planForPrice(price.id);
+  if (known) return known;
+  const interval = price.recurring?.interval;
+  if (interval !== "month" && interval !== "year") return null;
+  for (const plan of ["starter", "professional", "business"] as PlanKey[]) {
+    for (const i of ["month", "year"] as Interval[]) {
+      const id = priceId(plan, i);
+      if (id && (await priceProduct(id).catch(() => null)) === price.product) return { plan, interval: interval as Interval };
+    }
+  }
+  return null;
+}
+
 /** Turns nested params into Stripe's form format: { a: { b: 1 } } -> "a[b]=1". */
 export function formEncode(obj: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) => {

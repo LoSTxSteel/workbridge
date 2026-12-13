@@ -8,25 +8,28 @@ export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: num
   starter: {
     name: "Starter",
     monthly: 14.99,
-    yearly: 290,
+    yearly: 149.9,
     staff: 5,
     features: ["Up to 5 staff", "Jobs, customers and staff", "Machinery hire and vehicles", "Finances and dashboard", "Automatic reminders"],
   },
   professional: {
     name: "Professional",
     monthly: 29.99,
-    yearly: 590,
+    yearly: 299.9,
     staff: 20,
     features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "CSV exports"],
   },
   business: {
     name: "Business",
     monthly: 44.99,
-    yearly: 990,
+    yearly: 449.9,
     staff: null,
     features: ["Unlimited staff", "Everything in Professional", "Priority support"],
   },
 };
+
+/** £ amount for display: 29 stays 29, 14.9 shows 14.90. */
+export const money = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 export const TRIAL_DAYS = 14;
 

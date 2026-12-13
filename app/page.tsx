@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, Check, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/Site";
-import { PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
+import { money, PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = {
   title: "Worksbridge: run your groundworks business from one place",
@@ -50,7 +50,7 @@ export default function HomePage() {
               <Link href="/signup" className="rounded-full bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
               <Link href="/pricing" className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">See prices</Link>
             </div>
-            <p className="mt-3 text-sm text-slate-500">No card needed. From £{PLANS.starter.monthly} a month after that.</p>
+            <p className="mt-3 text-sm text-slate-500">No card needed. From £{money(PLANS.starter.monthly)} a month after that.</p>
           </div>
 
           <figure className="overflow-hidden rounded-3xl border border-slate-200 bg-card">
@@ -118,8 +118,8 @@ export default function HomePage() {
                     <h3 className="text-lg font-semibold text-slate-900">{PLANS[k].name}</h3>
                     {k === "professional" && <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-bold text-brand-600">Most popular</span>}
                   </div>
-                  <p className="mt-3 text-4xl font-semibold tabular-nums text-slate-900">£{PLANS[k].monthly}<span className="text-base font-normal text-slate-500"> a month</span></p>
-                  <p className="text-sm text-slate-500">+VAT, or £{PLANS[k].yearly} a year</p>
+                  <p className="mt-3 text-4xl font-semibold tabular-nums text-slate-900">£{money(PLANS[k].monthly)}<span className="text-base font-normal text-slate-500"> a month</span></p>
+                  <p className="text-sm text-slate-500">+VAT, or £{money(PLANS[k].yearly)} a year</p>
                   <ul className="mt-5 space-y-2 text-[15px] text-slate-700">
                     {PLANS[k].features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{f}</li>)}
                   </ul>

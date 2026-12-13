@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabase/config";
-import { billingStatusFor, planForPrice, stripe, verifyStripeSignature } from "@/lib/stripe";
+import { billingStatusFor, planForPrice, planForStripePrice, stripe, verifyStripeSignature } from "@/lib/stripe";
 
-type Sub = { id: string; customer: string; status: string; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { price: { id: string }; current_period_end?: number }[] } };
+type Sub = { id: string; customer: string; status: string; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { price: { id: string; product: string; recurring?: { interval: string } | null }; current_period_end?: number }[] } };
 
 // Stripe tells us here when someone subscribes, changes plan, fails a payment or cancels.
 // Every message is checked against the webhook secret before anything changes.
@@ -27,8 +27,9 @@ export async function POST(request: Request) {
   const event = JSON.parse(raw) as { type: string; data: { object: Record<string, unknown> } };
 
   async function apply(sub: Sub, businessId?: string) {
-    const price = sub.items.data[0]?.price.id;
-    const plan = price ? planForPrice(price) : null;
+    const item = sub.items.data[0]?.price;
+    const price = item?.id;
+    const plan = item ? await planForStripePrice(item).catch(() => planForPrice(item.id)) : null;
     const status = billingStatusFor(sub.status);
     const periodEnd = sub.items.data[0]?.current_period_end ?? sub.current_period_end;
     const update: Record<string, unknown> = { stripe_customer_id: sub.customer, stripe_subscription_id: sub.id };

@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Badge, Card } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
-import { billingState, PLANS, TRIAL_DAYS, type Interval, type PlanKey } from "@/lib/plans";
+import { billingState, money, PLANS, TRIAL_DAYS, type Interval, type PlanKey } from "@/lib/plans";
 import { stripeReady } from "@/lib/stripe";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { openPortal, startCheckout } from "./actions";
@@ -54,7 +54,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <Card key={key} title={p.name} className={key === "professional" ? "ring-2 ring-brand-500" : ""}>
                   {key === "professional" && <Badge tone="blue">Most popular</Badge>}
                   <p className="mt-2 text-3xl font-bold text-slate-900">
-                    £{interval === "month" ? p.monthly : p.yearly}
+                    £{money(interval === "month" ? p.monthly : p.yearly)}
                     <span className="text-sm font-normal text-slate-500"> /{interval === "month" ? "month" : "year"} + VAT</span>
                   </p>
                   <ul className="mt-4 space-y-2 text-sm text-slate-700">

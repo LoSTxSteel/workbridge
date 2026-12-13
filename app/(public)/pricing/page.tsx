@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
+import { money, PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = { title: "Prices — Worksbridge" };
 
@@ -12,8 +12,8 @@ export default function PricingPage() {
         {(Object.keys(PLANS) as PlanKey[]).map((k) => (
           <section key={k} className={`rounded-xl border p-5 ${k === "professional" ? "border-brand-500 ring-2 ring-brand-500" : "border-slate-200"}`}>
             <h2>{PLANS[k].name}</h2>
-            <p className="mt-1 text-3xl font-bold text-slate-900">£{PLANS[k].monthly}<span className="text-sm font-normal text-slate-500"> /month</span></p>
-            <p className="text-xs text-slate-500">or £{PLANS[k].yearly} a year</p>
+            <p className="mt-1 text-3xl font-bold text-slate-900">£{money(PLANS[k].monthly)}<span className="text-sm font-normal text-slate-500"> /month</span></p>
+            <p className="text-xs text-slate-500">or £{money(PLANS[k].yearly)} a year</p>
             <ul className="mt-3 list-none space-y-2 pl-0">
               {PLANS[k].features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{f}</li>)}
             </ul>

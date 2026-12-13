@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Interval, PlanKey } from "@/lib/plans";
-import { priceId, stripe, stripeReady } from "@/lib/stripe";
+import { livePrice, stripe, stripeReady } from "@/lib/stripe";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 async function owner() {
@@ -24,8 +24,9 @@ async function siteUrl() {
 /** Sends the owner to Stripe's secure payment page for the chosen plan. */
 export async function startCheckout(plan: PlanKey, interval: Interval) {
   const o = await owner();
-  const price = priceId(plan, interval);
-  if (!o || !stripeReady() || !price) redirect("/billing?error=unavailable");
+  if (!o || !stripeReady()) redirect("/billing?error=unavailable");
+  const price = await livePrice(plan, interval).catch(() => null);
+  if (!price) redirect("/billing?error=unavailable");
   const base = await siteUrl();
   const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
     mode: "subscription",
