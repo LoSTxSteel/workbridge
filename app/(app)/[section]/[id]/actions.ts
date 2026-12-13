@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
-import { isUuid } from "@/lib/validate";
+import { isUuid, validate } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
-import { EXPENSE_CATEGORIES } from "@/lib/resources";
+import { getResource } from "@/lib/resources";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
 
@@ -129,25 +129,23 @@ export async function removeKitInspection(kitId: string, inspectionId: string) {
   revalidatePath(`/kit/${kitId}`);
 }
 
-/** Quick cost from the job page: saved as a paid "money out" row in Finances, linked to the job. */
-export async function addJobCost(jobId: string, fd: FormData) {
-  const category = String(fd.get("category") ?? "");
-  const amount = Math.round(Number(fd.get("amount")) * 100) / 100;
-  const date = String(fd.get("date") ?? "");
+const JOB_ADD = ["finances", "received-invoices", "expenses", "machinery"];
+
+/** "Add to this job" forms: saves into the right section (Finances, Received invoices, Expenses, Machinery hire)
+ *  using that section's own field rules. The job is bound on the server, not taken from the form. */
+export async function addToJob(jobId: string, section: string, _: LoginState, fd: FormData): Promise<LoginState> {
+  const r = getResource(section);
   const me = await getCurrentMember();
-  if (!isUuid(jobId) || !EXPENSE_CATEGORIES.includes(category) || !(amount > 0 && amount < 10_000_000) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !me?.member?.business) return;
-  const supabase = await createClient();
-  await supabase.from("transactions").insert({
-    business_id: me.member.business.id,
-    job_id: jobId,
-    direction: "out",
-    status: "paid",
-    category,
-    amount,
-    date,
-    description: String(fd.get("description") ?? "").trim().slice(0, 200) || null,
-  });
+  const business = me?.member?.business;
+  if (!r || !JOB_ADD.includes(section) || !isUuid(jobId) || !business) return { error: "Not found." };
+  if (!r.editRoles.includes(me.member!.role)) return { error: "You don't have permission to do that." };
+  const result = validate(r.fields, (name) => (name === "job_id" ? jobId : fd.get(name)?.toString() ?? null));
+  if ("error" in result) return result;
+  const { error } = await (await createClient()).from(r.table).insert({ ...result.row, business_id: business.id });
+  if (error) return { error: error.code === "P0001" || error.message.includes("Your plan includes") ? error.message : error.code === "42501" ? "You don't have permission to do that." : "Couldn't save. Please check the details." };
   revalidatePath(`/jobs/${jobId}`);
+  revalidatePath(`/${section}`);
+  return { ok: `Saved to ${r.title}.` };
 }
 
 /** Header button on a job: status Completed, finish date today unless one was already set. */
@@ -167,6 +165,14 @@ export async function markJobPaid(jobId: string) {
   if (!isUuid(jobId)) return;
   const supabase = await createClient();
   await supabase.from("jobs").update({ customer_paid_on: new Date().toISOString().slice(0, 10) }).eq("id", jobId).is("customer_paid_on", null);
+  revalidatePath(`/jobs/${jobId}`);
+  revalidatePath("/jobs");
+}
+
+/** Owner only (the database checks): unlocks a completed job so it can be changed again. */
+export async function reopenJob(jobId: string) {
+  if (!isUuid(jobId)) return;
+  await (await createClient()).from("jobs").update({ status: "in_progress" }).eq("id", jobId);
   revalidatePath(`/jobs/${jobId}`);
   revalidatePath("/jobs");
 }

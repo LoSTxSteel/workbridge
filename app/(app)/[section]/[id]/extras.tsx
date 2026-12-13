@@ -7,11 +7,12 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, addJobCost, addKitInspection, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
+import { addCertificate, addKitInspection, addToJob, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
-import { EXPENSE_CATEGORIES, LABOUR } from "@/lib/resources";
+import { EXPENSE_CATEGORIES, LABOUR, RESOURCES } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
+import { JobAddForm } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -35,7 +36,6 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const expensesTotal = ((exp.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
 
   const money = (tx.data ?? []) as Money[];
-  const costRows = money.filter((t) => t.direction === "out").slice(0, 20);
   const income = money.filter((t) => t.direction === "in").reduce((s, t) => s + Number(t.amount), 0);
   const spent = money.filter((t) => t.direction === "out" && !CALCULATED.includes(t.category));
   const labour = spent.filter((t) => LABOUR.includes(t.category)).reduce((s, t) => s + Number(t.amount), 0);
@@ -47,8 +47,15 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
   const members = ((team.data ?? []) as unknown as { employee: { id: string; full_name: string; job_title: string | null } | null }[]).flatMap((a) => (a.employee ? [a.employee] : []));
   const available = ((everyone.data ?? []) as { id: string; full_name: string }[]).filter((e) => !members.some((m) => m.id === e.id));
 
+  const locked = job.status === "completed";
   return (
     <div className="grid gap-6 lg:grid-cols-3">
+      {locked && (
+        <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 lg:col-span-3">
+          This job is <strong>completed and locked</strong>. Its details, team and costs can&apos;t be changed. You can still record money received, mark the customer paid and add late supplier invoices.{role === "owner" ? " As the owner you can reopen it." : ""}
+        </p>
+      )}
+      {isStaff(role) && <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />}
       {isStaff(role) && (
         <Card title="Job finances" subtitle="Costs so far, from payments and machinery hire" className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -66,57 +73,23 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           <p className="mt-3 text-xs text-slate-500">
             Estimated profit = agreed value minus costs so far. Payments recorded under &ldquo;Machinery hire&rdquo; aren&apos;t added again, because hire costs come from the hire records.
           </p>
-          {isAdmin(role) && (
-            <>
-              <form action={addJobCost.bind(null, jobId)} className="mt-5 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
-                <p className="text-sm font-semibold text-slate-900 sm:col-span-2">Record a cost</p>
-                <label className="block text-sm font-medium text-slate-700">
-                  What for
-                  <select name="category" required defaultValue="Materials" className={`${field} mt-1 block w-full`}>
-                    {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Amount (£)
-                  <input name="amount" type="number" inputMode="decimal" step="0.01" min="0.01" max="9999999" required className={`${field} mt-1 block w-full`} />
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Date
-                  <input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={`${field} mt-1 block w-full`} />
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Details <span className="font-normal text-slate-500">(optional)</span>
-                  <input name="description" maxLength={200} placeholder="e.g. 10 tonnes MOT type 1, B&B for 2 nights" className={`${field} mt-1 block w-full`} />
-                </label>
-                <div className="sm:col-span-2">
-                  <SubmitButton className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add cost</SubmitButton>
-                  <p className="mt-2 text-xs text-slate-500">Saved in Finances as money out, linked to this job. To add VAT, a supplier or mark it unpaid, edit it there.</p>
-                </div>
-              </form>
-              {costRows.length > 0 && (
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-sm font-semibold text-slate-900">Costs recorded on this job</p>
-                  <ul className="mt-2 divide-y divide-slate-100">
-                    {costRows.map((t) => (
-                      <li key={t.id}>
-                        <Link href={`/finances/${t.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium text-slate-900">{t.category}{t.description ? `: ${t.description}` : ""}</span>
-                            <span className="text-xs text-slate-500">{formatDate(toDate(t.date))}</span>
-                          </span>
-                          <span className="font-medium text-slate-900">{formatMoney(Number(t.amount))}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          )}
-          {role === "manager" && (
-            <Link href={`/expenses/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
-              + Add an expense for this job
-            </Link>
+          {isAdmin(role) && money.length > 0 && (
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <p className="text-sm font-semibold text-slate-900">Money on this job</p>
+              <ul className="mt-2 divide-y divide-slate-100">
+                {money.slice(0, 20).map((t) => (
+                  <li key={t.id}>
+                    <Link href={`/finances/${t.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-slate-50">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium text-slate-900">{t.category}{t.description ? `: ${t.description}` : ""}</span>
+                        <span className="text-xs text-slate-500">{formatDate(toDate(t.date))}</span>
+                      </span>
+                      <span className={`font-medium ${t.direction === "in" ? "text-emerald-700" : "text-slate-900"}`}>{t.direction === "in" ? "+" : "−"}{formatMoney(Number(t.amount))}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </Card>
       )}
@@ -128,7 +101,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
               <span className="min-w-0 truncate text-slate-900">
                 {m.full_name} <span className="text-slate-500">{m.job_title}</span>
               </span>
-              {isStaff(role) && (
+              {isStaff(role) && !locked && (
                 <form action={unassignEmployee.bind(null, jobId, m.id)}>
                   <SubmitButton aria-label={`Remove ${m.full_name} from this job`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600">
                     <X className="h-4 w-4" />
@@ -139,7 +112,7 @@ export async function JobExtras({ job, role }: { job: Record<string, unknown>; r
           ))}
           {members.length === 0 && <li className="text-sm text-slate-500">Nobody assigned yet.</li>}
         </ul>
-        {isStaff(role) && available.length > 0 && (
+        {isStaff(role) && !locked && available.length > 0 && (
           <form action={assignEmployee.bind(null, jobId)} className="mt-4 flex gap-2">
             <label className="sr-only" htmlFor="employee_id">Employee</label>
             <select id="employee_id" name="employee_id" className={`${field} min-w-0 flex-1`}>
@@ -402,6 +375,90 @@ export async function KitExtras({ kit, role }: { kit: Record<string, unknown>; r
           </div>
         </form>
       )}
+    </Card>
+  );
+}
+
+const label = "block text-sm font-medium text-slate-700";
+const input = `${field} mt-1 block w-full`;
+const today = () => new Date().toISOString().slice(0, 10);
+const optionsOf = (section: keyof typeof RESOURCES, name: string) => RESOURCES[section].fields.find((f) => f.name === name)?.options ?? [];
+
+/** Everything you add to a job, from the job page. Each form saves into its own section. */
+function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: string; customerId: string; role: Role; locked: boolean; employees: { id: string; full_name: string }[] }) {
+  const add = (section: string) => addToJob.bind(null, jobId, section);
+  const item = "rounded-xl border border-slate-200 px-4 py-3 open:bg-slate-50/60";
+  const summary = "cursor-pointer text-sm font-semibold text-slate-900";
+  return (
+    <Card title="Add to this job" subtitle="Fill it in here. It's saved in the right place (Finances, Received invoices, Expenses or Machinery hire) and linked to this job." className="lg:col-span-3">
+      <div className="space-y-2">
+        {isAdmin(role) && !locked && (
+          <details name="job-add" className={item}>
+            <summary className={summary}>Cost: materials, wages, fuel, accommodation…</summary>
+            <JobAddForm action={add("finances")} submitLabel="Add cost">
+              <input type="hidden" name="direction" value="out" /><input type="hidden" name="status" value="paid" />
+              <label className={label}>What for<select name="category" required defaultValue="Materials" className={input}>{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label className={label}>Amount (£)<input name="amount" inputMode="decimal" required className={input} /></label>
+              <label className={label}>Date<input name="date" type="date" required defaultValue={today()} className={input} /></label>
+              <label className={label}>Details <span className="font-normal text-slate-500">(optional)</span><input name="description" maxLength={200} placeholder="e.g. 10 tonnes MOT type 1" className={input} /></label>
+            </JobAddForm>
+          </details>
+        )}
+        {isAdmin(role) && (
+          <details name="job-add" className={item}>
+            <summary className={summary}>Payment received from the customer</summary>
+            <JobAddForm action={add("finances")} submitLabel="Add payment">
+              <input type="hidden" name="direction" value="in" /><input type="hidden" name="status" value="paid" />
+              <input type="hidden" name="category" value="Customer payment" /><input type="hidden" name="customer_id" value={customerId} />
+              <label className={label}>Amount (£)<input name="amount" inputMode="decimal" required className={input} /></label>
+              <label className={label}>Date received<input name="date" type="date" required defaultValue={today()} className={input} /></label>
+              <label className={`${label} sm:col-span-2`}>Reference <span className="font-normal text-slate-500">(optional)</span><input name="reference" maxLength={100} placeholder="e.g. invoice number or bank ref" className={input} /></label>
+            </JobAddForm>
+          </details>
+        )}
+        {isAdmin(role) && (
+          <details name="job-add" className={item}>
+            <summary className={summary}>Invoice received from a supplier</summary>
+            <JobAddForm action={add("received-invoices")} submitLabel="Add received invoice">
+              <input type="hidden" name="status" value="unpaid" />
+              <label className={label}>Who sent it<input name="supplier" required maxLength={200} placeholder="e.g. Travis Perkins" className={input} /></label>
+              <label className={label}>Their invoice number<input name="invoice_number" maxLength={200} className={input} /></label>
+              <label className={label}>Total to pay, inc VAT (£)<input name="amount" inputMode="decimal" required className={input} /></label>
+              <label className={label}>Of which VAT (£)<input name="vat" inputMode="decimal" className={input} /></label>
+              <label className={label}>Invoice date<input name="invoice_date" type="date" required defaultValue={today()} className={input} /></label>
+              <label className={label}>Pay by<input name="due_date" type="date" className={input} /></label>
+              <label className={label}>Category<select name="category" required defaultValue="Materials" className={input}>{EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            </JobAddForm>
+          </details>
+        )}
+        {!locked && (
+          <details name="job-add" className={item}>
+            <summary className={summary}>Expense: something a worker paid for</summary>
+            <JobAddForm action={add("expenses")} submitLabel="Add expense">
+              <input type="hidden" name="status" value="submitted" />
+              <label className={label}>What was it for<input name="description" required maxLength={200} placeholder="e.g. Diesel for the dumper" className={input} /></label>
+              <label className={label}>Category<select name="category" required className={input}>{optionsOf("expenses", "category").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+              <label className={label}>Total paid, inc VAT (£)<input name="amount" inputMode="decimal" required className={input} /></label>
+              <label className={label}>Date<input name="date" type="date" required defaultValue={today()} className={input} /></label>
+              <label className={label}>Who spent it<select name="employee_id" className={input}><option value="">—</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
+              <label className={label}>Paid with<select name="paid_with" required className={input}>{optionsOf("expenses", "paid_with").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            </JobAddForm>
+          </details>
+        )}
+        {!locked && (
+          <details name="job-add" className={item}>
+            <summary className={summary}>Machinery hire</summary>
+            <JobAddForm action={add("machinery")} submitLabel="Add hire">
+              <label className={label}>Machine<input name="machine" required maxLength={200} placeholder="e.g. 8T excavator" className={input} /></label>
+              <label className={label}>Hire company<input name="supplier" maxLength={200} className={input} /></label>
+              <label className={label}>Hire start<input name="start_date" type="date" required defaultValue={today()} className={input} /></label>
+              <label className={label}>Expected return<input name="expected_return" type="date" className={input} /></label>
+              <label className={label}>Hire rate (£)<input name="rate" inputMode="decimal" className={input} /></label>
+              <label className={label}>Rate is per<select name="rate_period" required className={input}><option value="day">Day</option><option value="week">Week</option></select></label>
+            </JobAddForm>
+          </details>
+        )}
+      </div>
     </Card>
   );
 }

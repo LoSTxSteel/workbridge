@@ -11,7 +11,7 @@ import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { SubmitButton } from "@/components/SubmitButton";
-import { completeJob, markJobPaid } from "./actions";
+import { completeJob, markJobPaid, reopenJob } from "./actions";
 
 export default async function RecordPage({ params }: { params: Promise<{ section: string; id: string }> }) {
   const { section, id } = await params;
@@ -25,7 +25,8 @@ export default async function RecordPage({ params }: { params: Promise<{ section
   if (!data) notFound(); // missing, or belongs to another business
   const row = data as unknown as Record<string, unknown>;
   const role = me.member.role;
-  const canEdit = r.editRoles.includes(role);
+  const locked = section === "jobs" && row.status === "completed"; // the database enforces this too
+  const canEdit = r.editRoles.includes(role) && !locked;
   const title = String(row[r.titleField] ?? r.singular);
 
   return (
@@ -45,7 +46,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
             <PoundSterling className="h-4 w-4" aria-hidden />Add payment received
           </Link>
         )}
-        {section === "jobs" && canEdit && (row.customer_paid_on ? (
+        {section === "jobs" && r.editRoles.includes(role) && (row.customer_paid_on ? (
           <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><BadgeCheck className="h-4 w-4" aria-hidden />Customer paid</span>
         ) : (
           <form action={markJobPaid.bind(null, id)}>
@@ -54,8 +55,15 @@ export default async function RecordPage({ params }: { params: Promise<{ section
             </SubmitButton>
           </form>
         ))}
-        {section === "jobs" && canEdit && (row.status === "completed" ? (
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><CheckCircle2 className="h-4 w-4" aria-hidden />Completed</span>
+        {section === "jobs" && r.editRoles.includes(role) && (locked ? (
+          <>
+            <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><CheckCircle2 className="h-4 w-4" aria-hidden />Completed</span>
+            {role === "owner" && (
+              <form action={reopenJob.bind(null, id)}>
+                <SubmitButton className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 underline hover:text-slate-900">Reopen</SubmitButton>
+              </form>
+            )}
+          </>
         ) : (
           <form action={completeJob.bind(null, id)}>
             <SubmitButton className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-500">
@@ -63,7 +71,7 @@ export default async function RecordPage({ params }: { params: Promise<{ section
             </SubmitButton>
           </form>
         ))}
-        {canEdit && r.archivable && (
+        {r.editRoles.includes(role) && r.archivable && (
           <form action={archiveRecord.bind(null, section, id, row.archived !== true)}>
             <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               {row.archived === true ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
