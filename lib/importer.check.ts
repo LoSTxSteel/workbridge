@@ -37,7 +37,7 @@ if (!("error" in customers)) {
 const jobs = prepareImport("jobs", "Job,Client,Status,Start,Price\nDrive,Acme Ltd,ongoing,01/03/2026,\"£12,500.00\"\nPatio,Nobody,,,", { customers: new Map([["acme ltd", "11111111-1111-1111-1111-111111111111"]]) }, new Set());
 if (!("error" in jobs)) {
   assert.equal(jobs.good.length, 1);
-  assert.deepEqual(jobs.good[0].row, { name: "Drive", customer_id: "11111111-1111-1111-1111-111111111111", site_address: null, status: "in_progress", start_date: "2026-03-01", due_date: null, completed_date: null, value: "12500.00", description: null, notes: null });
+  assert.deepEqual(jobs.good[0].row, { name: "Drive", customer_id: "11111111-1111-1111-1111-111111111111", site_address: null, status: "in_progress", start_date: "2026-03-01", due_date: null, completed_date: null, customer_paid_on: null, value: "12500.00", description: null, notes: null });
   assert.match(jobs.bad[0].error, /isn't in your customers yet/);
 } else assert.fail(jobs.error);
 
