@@ -144,13 +144,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="flex flex-wrap items-center gap-6 rounded-3xl bg-hivis px-8 py-12 sm:px-12">
-            <div className="flex-1">
-              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Try it on your next job</h2>
-              <p className="mt-2 max-w-[60ch] text-slate-900">{TRIAL_DAYS} days free with everything included. Your records are private to your business and protected by two-step login.</p>
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
+          <div className="flex flex-col gap-5 rounded-2xl bg-hivis px-5 py-7 sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:px-12 sm:py-12">
+            <div className="sm:flex-1">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Try it on your next job</h2>
+              <p className="mt-2 max-w-[60ch] text-sm text-slate-900 sm:text-base">{TRIAL_DAYS} days free with everything included. Your records are private to your business and protected by two-step login.</p>
             </div>
-            <Link href="/signup" className="rounded-full bg-slate-950 px-7 py-3.5 font-bold text-white hover:opacity-90">Start free trial</Link>
+            <Link href="/signup" className="self-start whitespace-nowrap rounded-full bg-slate-950 px-6 py-3 font-bold text-white hover:opacity-90 sm:self-auto sm:px-7 sm:py-3.5">Start free trial</Link>
           </div>
         </section>
       </main>

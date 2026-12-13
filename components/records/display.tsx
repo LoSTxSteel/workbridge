@@ -20,7 +20,7 @@ export function display(f: Field, row: Record<string, unknown>) {
   if (f.type === "money") return formatMoney(Number(v));
   if (f.type === "date") return formatDate(toDate(String(v)));
   if (f.type === "select") {
-    const label = f.options?.find((o) => o.value === v)?.label ?? String(v);
+    const label = f.options?.find((o) => o.value === String(v))?.label ?? String(v);
     return STATUS_TONE[String(v)] ? <Badge tone={STATUS_TONE[String(v)]}>{label.split(" — ")[0]}</Badge> : label.split(" — ")[0];
   }
   return String(v);

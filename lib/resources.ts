@@ -2,7 +2,7 @@
 // and the save/delete actions are all driven by these descriptions.
 import type { Role } from "@/lib/supabase/server";
 
-export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses";
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses" | "bills" | "kit";
 
 export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
 
@@ -262,6 +262,72 @@ export const RESOURCES = {
         hint: "Rejected expenses don't count towards job costs.",
       },
       { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  bills: {
+    table: "bills",
+    title: "Bills to pay",
+    singular: "bill",
+    titleField: "supplier",
+    editRoles: ADMINS,
+    orderBy: { column: "due_date", ascending: true },
+    search: ["supplier", "invoice_number", "notes"],
+    archivable: true,
+    fields: [
+      { name: "supplier", label: "Who sent it", type: "text", required: true, list: true, hint: "e.g. Travis Perkins, Speedy Hire, your subcontractor" },
+      { name: "invoice_number", label: "Their invoice number", type: "text", list: true },
+      { name: "invoice_date", label: "Invoice date", type: "date", required: true },
+      { name: "due_date", label: "Pay by", type: "date", list: true, hint: "Shows on your Reminders as it gets close." },
+      { name: "amount", label: "Total to pay, including VAT (£)", type: "money", required: true, list: true },
+      { name: "vat", label: "Of which VAT (£)", type: "money" },
+      { name: "category", label: "Category", type: "select", required: true, options: EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c })) },
+      { name: "job_id", label: "Job", type: "ref", ref: "jobs", hint: "Once paid, it counts towards this job's costs." },
+      { name: "status", label: "Status", type: "select", required: true, list: true, options: opts(["unpaid", "Not paid yet"], ["paid", "Paid"]), hint: "Set to Paid when you pay it. It's then added to Finances as money out for you, so don't add it there too." },
+      { name: "paid_date", label: "Date paid", type: "date", hint: "Leave empty to use today." },
+      { name: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+  kit: {
+    table: "kit",
+    title: "Kit inspections",
+    singular: "item",
+    titleField: "name",
+    editRoles: STAFF,
+    orderBy: { column: "next_inspection", ascending: true },
+    search: ["name", "serial_number", "inspected_by"],
+    archivable: true,
+    fields: [
+      { name: "name", label: "Item", type: "text", required: true, list: true, hint: "e.g. Harness 3, Petzl lanyard, 2-leg chain sling" },
+      {
+        name: "kind",
+        label: "Type",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(...(["Harness", "Lanyard", "Fall arrest block", "Lifting chains or slings", "Lifting accessory", "Ladder or steps", "Scaffold tower", "Other"].map((c) => [c, c]) as [string, string][])),
+      },
+      { name: "serial_number", label: "Serial or ID number", type: "text", list: true },
+      { name: "employee_id", label: "Who has it", type: "ref", ref: "employees", list: true },
+      { name: "last_inspected", label: "Last thorough inspection", type: "date" },
+      {
+        name: "inspect_every_months",
+        label: "Inspect every",
+        type: "select",
+        required: true,
+        options: opts(["1", "Month"], ["3", "3 months (heavy use)"], ["6", "6 months (usual for harnesses)"], ["12", "12 months"]),
+      },
+      { name: "next_inspection", label: "Next inspection due", type: "date", list: true, hint: "Leave empty and it's worked out from the last inspection. Shows on your Reminders." },
+      { name: "inspected_by", label: "Inspected by", type: "text", hint: "The competent person or company who did the inspection." },
+      { name: "retire_by", label: "Replace by (end of life)", type: "date", hint: "From the maker's label or manual, e.g. harnesses often 5 to 10 years." },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        required: true,
+        list: true,
+        options: opts(["in_use", "OK to use"], ["quarantined", "Do not use (failed or damaged)"], ["retired", "Retired"]),
+      },
+      { name: "notes", label: "Notes", type: "textarea", hint: "Faults found, repairs, where it's kept." },
     ],
   },
 } satisfies Record<SectionKey, Resource>;
