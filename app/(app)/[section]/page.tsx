@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Hammer, Plus, Search, Upload } from "lucide-react";
+import { Hammer, Plus, Search, Undo2, Upload } from "lucide-react";
 import { IMPORTABLE } from "@/lib/importer";
 import { COMING_IN, NAV } from "@/lib/nav";
 import { getResource, selectFor } from "@/lib/resources";
-
-const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { display } from "@/components/records/display";
+
+const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
 export default async function SectionPage({
   params,
@@ -49,7 +49,12 @@ export default async function SectionPage({
           </p>
         </div>
         {canEdit && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {section === "machinery" && (
+              <Link href="/hire-returns" className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
+                <Undo2 className="h-4 w-4" aria-hidden /> Return machines
+              </Link>
+            )}
             {IMPORTABLE.includes(section as never) && (
               <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 <Upload className="h-4 w-4" aria-hidden /> Import
