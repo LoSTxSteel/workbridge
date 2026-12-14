@@ -35,6 +35,7 @@ export default function PrivacyPage() {
         <li><strong>To take payments and keep tax records</strong> (contract and legal obligation).</li>
         <li><strong>To keep Worksbridge secure</strong>, prevent fraud and check new business accounts (legitimate interests).</li>
         <li><strong>To answer support requests</strong> and tell you about important changes to the service or these policies (legitimate interests).</li>
+        <li><strong>To send news and offers</strong>, only if you ticked the box to agree when you signed up (consent). You can withdraw at any time by emailing us or using the unsubscribe link.</li>
         <li>We don&apos;t sell personal data, use it for advertising, or use it to train AI models.</li>
       </ul>
 
@@ -45,7 +46,8 @@ export default function PrivacyPage() {
         <li><strong>Netlify</strong>: website hosting. Pages may be processed on servers in the United States and elsewhere.</li>
         <li><strong>Stripe</strong>: payments and billing.</li>
         <li><strong>Crisp</strong> (Crisp IM SAS, France): the support chat. If you&apos;re logged in when you chat, your name, email and business name are shared so we know who we&apos;re talking to.</li>
-        <li>Our email provider, to send account emails such as invites and password resets.</li>
+        <li><strong>Resend</strong>: sends our emails, such as invites, password resets and messages from support. Emails pass through servers in the United States.</li>
+        <li><strong>GitHub</strong>: stores our weekly backups. Each backup is encrypted before it leaves our database, and GitHub can&apos;t read it.</li>
       </ul>
       <p>We may also share data where the law requires it, or with professional advisers under a duty of confidentiality.</p>
 
@@ -58,6 +60,9 @@ export default function PrivacyPage() {
         <li>If a subscription ends, the account is paused and the data kept so the business can come back or download it. We may delete accounts paused and unused for over 12 months, after 30 days&apos; warning by email.</li>
         <li>Billing records: 6 years, as required for UK tax.</li>
         <li>Support chats: up to 2 years after the conversation, unless we need them longer for a dispute.</li>
+        <li>The record of changes: 2 years, then deleted automatically.</li>
+        <li>Backups: each weekly backup is kept for 90 days. Data you delete stays in older backups until they expire, then it&apos;s gone.</li>
+        <li>&ldquo;Remember this device&rdquo;: 14 days, or until you log out of all devices.</li>
       </ul>
 
       <h2>How we protect it</h2>
@@ -81,6 +86,8 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Login cookies</strong> (strictly necessary): keep you logged in securely. Worksbridge can&apos;t work without them.</li>
         <li><strong>Theme cookie</strong> (strictly necessary): remembers if you chose dark or light mode.</li>
+        <li><strong>Remember this device cookies</strong> (strictly necessary): only set if you tick &ldquo;Remember this device&rdquo; at the two-step code. They let this device skip the code for 14 days.</li>
+        <li><strong>Trial reminder cookie</strong> (strictly necessary): remembers that you closed the &ldquo;choose a plan&rdquo; reminder, for 20 hours.</li>
         <li><strong>Support chat cookies</strong> (Crisp): only set if you click Help to open the chat. They remember your conversation between pages and visits.</li>
         <li><strong>Payment cookies</strong> (Stripe): set on Stripe&apos;s own payment pages to process payments and prevent fraud.</li>
       </ul>
