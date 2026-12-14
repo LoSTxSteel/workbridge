@@ -27,7 +27,11 @@ jobs:
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
+          DB_URL="$(printf %s "$DB_URL" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')" # pasted secrets often carry a stray space or line break
+          echo "::add-mask::$DB_URL" # hide it in this public log even if a tool prints it
           test -n "$DB_URL" || { echo "::error::Add the SUPABASE_DB_URL secret (Supabase > Connect > Session pooler)"; exit 1; }
+          case "$DB_URL" in *"["*|*"]"*) echo "::error::SUPABASE_DB_URL still has [YOUR-PASSWORD] in it: put your real database password there, without the brackets"; exit 1;; esac
+          case "$DB_URL" in postgres://*|postgresql://*) ;; *) echo "::error::SUPABASE_DB_URL should start with postgresql://"; exit 1;; esac
           supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
           supabase db dump --db-url "$DB_URL" -f schema.sql
           supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
