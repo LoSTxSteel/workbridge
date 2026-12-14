@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { mfaSessionExpired, TRUST_COOKIE } from "@/lib/trust";
+import { DEVICE_COOKIE, mfaSessionExpired, TRUST_COOKIE } from "@/lib/trust";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL } from "./config";
 
@@ -15,7 +15,9 @@ export type Member = {
 /** Supabase client for server code. It acts as the logged-in user, so database security rules apply. */
 export async function createClient() {
   const cookieStore = await cookies();
+  const device = cookieStore.get(DEVICE_COOKIE)?.value; // a remembered device proves itself to the database with this
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: device ? { headers: { "x-wb-device": device } } : undefined,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
@@ -49,7 +51,9 @@ export const getCurrentMember = cache(async () => {
 export async function needsMfa() {
   const supabase = await createClient();
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  return data?.nextLevel === "aal2" && data.currentLevel !== "aal2";
+  if (!(data?.nextLevel === "aal2" && data.currentLevel !== "aal2")) return false;
+  const { data: remembered } = await supabase.rpc("device_is_trusted"); // the database checks this device's token
+  return remembered !== true;
 }
 
 /** True when a two-step login has run out: 12 hours, or 14 days on a remembered device (see lib/trust). */

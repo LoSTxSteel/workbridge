@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { TRUST_COOKIE, TRUST_DAYS, trustValue } from "@/lib/trust";
+import { createHash, randomBytes } from "node:crypto";
+import { DEVICE_COOKIE, TRUST_COOKIE, TRUST_DAYS, trustValue } from "@/lib/trust";
 import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { hashCode, makeBackupCodes } from "@/lib/backupCodes";
@@ -85,7 +86,16 @@ export async function verifyLoginCode(next: string, _: FormState, fd: FormData):
   if (error) return { error: "That code didn't work. Codes change every 30 seconds, so try the newest one." };
   const jar = await cookies();
   const { data: who } = await supabase.auth.getUser();
-  if (fd.get("remember") === "on" && who.user) jar.set(TRUST_COOKIE, trustValue(who.user.id), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: TRUST_DAYS * 86_400 });
-  else jar.delete(TRUST_COOKIE);
+  if (fd.get("remember") === "on" && who.user) {
+    const keep = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/", maxAge: TRUST_DAYS * 86_400 };
+    jar.set(TRUST_COOKIE, trustValue(who.user.id), keep);
+    // Next logins on this device skip the code: the browser keeps a random token, the database only its hash.
+    const token = randomBytes(32).toString("base64url");
+    const { error: notSaved } = await supabase.rpc("trust_this_device", { p_hash: createHash("sha256").update(token).digest("hex") });
+    if (!notSaved) jar.set(DEVICE_COOKIE, token, keep);
+  } else {
+    jar.delete(TRUST_COOKIE);
+    jar.delete(DEVICE_COOKIE);
+  }
   redirect(safe(next));
 }

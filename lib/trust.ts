@@ -1,6 +1,8 @@
 // "Remember this device": how long a two-step login lasts before the code is asked for again.
 
 export const TRUST_COOKIE = "wb_trust";
+/** Random token of a remembered device; the database keeps only its hash (see trusted_devices). */
+export const DEVICE_COOKIE = "wb_device";
 export const TRUST_DAYS = 14;
 export const UNTRUSTED_HOURS = 12;
 

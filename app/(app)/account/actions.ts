@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { TRUST_COOKIE } from "@/lib/trust";
+import { DEVICE_COOKIE, TRUST_COOKIE } from "@/lib/trust";
 import { createClient } from "@/lib/supabase/server";
 
 export type AccountState = { error?: string; ok?: string } | undefined;
@@ -28,7 +28,10 @@ export async function deleteBusiness(_: AccountState, fd: FormData): Promise<Acc
 
 /** Ends every login of this person, on every device. The database stops trusting those logins at once. */
 export async function logOutEverywhere() {
-  await (await createClient()).auth.signOut({ scope: "global" });
+  const supabase = await createClient();
+  await supabase.rpc("forget_my_devices"); // remembered devices must enter the 2FA code again
+  await supabase.auth.signOut({ scope: "global" });
+  (await cookies()).delete(DEVICE_COOKIE);
   (await cookies()).delete(TRUST_COOKIE); // this device must enter the 2FA code again too
   redirect("/login?loggedout=all");
 }
@@ -39,6 +42,7 @@ export async function logOutTeam() {
   const { error } = await supabase.rpc("log_out_team");
   if (error) redirect("/account?logout=failed");
   await supabase.auth.signOut({ scope: "local" }); // our own login is already gone; this clears the cookies
+  (await cookies()).delete(DEVICE_COOKIE);
   (await cookies()).delete(TRUST_COOKIE);
   redirect("/login?loggedout=all");
 }
