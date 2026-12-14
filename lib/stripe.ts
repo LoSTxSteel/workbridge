@@ -12,12 +12,12 @@ export const stripeReady = () => Boolean(process.env.STRIPE_SECRET_KEY);
 // Stripe price IDs aren't secret. These are the current ones; an environment variable with the same name overrides
 // them (e.g. when switching from test mode to live mode, which has different IDs).
 const DEFAULT_PRICES: Record<string, string> = {
-  STRIPE_PRICE_STARTER_MONTH: "price_1UlEMARzT3vsaHG6yDbfHweO",
-  STRIPE_PRICE_STARTER_YEAR: "price_1UlENcRzT3vsaHG60TvINBhz",
-  STRIPE_PRICE_PROFESSIONAL_MONTH: "price_1UmDh5RzT3vsaHG6gxdqo2ik",
-  STRIPE_PRICE_PROFESSIONAL_YEAR: "price_1UlEOoRzT3vsaHG61rqMPFXk",
-  STRIPE_PRICE_BUSINESS_MONTH: "price_1UmDiVRzT3vsaHG6Z93Q3tis",
-  STRIPE_PRICE_BUSINESS_YEAR: "price_1UlEPCRzT3vsaHG6FkrjMQ7R",
+  STRIPE_PRICE_STARTER_MONTH: "price_1UmWm0Rp9Mnmd0Bd1JzZMd1z",
+  STRIPE_PRICE_STARTER_YEAR: "price_1UmWofRp9Mnmd0BdbZuT5fSQ",
+  STRIPE_PRICE_PROFESSIONAL_MONTH: "price_1UmWmyRp9Mnmd0BdeLDjdw5I",
+  STRIPE_PRICE_PROFESSIONAL_YEAR: "price_1UmWpCRp9Mnmd0BdCGEiRfZM",
+  STRIPE_PRICE_BUSINESS_MONTH: "price_1UmWnzRp9Mnmd0BdXDrzN4zQ",
+  STRIPE_PRICE_BUSINESS_YEAR: "price_1UmWphRp9Mnmd0Bdj4EoUeBj",
 };
 
 export function priceId(plan: PlanKey, interval: Interval) {
@@ -26,10 +26,7 @@ export function priceId(plan: PlanKey, interval: Interval) {
 }
 
 // Prices that were replaced but still have paying subscribers on them.
-const OLD_PRICES: Record<string, { plan: PlanKey; interval: Interval }> = {
-  price_1UlENFRzT3vsaHG6LE44EJ0v: { plan: "business", interval: "month" },
-  price_1UlEMgRzT3vsaHG6gUPGFh39: { plan: "professional", interval: "month" },
-};
+const OLD_PRICES: Record<string, { plan: PlanKey; interval: Interval }> = {};
 
 /** Which plan and interval a Stripe price belongs to. */
 export function planForPrice(price: string): { plan: PlanKey; interval: Interval } | null {

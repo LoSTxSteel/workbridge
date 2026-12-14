@@ -30,10 +30,9 @@ assert.equal(billingState({ plan: "starter", billing_status: "active", trial_end
 assert.equal(billingState({ plan: "starter", billing_status: "comped", trial_ends_at: null }, now2).hasDocuments, true);
 console.log("stripe checks passed");
 
-// Business monthly price was replaced; old subscribers still map to Business.
+// Live price IDs map to their plans.
 import { planForPrice as pfp } from "./stripe";
-assert.deepEqual(pfp("price_1UmDiVRzT3vsaHG6Z93Q3tis"), { plan: "business", interval: "month" });
-assert.deepEqual(pfp("price_1UlENFRzT3vsaHG6LE44EJ0v"), { plan: "business", interval: "month" });
-assert.deepEqual(pfp("price_1UmDh5RzT3vsaHG6gxdqo2ik"), { plan: "professional", interval: "month" });
-assert.deepEqual(pfp("price_1UlEMgRzT3vsaHG6gUPGFh39"), { plan: "professional", interval: "month" });
+assert.deepEqual(pfp("price_1UmWnzRp9Mnmd0BdXDrzN4zQ"), { plan: "business", interval: "month" });
+assert.deepEqual(pfp("price_1UmWofRp9Mnmd0BdbZuT5fSQ"), { plan: "starter", interval: "year" });
+assert.equal(pfp("price_1UmDiVRzT3vsaHG6Z93Q3tis"), null, "old sandbox price no longer known");
 console.log("stripe price checks passed");
