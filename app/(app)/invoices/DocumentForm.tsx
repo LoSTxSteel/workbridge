@@ -6,7 +6,7 @@ import { totals, VAT_RATES } from "@/lib/money";
 import { formatPence } from "@/lib/dates";
 import type { DocState } from "./actions";
 
-type Opt = { value: string; label: string };
+type Opt = { value: string; label: string; customer?: string | null };
 type Row = { description: string; quantity: string; unit_price: string; vat_rate: number };
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 sm:text-sm";
 const blank: Row = { description: "", quantity: "1", unit_price: "", vat_rate: 20 };
@@ -29,6 +29,8 @@ export function DocumentForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   const [rows, setRows] = useState<Row[]>(initial.lines.length ? initial.lines : [blank]);
   const [rc, setRc] = useState(initial.reverse_charge ?? false);
+  const [customer, setCustomer] = useState(initial.customer_id ?? "");
+  const customerJobs = customer ? jobs.filter((j) => j.customer === customer) : jobs; // only the chosen customer's jobs
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const num = (s: string) => Number(s.replace(/[£,\s]/g, "")) || 0;
   const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate })), rc);
@@ -38,16 +40,16 @@ export function DocumentForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-700">
           Customer <span className="text-red-600">*</span>
-          <select name="customer_id" required defaultValue={initial.customer_id ?? ""} className={field}>
+          <select name="customer_id" required value={customer} onChange={(e) => setCustomer(e.target.value)} className={field}>
             <option value="" disabled>Choose a customer…</option>
             {customers.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium text-slate-700">
           Job (optional)
-          <select name="job_id" defaultValue={initial.job_id ?? ""} className={field}>
-            <option value="">—</option>
-            {jobs.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}
+          <select key={customer} name="job_id" defaultValue={customerJobs.some((j) => j.value === initial.job_id) ? initial.job_id : ""} className={field}>
+            <option value="">{customer && customerJobs.length === 0 ? "No jobs for this customer" : "—"}</option>
+            {customerJobs.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium text-slate-700">

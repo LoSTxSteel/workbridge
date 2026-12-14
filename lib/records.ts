@@ -9,7 +9,8 @@ export async function loadRefOptions(r: Resource): Promise<Record<string, Option
   const lists = await Promise.all(
     refs.map((f) => {
       const target = RESOURCES[f.ref!];
-      let q = supabase.from(target.table).select(`id, ${target.titleField}`).order(target.titleField).limit(1000);
+      // Jobs carry their customer, so a form can show only the chosen customer's jobs.
+      let q = supabase.from(target.table).select(`id, ${target.titleField}${f.ref === "jobs" ? ", customer_id" : ""}`).order(target.titleField).limit(1000);
       if ("archivable" in target && target.archivable) q = q.eq("archived", false);
       return q;
     }),
@@ -17,7 +18,7 @@ export async function loadRefOptions(r: Resource): Promise<Record<string, Option
   return Object.fromEntries(
     refs.map((f, i) => {
       const target = RESOURCES[f.ref!];
-      return [f.name, ((lists[i].data ?? []) as unknown as Record<string, string>[]).map((row) => ({ value: row.id, label: row[target.titleField] }))];
+      return [f.name, ((lists[i].data ?? []) as unknown as Record<string, string>[]).map((row) => ({ value: row.id, label: row[target.titleField], ...(f.ref === "jobs" ? { customer: row.customer_id ?? null } : {}) }))];
     }),
   );
 }
