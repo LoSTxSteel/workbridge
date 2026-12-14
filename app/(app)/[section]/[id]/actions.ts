@@ -101,6 +101,12 @@ export async function resetEmployeeTwoFactor(employeeId: string, _: LoginState):
   if (!e?.user_id) return { error: "They don't have a login." };
   const admin = adminClient();
   if (!admin) return { error: "Not available right now." };
+  // Logins are linked by email, so this login could also belong to another firm: only reset it if it's ours alone, and never the owner's.
+  const business = (await getCurrentMember())?.member?.business?.id;
+  const { data: seats } = await admin.from("members").select("business_id, role").eq("user_id", e.user_id);
+  if (!business || !seats?.length || seats.some((s) => s.business_id !== business || s.role === "owner")) {
+    return { error: "This login is also used outside your business, or it's the owner's, so it can't be reset from here. Ask them to contact support." };
+  }
   const { data } = await admin.auth.admin.mfa.listFactors({ userId: e.user_id });
   for (const f of data?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ userId: e.user_id, id: f.id });
   return { ok: "Two-step verification removed. They can log in with their password and turn it on again from their Account page." };

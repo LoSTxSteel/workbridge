@@ -43,7 +43,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     if (role !== "owner" && role !== "admin") {
       return <Notice title="Worksbridge is paused for your business">{business.name}&apos;s subscription needs renewing. Please ask the business owner to choose a plan.</Notice>;
     }
-    redirect("/billing");
+    return (
+      <Notice title="Your free trial has ended">
+        Choose a plan to carry on using Worksbridge. Nothing has been deleted.{" "}
+        <Link href="/billing" className="font-semibold text-brand-600 underline">Choose a plan</Link>
+      </Notice>
+    );
   }
   const alertCount = role === "employee" ? 0 : unread;
   return (

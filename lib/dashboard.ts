@@ -81,6 +81,7 @@ export const getDashboard = cache(async () => {
 /** Unread reminders for the bell in the top bar. */
 export async function unreadCount() {
   const supabase = await createClient();
+  if (!(await supabase.auth.getClaims()).data?.claims) return 0; // logged out: nothing to count
   const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null).is("completed_at", null).is("dismissed_at", null);
   return count ?? 0;
 }

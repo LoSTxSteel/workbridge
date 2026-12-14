@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   };
   const header = request.headers.get("stripe-signature");
   if (!verifyStripeSignature(raw, header, process.env.STRIPE_WEBHOOK_SECRET ?? "")) {
-    await log("bad signature", undefined, `secret set: ${Boolean(process.env.STRIPE_WEBHOOK_SECRET)}, header present: ${Boolean(header)}, body starts: ${raw.slice(0, 60)}`);
+    if (header) await log("bad signature", undefined, `secret set: ${Boolean(process.env.STRIPE_WEBHOOK_SECRET)}, header present: ${Boolean(header)}, body starts: ${raw.slice(0, 60)}`);
     return new NextResponse("Invalid signature", { status: 400 });
   }
   if (!db) return new NextResponse("Not configured", { status: 500 });
