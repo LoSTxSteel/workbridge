@@ -9,7 +9,7 @@ import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
 
-type User = { name: string; role: Role; businessName: string };
+type User = { name: string; role: Role; businessName: string; pro: boolean };
 
 export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
   const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -19,7 +19,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  const items = NAV.filter((n) => n.roles.includes(user.role));
+  const items = NAV.filter((n) => n.roles.includes(user.role) && (!n.pro || user.pro)); // hide what their plan doesn't include
   // Phone tab bar: the pages people use most on site, plus "More" for the full menu.
   const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/calendar", "/leave", "/expenses", "/reminders", "/customers", "/account"];
   const tabs = TAB_ORDER.flatMap((h) => items.filter((n) => n.href === h)).slice(0, 4);

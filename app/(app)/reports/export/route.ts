@@ -4,6 +4,7 @@ import { formatDate } from "@/lib/dates";
 import { iso, loadReportData, readRange } from "@/lib/reportData";
 import { jobProfit } from "@/lib/reports";
 import { getCurrentMember } from "@/lib/supabase/server";
+import { billingState } from "@/lib/plans";
 
 // Excel downloads for owners and admins. The database also limits the data to their own business.
 const STATUS: Record<string, string> = { planned: "Planned", in_progress: "In progress", on_hold: "On hold", completed: "Completed", cancelled: "Cancelled" };
@@ -12,6 +13,7 @@ export async function GET(request: NextRequest) {
   const me = await getCurrentMember();
   const role = me?.member?.role;
   if (role !== "owner" && role !== "admin") return new NextResponse("Not found", { status: 404 });
+  if (!billingState(me!.member!.business!).hasDocuments) return new NextResponse("Excel reports are on the Professional plan.", { status: 403 });
   const sp = Object.fromEntries(request.nextUrl.searchParams);
   const { range } = readRange({ period: "custom", from: sp.from, to: sp.to });
   const d = await loadReportData(range);

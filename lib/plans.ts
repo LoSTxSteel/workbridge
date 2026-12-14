@@ -17,7 +17,7 @@ export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: num
     monthly: 29.99,
     yearly: 299.9,
     staff: 20,
-    features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "CSV exports"],
+    features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "Excel exports"],
   },
   business: {
     name: "Business",

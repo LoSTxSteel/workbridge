@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       alertCount={alertCount}
-      user={{ name: me.member!.full_name || me.email, role: me.member!.role, businessName: business.name }}
+      user={{ name: me.member!.full_name || me.email, role: me.member!.role, businessName: business.name, pro: billing.hasDocuments }}
     >
       {billing.inTrial && billing.trialLeft <= 7 && (role === "owner" || role === "admin") && (
         <p className="mb-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-slate-700">
