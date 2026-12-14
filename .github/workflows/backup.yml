@@ -1,8 +1,9 @@
-# Weekly copy of the whole database, locked with a passphrase, kept for 90 days.
+# Weekly copy of the whole database and every uploaded file, locked with a passphrase, kept for 90 days.
 # This repo is public, so the copy is encrypted before it is stored: without BACKUP_PASSPHRASE it is useless.
 # To restore: download the file from the run's Artifacts, then
 #   gpg -d worksbridge-YYYY-MM-DD.tar.gz.gpg | tar xz      (asks for the passphrase)
 # and load roles.sql, schema.sql, data.sql into a new Supabase project with psql, in that order.
+# Uploaded files are in files/<bucket>/: upload them back to the same bucket and paths.
 name: Weekly database backup
 
 on:
@@ -37,16 +38,31 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
           test -s schema.sql && test -s data.sql
 
+      - name: Copy the uploaded files
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
+        run: |
+          test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" || { echo "::error::Add the SUPABASE_S3_KEY_ID and SUPABASE_S3_SECRET secrets (Supabase > Storage > S3 settings)"; exit 1; }
+          # Supabase Storage speaks the S3 protocol; this copies every bucket, file for file.
+          export AWS_DEFAULT_REGION=eu-central-1
+          ep="https://xwotbwafpitxaftqhfzx.storage.supabase.co/storage/v1/s3"
+          mkdir -p files
+          for b in $(aws s3 ls --endpoint-url "$ep" | awk '{print $3}'); do
+            aws s3 sync "s3://$b" "files/$b" --endpoint-url "$ep" --only-show-errors
+          done
+          echo "Files copied: $(find files -type f | wc -l)"
+
       - name: Lock it with the passphrase
         env:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           test -n "$PASS" || { echo "::error::Add the BACKUP_PASSPHRASE secret"; exit 1; }
           name="worksbridge-$(date -u +%F)"
-          tar czf - roles.sql schema.sql data.sql \
+          tar czf - roles.sql schema.sql data.sql files \
             | gpg --batch --yes --pinentry-mode loopback --passphrase-file <(printf %s "$PASS") \
                   --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg"
-          rm roles.sql schema.sql data.sql # only the locked copy leaves this machine
+          rm -r roles.sql schema.sql data.sql files # only the locked copy leaves this machine
           echo "NAME=$name" >> "$GITHUB_ENV"
           ls -la "$name.tar.gz.gpg"
 
