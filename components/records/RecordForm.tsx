@@ -94,9 +94,6 @@ export function RecordForm({
 
 export function DeleteButton({ action, what }: { action: () => Promise<{ error?: string } | undefined>; what: string }) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  // When the form has both, the Job list only shows the chosen customer's jobs.
-  const [customer, setCustomer] = useState(String(values.customer_id ?? ""));
-  const linked = fields.some((f) => f.name === "customer_id" && f.type === "ref");
   return (
     <details className="text-sm">
       <summary className="inline-flex cursor-pointer list-none items-center rounded-lg border border-red-300 px-3 py-2 font-medium text-red-600 hover:bg-red-50">Delete this {what}</summary>
