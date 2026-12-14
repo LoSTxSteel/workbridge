@@ -5,6 +5,10 @@ import { useActionState, useState } from "react";
 import { CheckCircle2, FileUp, TriangleAlert } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { previewImport, runImport, type ImportState } from "./actions";
+import { readXlsx, rowsToTsv } from "@/lib/xlsxRead";
+
+const inflateInBrowser = async (data: Uint8Array) =>
+  new Uint8Array(await new Response(new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
 
 const box = "rounded-xl border border-slate-200 bg-card p-5 shadow-sm";
 
@@ -19,11 +23,19 @@ export function ImportForm({ section, title, singular }: { section: string; titl
   function onFile(file: File | undefined) {
     setFileError("");
     if (!file) return;
-    if (/\.(xlsx?|numbers|ods)$/i.test(file.name)) {
-      setFileError("That's an Excel file. Open it in Excel and choose File → Save As → \"CSV UTF-8 (Comma delimited)\", then pick the new .csv file. Or just copy the cells and paste them below.");
+    if (/\.(xls|numbers|ods)$/i.test(file.name)) {
+      setFileError("That's an older spreadsheet format. In Excel choose File → Save As → \"Excel Workbook (.xlsx)\" and pick the new file. Or just copy the cells and paste them below.");
       return;
     }
     if (file.size > 3_000_000) return setFileError("That file is over 3 MB. Please split it into smaller files.");
+    if (/\.xlsx$/i.test(file.name)) {
+      // Excel: read the first sheet here in the browser and turn it into the same rows as a paste.
+      file.arrayBuffer()
+        .then((b) => readXlsx(new Uint8Array(b), inflateInBrowser))
+        .then((rows) => { setText(rowsToTsv(rows)); setFileName(file.name); })
+        .catch(() => setFileError("We couldn't read that Excel file. Try saving it again, or copy the cells and paste them below."));
+      return;
+    }
     file.text().then((t) => { setText(t); setFileName(file.name); });
   }
 
@@ -47,7 +59,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
         <h2 className="font-semibold text-slate-900">Step 2 · Add your spreadsheet</h2>
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 p-6 text-center hover:border-brand-500">
           <FileUp className="h-7 w-7 text-slate-400" aria-hidden />
-          <span className="text-sm font-medium text-slate-900">{fileName ? `Chosen: ${fileName}` : "Choose a CSV file"}</span>
+          <span className="text-sm font-medium text-slate-900">{fileName ? `Chosen: ${fileName}` : "Choose an Excel or CSV file"}</span>
           <span className="text-xs text-slate-500">or copy the cells in Excel / Google Sheets (including the column names) and paste them below</span>
           <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>

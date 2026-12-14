@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { buildXlsx, XLSX_TYPE } from "@/lib/xlsx";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 
 const TABLES = [
   "businesses", "members", "customers", "jobs", "job_assignments", "employees", "employee_certificates", "hires", "transactions",
-  "vehicles", "renewals", "expenses", "reminder_settings", "notifications", "documents", "document_lines", "document_payments", "audit_log",
+  "vehicles", "renewals", "expenses", "reminder_settings", "notifications", "documents", "document_lines", "document_payments",
+  "bills", "kit", "kit_inspections", "leave_requests", "job_vehicles", "job_documents", "audit_log",
 ];
 
 // UK GDPR data portability: owners and admins can download everything stored for their business.
@@ -14,12 +16,18 @@ export async function GET() {
   if (role !== "owner" && role !== "admin") return new NextResponse("Not found", { status: 404 });
   const supabase = await createClient();
   const results = await Promise.all(TABLES.map((t) => supabase.from(t).select("*").limit(100000)));
-  const data = Object.fromEntries(TABLES.map((t, i) => [t, results[i].data ?? []]));
-  const body = JSON.stringify({ exported_at: new Date().toISOString(), business: me!.member!.business!.name, ...data }, null, 2);
-  return new NextResponse(body, {
+  // One sheet per kind of record, every column, as an Excel workbook anyone can open.
+  const cellOf = (v: unknown) => (v === null || v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : v);
+  const bytes = buildXlsx(TABLES.map((t, i) => {
+    const rows = (results[i].data ?? []) as Record<string, unknown>[];
+    const cols = rows.length ? Object.keys(rows[0]) : ["(none)"];
+    const pretty = t.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+    return { name: pretty, title: `${pretty}: ${me!.member!.business!.name}`, subtitle: `Exported ${new Date().toISOString().slice(0, 10)} · ${rows.length} rows`, columns: cols.map((header) => ({ header })), rows: rows.map((r) => cols.map((c) => cellOf(r[c]))) };
+  }));
+  return new NextResponse(bytes as unknown as BodyInit, {
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="worksbridge-export-${new Date().toISOString().slice(0, 10)}.json"`,
+      "Content-Type": XLSX_TYPE,
+      "Content-Disposition": `attachment; filename="worksbridge-export-${new Date().toISOString().slice(0, 10)}.xlsx"`,
       "Cache-Control": "private, no-store",
     },
   });

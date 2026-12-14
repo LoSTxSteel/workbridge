@@ -3,7 +3,8 @@
 import { deflateRawSync } from "node:zlib";
 
 export type Col = { header: string; kind?: "text" | "money" | "date" | "number" | "percent" };
-export type Sheet = { name: string; title: string; subtitle?: string; columns: Col[]; rows: unknown[][]; totals?: boolean };
+export type Sheet = { name: string; title?: string; subtitle?: string; // no title: the column names go in row 1 (import templates)
+  columns: Col[]; rows: unknown[][]; totals?: boolean };
 
 const esc = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const colName = (i: number): string => (i >= 26 ? colName(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
@@ -25,11 +26,11 @@ function cell(ref: string, v: unknown, kind: Col["kind"], total = false): string
 }
 
 function sheetXml(sh: Sheet): string {
-  const HEAD = 4; // title, subtitle, blank, then headers
+  const HEAD = sh.title ? 4 : 1; // title, subtitle, blank, then headers
   const last = colName(sh.columns.length - 1);
   const rows: string[] = [
-    `<row r="1" ht="22" customHeight="1">${cell("A1", sh.title, "text").replace(`s="${S.text}"`, `s="${S.title}"`)}</row>`,
-    sh.subtitle ? `<row r="2">${cell("A2", sh.subtitle, "text").replace(`s="${S.text}"`, `s="${S.subtitle}"`)}</row>` : "",
+    sh.title ? `<row r="1" ht="22" customHeight="1">${cell("A1", sh.title, "text").replace(`s="${S.text}"`, `s="${S.title}"`)}</row>` : "",
+    sh.title && sh.subtitle ? `<row r="2">${cell("A2", sh.subtitle, "text").replace(`s="${S.text}"`, `s="${S.subtitle}"`)}</row>` : "",
     `<row r="${HEAD}" ht="20" customHeight="1">${sh.columns.map((c, i) => `<c r="${colName(i)}${HEAD}" t="inlineStr" s="${S.header}"><is><t>${esc(c.header)}</t></is></c>`).join("")}</row>`,
   ];
   sh.rows.forEach((r, ri) => {

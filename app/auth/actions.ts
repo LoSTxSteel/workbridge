@@ -29,16 +29,19 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     !values.full_name || values.full_name.length > 120 ? "Please enter your name." :
     values.business_name.length < 2 || values.business_name.length > 120 ? "Please enter your business name (2–120 characters)." :
     !EMAIL.test(values.email) ? "Please enter a valid email address." :
+    fd.get("terms") !== "on" ? "Please tick the box to agree to the terms of service." :
     passwordProblem(pw);
   if (error) return { error, values };
 
   const supabase = await createClient();
+  const now = new Date().toISOString();
   const { data, error: err } = await supabase.auth.signUp({
     email: values.email,
     password: pw,
     options: {
       emailRedirectTo: `${await siteUrl()}/auth/confirm`,
-      data: { full_name: values.full_name, business_name: values.business_name },
+      // Kept on the login record: when they agreed to the terms, and whether they want marketing emails (PECR consent).
+      data: { full_name: values.full_name, business_name: values.business_name, terms_accepted_at: now, marketing_opt_in: fd.get("marketing") === "on", marketing_opt_in_at: fd.get("marketing") === "on" ? now : null },
     },
   });
   if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };

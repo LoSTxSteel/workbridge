@@ -23,7 +23,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <TwoFactor factorId={factors?.totp?.[0]?.id ?? null} />
       </Card>
       {(role === "owner" || role === "admin") && (
-        <Card title="Download your data" subtitle="Everything stored for your business, in one file (JSON)">
+        <Card title="Download your data" subtitle="Everything stored for your business, in one Excel file (a sheet for each kind of record)">
           <a href="/account/export" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden /> Download all data
           </a>

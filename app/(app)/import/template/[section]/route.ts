@@ -1,4 +1,4 @@
-import { toCsv } from "@/lib/csv";
+import { buildXlsx, XLSX_TYPE } from "@/lib/xlsx";
 import { IMPORTABLE, importFields } from "@/lib/importer";
 import { RESOURCES, type Field, type SectionKey } from "@/lib/resources";
 
@@ -27,8 +27,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ section: s
   const { section } = await params;
   if (!IMPORTABLE.includes(section as SectionKey)) return new Response("Not found", { status: 404 });
   const fields = importFields(RESOURCES[section as SectionKey]);
-  const csv = toCsv(fields.map((f) => f.label), [fields.map((f) => example(f, section as SectionKey))]);
-  return new Response(csv, {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="worksbridge-${section}-template.csv"` },
+  // No title rows: the column names must be row 1 so the file can be filled in and uploaded straight back.
+  const bytes = buildXlsx([{ name: RESOURCES[section as SectionKey].title, columns: fields.map((f) => ({ header: f.label })), rows: [fields.map((f) => example(f, section as SectionKey))] }]);
+  return new Response(bytes as unknown as BodyInit, {
+    headers: { "Content-Type": XLSX_TYPE, "Content-Disposition": `attachment; filename="worksbridge-${section}-template.xlsx"` },
   });
 }

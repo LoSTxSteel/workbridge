@@ -28,17 +28,25 @@ type Row = {
   vat_number: string | null;
   member_count: number;
   current_period_end: string | null;
+  last_login: string | null;
+  owner_marketing: boolean;
 };
+
+const DAY = 86_400_000;
+const daysAgo = (d: string | null) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / DAY) : null);
+const seen = (d: string | null) => { const n = daysAgo(d); return n === null ? "never logged in" : n === 0 ? "last seen today" : n === 1 ? "last seen yesterday" : `last seen ${n} days ago`; };
+// Active accounts nobody has used for 14+ days: worth a friendly email.
+const quiet = (r: Row) => r.status === "active" && (daysAgo(r.last_login) ?? 999) >= 14;
 
 const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
 
 // Worksbridge staff only: approve, reject or suspend business accounts.
 export const metadata = { title: "Admin · Worksbridge", robots: { index: false } };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string; sort?: string }> }) {
   if (!(await getCurrentMember())) redirect("/admin/login");
   if (await needsMfa()) redirect("/login/verify?next=/admin");
-  const { show = "all" } = await searchParams;
+  const { show = "all", sort = "newest" } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("businesses_for_review");
   if (error) notFound(); // not a platform admin (or not logged in): pretend the page doesn't exist
@@ -48,13 +56,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const FILTERS: [string, string, (r: Row) => boolean][] = [
     ["all", "All", () => true],
     ["pending", "Waiting for review", (r) => r.status === "pending"],
+    ["quiet", "Not seen for 14+ days", quiet],
     ["paying", "Paying", (r) => r.billing_status === "active"],
     ["trial", "On trial", (r) => r.billing_status === "trialing" && r.status === "active"],
     ["problem", "Payment problem", (r) => ["past_due", "unpaid", "canceled"].includes(r.billing_status)],
     ["free", "Free access", (r) => r.billing_status === "comped"],
     ["suspended", "Suspended / rejected", (r) => r.status === "suspended" || r.status === "rejected"],
   ];
-  const shown = rows.filter((FILTERS.find((f) => f[0] === show) ?? FILTERS[0])[2]);
+  const SORTS: [string, string, (a: Row, b: Row) => number][] = [
+    ["newest", "Newest sign-up", (a, b) => b.created_at.localeCompare(a.created_at)],
+    ["seen", "Last seen (recent first)", (a, b) => (b.last_login ?? "").localeCompare(a.last_login ?? "")],
+    ["quietest", "Longest since seen", (a, b) => (a.last_login ?? "").localeCompare(b.last_login ?? "")],
+    ["name", "Name A to Z", (a, b) => a.name.localeCompare(b.name)],
+  ];
+  const shown = rows.filter((FILTERS.find((f) => f[0] === show) ?? FILTERS[0])[2]).sort((SORTS.find((x) => x[0] === sort) ?? SORTS[0])[2]);
+  const quietRows = rows.filter(quiet);
 
   return (
     <div className="mx-auto max-w-5xl p-4 sm:p-8">
@@ -68,6 +84,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <SubmitButton className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
         </form>
       </div>
+      {quietRows.length > 0 && show !== "quiet" && (
+        <a href="/admin?show=quiet&sort=quietest" className="mb-4 block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
+          <strong>{quietRows.length} active {quietRows.length === 1 ? "business hasn't" : "businesses haven't"} been seen for 14 days or more.</strong> Worth a friendly email. Show them
+        </a>
+      )}
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
         {FILTERS.map(([key, label, f]) => (
           <a key={key} href={`/admin?show=${key}`} aria-current={show === key ? "page" : undefined}
@@ -76,6 +97,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </a>
         ))}
       </nav>
+      <form className="mb-4 flex items-center gap-2 text-sm">
+        <input type="hidden" name="show" value={show} />
+        <label htmlFor="sort" className="text-slate-600">Sort by</label>
+        <select id="sort" name="sort" defaultValue={sort} className="rounded-lg border border-slate-300 bg-card px-2 py-1.5">
+          {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+        </select>
+        <button className="rounded-full border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Apply</button>
+      </form>
       <ul className="space-y-3">
         {shown.map((r) => (
           <li key={r.id} className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
@@ -85,12 +114,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <p className="font-semibold text-slate-900">{r.name}</p>
                 <Badge tone={TONE[r.status]}>{r.status}</Badge>
                 {!r.owner_email_confirmed && <Badge tone="grey">email not confirmed</Badge>}
+                {quiet(r) && <Badge tone="amber">not seen {daysAgo(r.last_login) === null ? "yet" : `for ${daysAgo(r.last_login)} days`}</Badge>}
+                {r.owner_marketing && <Badge tone="green">OK to email offers</Badge>}
               </div>
               <p className="truncate text-sm text-slate-600">
-                {r.owner_name || "No name"} · {r.owner_email ?? "no owner"}
+                {r.owner_name || "No name"} · {r.owner_email ? <a href={`mailto:${r.owner_email}?subject=${encodeURIComponent(`Checking in from Worksbridge`)}`} className="text-brand-600 hover:underline">{r.owner_email}</a> : "no owner"}
               </p>
               <p className="text-xs text-slate-500">
-                Signed up {formatDate(new Date(r.created_at))}
+                Signed up {formatDate(new Date(r.created_at))} · <strong className="font-medium text-slate-700">{seen(r.last_login)}</strong>
                 {r.reviewed_at && ` · reviewed ${formatDate(new Date(r.reviewed_at))}`}
                 {` · ${r.billing_status === "comped" ? "complimentary" : `${r.plan}, ${r.billing_status}`}`}
                 {r.billing_status === "trialing" && r.trial_ends_at && ` until ${formatDate(new Date(r.trial_ends_at))}`}

@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { billingState } from "@/lib/plans";
+import { TrialNudge } from "@/components/TrialNudge";
 import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
-import { getCurrentMember, mfaExpired, needsMfa } from "@/lib/supabase/server";
+import { createClient, getCurrentMember, mfaExpired, needsMfa } from "@/lib/supabase/server";
 import { SupportChatUser } from "@/components/SupportChat";
 import { SetupScreen } from "./setup/SetupScreen";
 import { signOut } from "@/app/auth/actions";
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!me) redirect("/login");
   if (await needsMfa()) redirect("/login/verify"); // 2FA on but no code yet this session
   if (await mfaExpired()) redirect("/auth/expired"); // code too old: 12 hours, or 14 days on a remembered device
+  await (await createClient()).rpc("touch_last_seen"); // admin "not seen for 14 days" list; the database writes at most every 6 hours
 
   const business = me.member?.business;
   if (!business) {
@@ -52,6 +54,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {billing.trialLeft} day{billing.trialLeft === 1 ? "" : "s"} left in your free trial.{" "}
           <Link href="/billing" className="font-semibold text-brand-600 hover:text-brand-500">Choose a plan</Link>
         </p>
+      )}
+      {/* From day 10 of the 14-day trial: an optional pop-up reminder (not on the billing page itself). */}
+      {billing.inTrial && billing.trialLeft <= 4 && (role === "owner" || role === "admin") && !path.startsWith("/billing") && (
+        <TrialNudge daysLeft={billing.trialLeft} initiallyHidden={(await cookies()).has("wb_trial_nudge")} />
       )}
       {billing.pastDue && (role === "owner" || role === "admin") && (
         <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">

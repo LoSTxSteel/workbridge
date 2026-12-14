@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/app/auth/actions";
 
-type Field = { name: string; label: string; type?: string; autoComplete?: string; hint?: string };
+type Field = { name: string; label: React.ReactNode; type?: string; autoComplete?: string; hint?: string };
 
 export function AuthForm({
   action,

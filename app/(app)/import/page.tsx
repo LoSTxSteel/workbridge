@@ -34,7 +34,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
         <ol className="grid gap-3 text-sm sm:grid-cols-3">
           {[
             ["1. Choose what to import", "Start with customers, then employees, then jobs, so everything links up."],
-            ["2. Add your spreadsheet", "Upload a CSV file, or copy and paste the cells straight from Excel or Google Sheets."],
+            ["2. Add your spreadsheet", "Upload an Excel (.xlsx) or CSV file, or copy and paste the cells straight from Excel or Google Sheets."],
             ["3. Check, then import", "We match your columns, show you the first rows and explain any problems in plain English."],
           ].map(([t, d]) => (
             <li key={t} className="rounded-xl border border-slate-200 bg-card p-4"><p className="font-semibold text-slate-900">{t}</p><p className="mt-1 text-slate-600">{d}</p></li>
@@ -61,8 +61,8 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
           <summary className="cursor-pointer font-semibold text-slate-900">Getting your data out of your old system</summary>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li><strong>Excel or Google Sheets:</strong> select your table (including the column names), copy, and paste it into the box on the next page. No saving needed.</li>
-            <li><strong>Sage, Xero, QuickBooks and most accounts software:</strong> open your customer (or contact) list and look for <em>Export</em>, then choose CSV. Upload that file as it is: we recognise most column names.</li>
-            <li><strong>Bank statements:</strong> most online banks let you download transactions as CSV. Import them under Finances. Minus amounts become money out.</li>
+            <li><strong>Sage, Xero, QuickBooks and most accounts software:</strong> open your customer (or contact) list and look for <em>Export</em>, then choose Excel or CSV. Upload that file as it is: we recognise most column names.</li>
+            <li><strong>Bank statements:</strong> most online banks let you download transactions as Excel or CSV. Import them under Finances. Minus amounts become money out.</li>
             <li><strong>Paper or notes:</strong> download our template, fill it in, and upload it.</li>
           </ul>
         </details>

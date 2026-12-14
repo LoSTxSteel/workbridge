@@ -15,11 +15,10 @@ export default function SignupPage() {
           { name: "business_name", label: "Business name", autoComplete: "organization" },
           { name: "email", label: "Work email", type: "email", autoComplete: "email" },
           { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
+          { name: "terms", type: "checkbox", label: <>I agree to the <a href="/terms" target="_blank" className="font-medium text-brand-600 underline">terms of service</a> and have read the <a href="/privacy" target="_blank" className="font-medium text-brand-600 underline">privacy notice</a>. <span className="text-red-600">(required)</span></> },
+          { name: "marketing", type: "checkbox", label: "Send me tips, product news and offers by email (optional)", hint: "You'll still get emails about your account and trial. Unsubscribe any time." },
         ]}
       />
-      <p className="mt-4 text-xs text-slate-500">
-        By creating an account you agree to our <a href="/terms" className="font-medium text-brand-600 underline">terms of service</a> and <a href="/privacy" className="font-medium text-brand-600 underline">privacy notice</a>.
-      </p>
       <p className="mt-6 text-center text-sm text-slate-500">
         Already have an account? <Link href="/login" className="font-medium text-brand-600 hover:text-brand-500">Log in</Link>
       </p>
