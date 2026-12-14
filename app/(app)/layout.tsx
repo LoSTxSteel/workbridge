@@ -13,11 +13,14 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 // Everything inside this folder requires a logged-in member of a business.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [me, unread] = await Promise.all([getCurrentMember(), unreadCount()]); // in parallel: each is a trip to the database
+  // All at once rather than one after another: each is a trip to the database or login server.
+  const [me, unread, mfaNeeded, mfaOld] = await Promise.all([
+    getCurrentMember(), unreadCount(), needsMfa(), mfaExpired(),
+    createClient().then((s) => s.rpc("touch_last_seen")), // admin "not seen for 14 days" list; the database writes at most every 6 hours
+  ]);
   if (!me) redirect("/login");
-  if (await needsMfa()) redirect("/login/verify"); // 2FA on but no code yet this session
-  if (await mfaExpired()) redirect("/auth/expired"); // code too old: 12 hours, or 14 days on a remembered device
-  await (await createClient()).rpc("touch_last_seen"); // admin "not seen for 14 days" list; the database writes at most every 6 hours
+  if (mfaNeeded) redirect("/login/verify"); // 2FA on but no code yet this session
+  if (mfaOld) redirect("/auth/expired"); // code too old: 12 hours, or 14 days on a remembered device
 
   const business = me.member?.business;
   if (!business) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL, legalName } from "@/lib/legal";
 import { Logo } from "./AppShell";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,6 +38,7 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-slate-800">Privacy</Link>
           <Link href="/refunds" className="hover:text-slate-800">Refunds</Link>
         </nav>
+        <p className="w-full text-xs text-slate-400">{legalName()}. {LEGAL.email}</p>
       </div>
     </footer>
   );
