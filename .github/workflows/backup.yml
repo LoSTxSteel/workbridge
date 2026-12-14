@@ -1,0 +1,54 @@
+# Weekly copy of the whole database, locked with a passphrase, kept for 90 days.
+# This repo is public, so the copy is encrypted before it is stored: without BACKUP_PASSPHRASE it is useless.
+# To restore: download the file from the run's Artifacts, then
+#   gpg -d worksbridge-YYYY-MM-DD.tar.gz.gpg | tar xz      (asks for the passphrase)
+# and load roles.sql, schema.sql, data.sql into a new Supabase project with psql, in that order.
+name: Weekly database backup
+
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sundays 03:17 UTC
+  workflow_dispatch: # "Run workflow" button for a backup now
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: github.repository == 'LoSTxSteel/workbridge' # forks never run it
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Copy the database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$DB_URL" || { echo "::error::Add the SUPABASE_DB_URL secret (Supabase > Connect > Session pooler)"; exit 1; }
+          supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f schema.sql
+          supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
+          test -s schema.sql && test -s data.sql
+
+      - name: Lock it with the passphrase
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$PASS" || { echo "::error::Add the BACKUP_PASSPHRASE secret"; exit 1; }
+          name="worksbridge-$(date -u +%F)"
+          tar czf - roles.sql schema.sql data.sql \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase-file <(printf %s "$PASS") \
+                  --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg"
+          rm roles.sql schema.sql data.sql # only the locked copy leaves this machine
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          ls -la "$name.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
