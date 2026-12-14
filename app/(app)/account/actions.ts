@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { TRUST_COOKIE } from "@/lib/trust";
 import { createClient } from "@/lib/supabase/server";
 
 export type AccountState = { error?: string; ok?: string } | undefined;
@@ -22,4 +24,21 @@ export async function deleteBusiness(_: AccountState, fd: FormData): Promise<Acc
   if (error) return { error: "Not deleted: only the owner can do this, and the name must match exactly (including capitals)." };
   await supabase.auth.signOut();
   redirect("/login?deleted=1");
+}
+
+/** Ends every login of this person, on every device. The database stops trusting those logins at once. */
+export async function logOutEverywhere() {
+  await (await createClient()).auth.signOut({ scope: "global" });
+  (await cookies()).delete(TRUST_COOKIE); // this device must enter the 2FA code again too
+  redirect("/login?loggedout=all");
+}
+
+/** Owner or admin: ends every login of everyone in the business. The database checks the role. */
+export async function logOutTeam() {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("log_out_team");
+  if (error) redirect("/account?logout=failed");
+  await supabase.auth.signOut({ scope: "local" }); // our own login is already gone; this clears the cookies
+  (await cookies()).delete(TRUST_COOKIE);
+  redirect("/login?loggedout=all");
 }

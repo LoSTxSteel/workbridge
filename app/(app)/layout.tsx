@@ -21,6 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const business = me.member?.business;
   if (!business) {
+    const { error } = await (await createClient()).auth.getUser(); // asks the login server: is this login still live?
+    if (error) redirect("/login");
     return <Notice title="You're not part of a business yet">You&apos;re logged in as {me.email}. Ask your employer to add you to their Worksbridge account, then log in again.</Notice>;
   }
   // The database also blocks all business data until approval; this screen just explains why.

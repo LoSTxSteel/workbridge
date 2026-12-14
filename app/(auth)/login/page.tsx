@@ -3,13 +3,14 @@ import { HardHat } from "lucide-react";
 import { AuthForm } from "@/components/AuthForm";
 import { logIn } from "@/app/auth/actions";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string; expired?: string }> }) {
-  const { error, deleted, expired } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; deleted?: string; expired?: string; loggedout?: string }> }) {
+  const { error, deleted, expired, loggedout } = await searchParams;
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Log in</h1>
       <p className="mb-6 mt-1 text-sm text-slate-500">For business owners and their teams.</p>
       {expired && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">For your security, please log in again. Tick &ldquo;Remember this device&rdquo; on the code screen to stay logged in for 14 days.</p>}
+      {loggedout && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Logged out on every device. Log in again, then change your password.</p>}
       {deleted && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your business and all its data have been deleted.</p>}
       {error === "link" && (
         <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-600/20">
