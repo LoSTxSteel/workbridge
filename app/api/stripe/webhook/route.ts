@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabase/config";
+import { sendAlert } from "@/lib/alert";
 import { billingStatusFor, planForPrice, planForStripePrice, stripe, verifyStripeSignature } from "@/lib/stripe";
 
 type Sub = { id: string; customer: string; status: string; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { price: { id: string; product: string; recurring?: { interval: string } | null }; current_period_end?: number }[] } };
@@ -40,7 +41,11 @@ export async function POST(request: Request) {
     const q = db!.from("businesses").update(update).neq("billing_status", "comped"); // never overwrite complimentary accounts
     const { data, error } = id ? await q.eq("id", id).select("id") : await q.eq("stripe_customer_id", sub.customer).select("id");
     if (error) throw new Error(error.message);
-    if (!data?.length) await log("no matching business", undefined, `business ${id ?? "?"} customer ${sub.customer} status ${sub.status} price ${price}`);
+    if (!data?.length) {
+      const note = `business ${id ?? "?"} customer ${sub.customer} status ${sub.status} price ${price}`;
+      await log("no matching business", undefined, note);
+      await sendAlert("Payment update matched no business", `Stripe sent an update the site couldn't link to a business:\n${note}\n\nCheck it in Stripe and the admin page.`);
+    }
   }
 
   try {
@@ -57,6 +62,7 @@ export async function POST(request: Request) {
     }
   } catch (e) {
     await log("error", event.type, String(e));
+    await sendAlert("Payment update failed", `Stripe sent ${event.type} but saving it failed:\n${String(e).slice(0, 500)}\n\nStripe will retry. Fix the cause, then resend the event from Stripe > Webhooks.`);
     console.error("webhook error:", event.type, String(e));
     return new NextResponse(`Error: ${String(e).slice(0, 200)}`, { status: 500 }); // Stripe will retry; message shows in Stripe's delivery log
   }

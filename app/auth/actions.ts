@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sendAlert } from "@/lib/alert";
 
 export type FormState = { error?: string; message?: string; values?: Record<string, string> } | undefined;
 
@@ -49,6 +50,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   });
   if (err) return { error: err.code === "user_already_exists" ? ALREADY : err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
   if (data.user && data.user.identities?.length === 0) return { error: ALREADY, values }; // Supabase's sign of an email that's already registered
+  await sendAlert("New sign-up waiting for approval", `Business: ${values.business_name}\nName: ${values.full_name}\nEmail: ${values.email}\n\nApprove or reject it at https://worksbridge.co.uk/admin`);
   if (data.session) redirect("/dashboard"); // email confirmation is switched off
   return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
