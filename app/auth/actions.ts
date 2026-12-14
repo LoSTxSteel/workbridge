@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string; values?: Record<string, string> } | undefined;
 
+const ALREADY = "That email already has an account. Log in instead, or use Forgot password.";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
 const password = (fd: FormData, name: string) => String(fd.get(name) ?? "");
@@ -34,6 +35,8 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   if (error) return { error, values };
 
   const supabase = await createClient();
+  const { data: taken } = await supabase.rpc("business_name_taken", { p_name: values.business_name });
+  if (taken) return { error: "A business with that name already has a Worksbridge account. Ask its owner to invite you, or contact support if it's yours.", values };
   const now = new Date().toISOString();
   const { data, error: err } = await supabase.auth.signUp({
     email: values.email,
@@ -44,7 +47,8 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
       data: { full_name: values.full_name, business_name: values.business_name, terms_accepted_at: now, marketing_opt_in: fd.get("marketing") === "on", marketing_opt_in_at: fd.get("marketing") === "on" ? now : null },
     },
   });
-  if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  if (err) return { error: err.code === "user_already_exists" ? ALREADY : err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  if (data.user && data.user.identities?.length === 0) return { error: ALREADY, values }; // Supabase's sign of an email that's already registered
   if (data.session) redirect("/dashboard"); // email confirmation is switched off
   return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
@@ -59,12 +63,13 @@ export async function joinTeam(_: FormState, fd: FormData): Promise<FormState> {
     passwordProblem(pw);
   if (error) return { error, values };
   const supabase = await createClient();
-  const { error: err } = await supabase.auth.signUp({
+  const { data, error: err } = await supabase.auth.signUp({
     email: values.email,
     password: pw,
     options: { emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/my-jobs`, data: { full_name: values.full_name } },
   });
-  if (err) return { error: err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  if (err) return { error: err.code === "user_already_exists" ? ALREADY : err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
+  if (data.user && data.user.identities?.length === 0) return { error: ALREADY, values }; // Supabase's sign of an email that's already registered
   return { message: "We've emailed you a link to confirm your address. Once confirmed, you'll be connected to your employer automatically and can log in." };
 }
 
