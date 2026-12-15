@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sendAlert } from "@/lib/alert";
+import { passwordProblem } from "@/lib/password";
+import { normaliseCompanyNumber } from "@/lib/companyNumber";
 
 export type FormState = { error?: string; message?: string; values?: Record<string, string> } | undefined;
 
@@ -12,10 +14,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
 const password = (fd: FormData, name: string) => String(fd.get(name) ?? "");
 
-function passwordProblem(pw: string): string | undefined {
-  if (pw.length < 8) return "Password must be at least 8 characters.";
-  if (pw.length > 72) return "Password must be 72 characters or fewer.";
-}
 
 // Supabase only sends people to addresses on its approved list, so a faked Host header can't redirect elsewhere.
 async function siteUrl() {
@@ -25,19 +23,24 @@ async function siteUrl() {
 }
 
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
-  const values = { full_name: text(fd, "full_name"), business_name: text(fd, "business_name"), email: text(fd, "email").toLowerCase() };
+  const values = { full_name: text(fd, "full_name"), business_name: text(fd, "business_name"), company_number: text(fd, "company_number"), email: text(fd, "email").toLowerCase() };
   const pw = password(fd, "password");
+  const soleTrader = fd.get("sole_trader") === "on";
+  const companyNumber = soleTrader ? null : normaliseCompanyNumber(values.company_number);
   const error =
     !values.full_name || values.full_name.length > 120 ? "Please enter your name." :
     values.business_name.length < 2 || values.business_name.length > 120 ? "Please enter your business name (2–120 characters)." :
+    !soleTrader && !companyNumber ? "Please enter your Companies House number (8 characters, like 01234567 or SC123456), or tick the box if you're a sole trader or partnership." :
     !EMAIL.test(values.email) ? "Please enter a valid email address." :
     fd.get("terms") !== "on" ? "Please tick the box to agree to the terms of service." :
-    passwordProblem(pw);
+    passwordProblem(pw, [values.email, values.full_name, values.business_name]);
   if (error) return { error, values };
 
   const supabase = await createClient();
   const { data: taken } = await supabase.rpc("business_name_taken", { p_name: values.business_name });
   if (taken) return { error: "A business with that name already has a Worksbridge account. Ask its owner to invite you, or contact support if it's yours.", values };
+  const { data: numberTaken } = companyNumber ? await supabase.rpc("company_number_taken", { p_number: companyNumber }) : { data: false };
+  if (numberTaken) return { error: "That company number already has a Worksbridge account. Ask its owner to invite you, or contact support if it's yours.", values };
   const now = new Date().toISOString();
   const { data, error: err } = await supabase.auth.signUp({
     email: values.email,
@@ -45,12 +48,12 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     options: {
       emailRedirectTo: `${await siteUrl()}/auth/confirm`,
       // Kept on the login record: when they agreed to the terms, and whether they want marketing emails (PECR consent).
-      data: { full_name: values.full_name, business_name: values.business_name, terms_accepted_at: now, marketing_opt_in: fd.get("marketing") === "on", marketing_opt_in_at: fd.get("marketing") === "on" ? now : null },
+      data: { full_name: values.full_name, business_name: values.business_name, company_number: companyNumber, sole_trader: soleTrader, terms_accepted_at: now, marketing_opt_in: fd.get("marketing") === "on", marketing_opt_in_at: fd.get("marketing") === "on" ? now : null },
     },
   });
   if (err) return { error: err.code === "user_already_exists" ? ALREADY : err.code === "over_email_send_rate_limit" ? "Too many sign-ups right now. Please try again in an hour." : "We couldn't create your account. Please check your details and try again.", values };
   if (data.user && data.user.identities?.length === 0) return { error: ALREADY, values }; // Supabase's sign of an email that's already registered
-  await sendAlert("New sign-up waiting for approval", `Business: ${values.business_name}\nName: ${values.full_name}\nEmail: ${values.email}\n\nApprove or reject it at https://worksbridge.co.uk/admin`);
+  await sendAlert("New sign-up waiting for approval", `Business: ${values.business_name}\nCompany number: ${companyNumber ?? "none (sole trader or partnership)"}\nName: ${values.full_name}\nEmail: ${values.email}\n\nApprove or reject it at https://worksbridge.co.uk/admin`);
   if (data.session) redirect("/dashboard"); // email confirmation is switched off
   return { message: "Nearly there! We've emailed you a link to confirm your address. Once it's confirmed, our team will review your business account. You can log in at any time to check whether it's been approved." };
 }
@@ -62,7 +65,7 @@ export async function joinTeam(_: FormState, fd: FormData): Promise<FormState> {
   const error =
     !values.full_name || values.full_name.length > 120 ? "Please enter your name." :
     !EMAIL.test(values.email) ? "Please enter a valid email address." :
-    passwordProblem(pw);
+    passwordProblem(pw, [values.email, values.full_name]);
   if (error) return { error, values };
   const supabase = await createClient();
   const { data, error: err } = await supabase.auth.signUp({

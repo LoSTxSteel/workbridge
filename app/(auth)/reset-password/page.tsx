@@ -1,4 +1,5 @@
 import { AuthForm } from "@/components/AuthForm";
+import { PASSWORD_HINT } from "@/lib/password";
 import { updatePassword } from "@/app/auth/actions";
 
 export default function ResetPasswordPage() {
@@ -10,7 +11,7 @@ export default function ResetPasswordPage() {
         action={updatePassword}
         submitLabel="Save new password"
         fields={[
-          { name: "password", label: "New password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
+          { name: "password", label: "New password", type: "password", autoComplete: "new-password", hint: PASSWORD_HINT },
           { name: "confirm", label: "Type it again", type: "password", autoComplete: "new-password" },
         ]}
       />

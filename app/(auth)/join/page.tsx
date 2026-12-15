@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PASSWORD_HINT } from "@/lib/password";
 import { AuthForm } from "@/components/AuthForm";
 import { joinTeam } from "@/app/auth/actions";
 
@@ -13,7 +14,7 @@ export default function JoinPage() {
         fields={[
           { name: "full_name", label: "Your name", autoComplete: "name" },
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
-          { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
+          { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: PASSWORD_HINT },
         ]}
       />
       <p className="mt-6 text-center text-sm text-slate-500">

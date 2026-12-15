@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PASSWORD_HINT } from "@/lib/password";
 import { AuthForm } from "@/components/AuthForm";
 import { updatePassword } from "@/app/auth/actions";
 import { getCurrentMember } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ export default async function WelcomePage() {
         action={updatePassword}
         submitLabel="Save password and continue"
         fields={[
-          { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
+          { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: PASSWORD_HINT },
           { name: "confirm", label: "Type it again", type: "password", autoComplete: "new-password" },
         ]}
       />

@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { passwordProblem } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { DEVICE_COOKIE, TRUST_COOKIE } from "@/lib/trust";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +10,8 @@ export type AccountState = { error?: string; ok?: string } | undefined;
 
 export async function changePassword(_: AccountState, fd: FormData): Promise<AccountState> {
   const pw = String(fd.get("password") ?? "");
-  if (pw.length < 8 || pw.length > 72) return { error: "Password must be 8–72 characters." };
+  const weak = passwordProblem(pw);
+  if (weak) return { error: weak };
   if (pw !== String(fd.get("confirm") ?? "")) return { error: "The two passwords don't match." };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: pw });

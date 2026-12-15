@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/app/auth/actions";
 
-type Field = { name: string; label: React.ReactNode; type?: string; autoComplete?: string; hint?: string };
+type Field = { name: string; label: React.ReactNode; type?: string; autoComplete?: string; hint?: string; required?: boolean };
 
 export function AuthForm({
   action,
@@ -37,7 +37,7 @@ export function AuthForm({
             name={f.name}
             type={f.type ?? "text"}
             autoComplete={f.autoComplete}
-            required
+            required={f.required ?? true}
             defaultValue={f.type === "password" ? undefined : state?.values?.[f.name]}
             aria-describedby={f.hint ? `${f.name}-hint` : undefined}
             className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
