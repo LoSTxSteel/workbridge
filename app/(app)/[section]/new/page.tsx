@@ -28,6 +28,11 @@ function PlantCertFields() {
       {([["inspection", "Inspection certificate", "e.g. LOLER thorough examination report"]] as const).map(([kind, label, hint]) => (
         <div key={kind} className="space-y-3">
           <label className="block text-sm font-medium text-slate-700">
+            Certificate name
+            <input name={`cert_${kind}_title`} maxLength={200} placeholder="e.g. LOLER thorough examination Dec 2026" className={dateInput + " w-full"} />
+            <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to use the file name.</span>
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
             {label}
             <input type="file" name={`cert_${kind}`} accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className={fileInput} />
             <span className="mt-1 block text-xs font-normal text-slate-500">{hint}. PDF or photo.</span>

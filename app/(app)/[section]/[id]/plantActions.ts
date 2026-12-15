@@ -6,6 +6,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
 import { addPlantCertificate, CERT_BUCKET as BUCKET } from "@/lib/plantCerts";
 import { emailProblem, EMAILS_PER_DAY } from "@/lib/certEmail";
+import { withExt } from "@/lib/docs";
 
 type State = { error?: string; ok?: string } | undefined;
 
@@ -19,7 +20,7 @@ export async function uploadPlantCertificate(plantId: string, _: State, fd: Form
   const kind = "inspection"; // only inspection certificates are offered now
   if (!isUuid(plantId) || !business) return { error: "Not found." };
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
-  const problem = await addPlantCertificate(await createClient(), business.id, plantId, kind, file, expires);
+  const problem = await addPlantCertificate(await createClient(), business.id, plantId, kind, file, expires, String(fd.get("title") ?? ""));
   if (problem) return { error: problem };
   revalidatePath(`/plant/${plantId}`);
   return { ok: `${file.name} uploaded.` };
@@ -73,7 +74,7 @@ export async function emailPlantCertificate(certId: string, _: State, fd: FormDa
         subject: `${what[0].toUpperCase()}${what.slice(1)}: ${machine}`.slice(0, 200),
         // plain text only, so nothing typed into the app can become a link or HTML
         text: `${business.name} has sent you ${cert.kind === "inspection" ? "an" : "a"} ${what} for ${machine}.\n\n${message ? `${message}\n\n` : ""}The certificate is attached (${cert.name}).\n\nReply to this email to contact ${business.name}.\n\nSent with Worksbridge, worksbridge.co.uk`,
-        attachments: [{ filename: cert.name, content: Buffer.from(await blob.arrayBuffer()).toString("base64") }],
+        attachments: [{ filename: withExt(cert.name, cert.path), content: Buffer.from(await blob.arrayBuffer()).toString("base64") }],
       }),
       signal: AbortSignal.timeout(15000),
     });

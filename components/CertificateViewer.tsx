@@ -14,6 +14,7 @@ export function CertificateViewer({ certs, canEdit, removeAction, emailAction }:
   emailAction: (certId: string, state: State, fd: FormData) => Promise<State>;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [startEmail, setStartEmail] = useState(false);
   const open = certs.find((c) => c.id === openId) ?? null;
 
   if (certs.length === 0) return <p className="text-sm text-slate-500">No certificates yet.</p>;
@@ -22,7 +23,7 @@ export function CertificateViewer({ certs, canEdit, removeAction, emailAction }:
       <ul className="divide-y divide-slate-100">
         {certs.map((c) => (
           <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-            <button onClick={() => setOpenId(c.id)} className="flex min-w-0 items-center gap-3 text-left">
+            <button onClick={() => { setStartEmail(false); setOpenId(c.id); }} className="flex min-w-0 items-center gap-3 text-left">
               <FileText className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
               <span className="min-w-0">
                 <span className="block truncate font-medium text-brand-600 hover:text-brand-500">{c.name}</span>
@@ -32,20 +33,23 @@ export function CertificateViewer({ certs, canEdit, removeAction, emailAction }:
               </span>
             </button>
             {canEdit && (
+              <span className="flex shrink-0 items-center gap-1">
+              <button onClick={() => { setStartEmail(true); setOpenId(c.id); }} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-mint"><Mail className="h-4 w-4" aria-hidden />Email</button>
               <form action={removeAction.bind(null, c.id)}>
                 <SubmitButton aria-label={`Remove ${c.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
               </form>
+              </span>
             )}
           </li>
         ))}
       </ul>
-      {open && <Viewer cert={open} canEdit={canEdit} emailAction={emailAction} onClose={() => setOpenId(null)} />}
+      {open && <Viewer key={`${open.id}-${startEmail}`} cert={open} canEdit={canEdit} startEmail={startEmail} emailAction={emailAction} onClose={() => setOpenId(null)} />}
     </>
   );
 }
 
-function Viewer({ cert, canEdit, emailAction, onClose }: { cert: Cert; canEdit: boolean; emailAction: (certId: string, state: State, fd: FormData) => Promise<State>; onClose: () => void }) {
-  const [emailing, setEmailing] = useState(false);
+function Viewer({ cert, canEdit, startEmail, emailAction, onClose }: { cert: Cert; canEdit: boolean; startEmail: boolean; emailAction: (certId: string, state: State, fd: FormData) => Promise<State>; onClose: () => void }) {
+  const [emailing, setEmailing] = useState(startEmail);
   const [state, send] = useActionState<State, FormData>(emailAction.bind(null, cert.id), undefined);
   const [canShare, setCanShare] = useState(false);
   const src = `/plant-certificates/${cert.id}`;
@@ -63,7 +67,8 @@ function Viewer({ cert, canEdit, emailAction, onClose }: { cert: Cert; canEdit: 
   const share = async () => {
     try {
       const blob = await (await fetch(src)).blob();
-      const file = new File([blob], cert.name, { type: blob.type || cert.content_type || "application/octet-stream" });
+      const ext = isPdf ? ".pdf" : isImage ? `.${(cert.content_type ?? "image/jpeg").split("/")[1]}` : "";
+      const file = new File([blob], cert.name.toLowerCase().endsWith(ext) ? cert.name : cert.name + ext, { type: blob.type || cert.content_type || "application/octet-stream" });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: cert.name });
       else window.location.href = `${src}?download=1`;
     } catch {

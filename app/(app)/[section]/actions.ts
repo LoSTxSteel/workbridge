@@ -44,7 +44,7 @@ export async function saveRecord(section: string, id: string | null, _: SaveStat
     for (const kind of ["inspection"] as const) {
       const file = fd.get(`cert_${kind}`);
       if (!(file instanceof File) || file.size === 0) continue;
-      const problem = await addPlantCertificate(supabase, business.id, data.id, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""));
+      const problem = await addPlantCertificate(supabase, business.id, data.id, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""), String(fd.get(`cert_${kind}_title`) ?? ""));
       if (problem) failed = true;
     }
   }

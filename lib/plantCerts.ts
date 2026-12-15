@@ -12,6 +12,7 @@ export async function addPlantCertificate(
   kind: "test" | "inspection",
   file: File,
   expires: string,
+  title = "",
 ): Promise<string | null> {
   if (file.size > MAX_DOC_BYTES) return "That file is over 4 MB. Try a smaller copy or a PDF.";
   if (expires && !/^\d{4}-\d{2}-\d{2}$/.test(expires)) return "Check the expiry date.";
@@ -22,7 +23,7 @@ export async function addPlantCertificate(
   const path = `${businessId}/plant/${plantId}/${crypto.randomUUID()}-${name}`;
   const { data: row, error } = await supabase
     .from("plant_certificates")
-    .insert({ business_id: businessId, plant_id: plantId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null, expires_on: expires || null, kind })
+    .insert({ business_id: businessId, plant_id: plantId, name: (title.trim() || file.name).slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null, expires_on: expires || null, kind })
     .select("id")
     .single();
   if (error || !row) return "You can't add certificates to this machine.";

@@ -24,6 +24,11 @@ export function UploadPlantCertificate({ plantId, machines, kind = "inspection" 
         </label>
       )}
       <label className="block text-sm font-medium text-slate-700">
+        Certificate name
+        <input name="title" maxLength={200} placeholder="e.g. LOLER thorough examination Dec 2026" className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900" />
+        <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to use the file name.</span>
+      </label>
+      <label className="block text-sm font-medium text-slate-700">
         Upload {kind === "inspection" ? "an" : "a"} {KIND_LABEL[kind]}
         <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className="mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600" />
         <span className="mt-1 block text-xs font-normal text-slate-500">PDF or a photo of it, up to 4 MB.</span>

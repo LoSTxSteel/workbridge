@@ -7,6 +7,7 @@ import { cleanBank } from "@/lib/pay";
 
 export type BankState = { error?: string; ok?: string; shown?: { account_name: string; sort_code: string; account_number: string } } | undefined;
 export type PayState = { error?: string; ok?: string } | undefined;
+export type AllBankState = { error?: string; rows?: { employee_id: string; account_name: string; sort_code: string; account_number: string }[] } | undefined;
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -19,6 +20,19 @@ async function checkCode(supabase: Db, raw: FormDataEntryValue | null): Promise<
   if (!factor) return "Turn on two-step verification in Account & security first. Bank details need it.";
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   return error ? "That code didn't work. Codes change every 30 seconds, so try the newest one." : null;
+}
+
+/** Staff pay: everyone's bank details at once, after one code. Each worker's view is logged. */
+export async function revealAllBank(_: AllBankState, fd: FormData): Promise<AllBankState> {
+  const me = await getCurrentMember();
+  const business = me?.member?.business;
+  if (!business) return { error: "Not found." };
+  const supabase = await createClient();
+  const bad = await checkCode(supabase, fd.get("code"));
+  if (bad) return { error: bad };
+  const { data, error } = await supabase.rpc("reveal_all_bank_details", { bid: business.id });
+  if (error) return { error: refused(error) };
+  return { rows: (data ?? []) as NonNullable<AllBankState>["rows"] };
 }
 
 const refused = (e: { code?: string; message: string }) =>

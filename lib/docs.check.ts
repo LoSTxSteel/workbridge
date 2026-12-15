@@ -8,4 +8,7 @@ assert.equal(safeDocName("virus.exe"), null);
 assert.equal(safeDocName("page.html"), null, "no web pages (could run scripts)");
 assert.equal(safeDocName("noextension"), null);
 assert.equal(safeDocName("£££.pdf"), "document.pdf");
+import { withExt } from "./docs";
+assert.equal(withExt("LOLER 2026", "a/b/123-cert.pdf"), "LOLER 2026.pdf");
+assert.equal(withExt("cert.PDF", "a/b/123-cert.pdf"), "cert.PDF");
 console.log("docs checks passed");
