@@ -16,6 +16,7 @@ export async function SiteHeader() {
         <nav className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2" aria-label="Website">
           <Link href="/pricing" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">Prices</Link>
           <Link href="/guides" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 md:block">Guides</Link>
+          <Link href="/cis-calculator" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 lg:block">CIS calculator</Link>
           {loggedIn ? (
             <Link href="/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Go to dashboard</Link>
           ) : (

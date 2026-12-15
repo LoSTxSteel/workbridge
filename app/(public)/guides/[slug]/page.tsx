@@ -32,6 +32,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           {s.points && <ul className="mt-2 space-y-1">{s.points.map((t) => <li key={t}>{t}</li>)}</ul>}
         </section>
       ))}
+      {g.slug === "cis" && <p className="mt-6"><Link href="/cis-calculator" className="font-semibold text-brand-600 underline">Open the free CIS calculator</Link></p>}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6">
         {next ? <Link href={`/guides/${next.slug}`} className="font-semibold text-brand-600 underline">Next: {next.title}</Link> : <span />}
         <Link href="/signup" className="rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</Link>

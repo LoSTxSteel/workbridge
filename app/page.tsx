@@ -120,6 +120,16 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+          <Link href="/cis-calculator" className="flex flex-col gap-4 rounded-3xl border-2 border-brand-600 p-6 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <span>
+              <span className="block text-2xl font-extrabold tracking-tight text-slate-900">Paying a subbie this week?</span>
+              <span className="mt-1.5 block leading-relaxed text-slate-600">Our free CIS calculator shows what to hold back for HMRC, what to pay them and when the return is due. No sign-up needed.</span>
+            </span>
+            <span className="shrink-0 self-start rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white sm:self-center">Open the CIS calculator</span>
+          </Link>
+        </section>
+
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Up and running in an afternoon</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
