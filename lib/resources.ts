@@ -36,7 +36,7 @@ const ADMINS: Role[] = ["owner", "admin"];
 const opts = (...pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
 
 export const JOB_STATUS = opts(["planned", "Planned"], ["in_progress", "In progress"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]);
-export const EXPENSE_CATEGORIES = ["Materials", "Wages", "Labour", "Subcontractors", "Fuel", "Accommodation", "Machinery hire", "Vehicles", "Insurance", "Other costs"];
+export const EXPENSE_CATEGORIES = ["Materials", "Wages", "Labour", "Subcontractors", "Fuel", "Accommodation", "Plant hire", "Vehicles", "Insurance", "Other costs"];
 // Counted as labour in job costs and reports.
 export const LABOUR = ["Wages", "Labour", "Subcontractors"];
 export const UNITS = ["each", "bags", "tonnes", "m³", "m²", "metres", "litres", "loads", "hours", "days", "nights", "weeks"];
@@ -119,7 +119,7 @@ export const RESOURCES = {
         name: "login_role",
         label: "Worksbridge login",
         type: "select",
-        options: opts(["", "No login"], ["employee", "Employee — only the jobs they’re on"], ["manager", "Manager — jobs, customers, staff, machinery"], ["admin", "Admin — everything, including finances"]),
+        options: opts(["", "No login"], ["employee", "Employee — only the jobs they’re on"], ["manager", "Manager — jobs, customers, staff, plant"], ["admin", "Admin — everything, including finances"]),
         hint: "They sign up at /join with the email above. Choose “No login” to remove access.",
       },
       { name: "notes", label: "Notes", type: "textarea" },
@@ -127,14 +127,14 @@ export const RESOURCES = {
   },
   machinery: {
     table: "hires",
-    title: "Machinery hire",
+    title: "Plant hire",
     singular: "hire",
     titleField: "machine",
     editRoles: STAFF,
     orderBy: { column: "expected_return", ascending: true },
     search: ["machine", "supplier", "reference"],
     fields: [
-      { name: "machine", label: "Machinery", type: "text", required: true, list: true },
+      { name: "machine", label: "Plant", type: "text", required: true, list: true },
       {
         name: "machine_type",
         label: "Type",

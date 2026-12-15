@@ -23,7 +23,7 @@ export const GUIDES: Guide[] = [
       { heading: "Add your first records", steps: [
         "Add your customers, or import them from a spreadsheet (see Importing your data).",
         "Add your crew and subcontractors under Employees, with their tickets.",
-        "Add your vans under Vehicles and anything you've got on hire under Machinery hire.",
+        "Add your vans under Vehicles and anything you've got on hire under Plant hire.",
         "Create a job, put people and vans on it, and you're running.",
       ] },
       { heading: "Try it first", text: ["Click Demo at the top of the website to look around a sample firm with jobs, crew and invoices already filled in. Nothing you do there is saved."] },
@@ -116,7 +116,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "machinery-hire",
     group: "Plant, vans and kit",
-    title: "Machinery hire",
+    title: "Plant hire",
     summary: "Know what's on hire, which job it's costing, and when it's due back.",
     sections: [
       { heading: "Logging a hire", text: ["Add the machine, supplier, their reference, the job it's for, the start date, when it's due back and the rate per day or week."] },

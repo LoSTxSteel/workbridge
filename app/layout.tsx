@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 
 export const metadata: Metadata = {
   title: "Worksbridge — Everything your business needs. All in one place.",
-  description: "Jobs, employees, finances, machinery, customers and reminders in one place.",
+  description: "Jobs, employees, finances, plant hire, customers and reminders in one place.",
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light dark", viewportFit: "cover" }; // cover: lets the phone tab bar sit above the iPhone home bar

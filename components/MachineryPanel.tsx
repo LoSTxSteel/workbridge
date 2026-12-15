@@ -10,7 +10,7 @@ export function MachineryPanel({ hires, today }: { hires: Hire[]; today: Date })
   const costToDate = hires.reduce((s, h) => s + h.costToDate, 0);
 
   return (
-    <Card title="Machinery on hire" subtitle={`${formatMoney(costToDate)} hire costs to date`} href="/machinery">
+    <Card title="Plant on hire" subtitle={`${formatMoney(costToDate)} hire costs to date`} href="/machinery">
       <div className="grid grid-cols-3 gap-3">
         <Stat label="On hire" value={hires.length} />
         <Stat label="Returns this week" value={dueThisWeek} tone={dueThisWeek ? "amber" : undefined} />

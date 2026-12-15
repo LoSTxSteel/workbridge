@@ -20,8 +20,8 @@ export default async function HireReturnsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <Link href="/machinery" className="text-sm font-medium text-brand-600 hover:text-brand-500">← Machinery hire</Link>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Return machines</h1>
+        <Link href="/machinery" className="text-sm font-medium text-brand-600 hover:text-brand-500">← Plant hire</Link>
+        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Return plant</h1>
         <p className="text-sm text-slate-500">Off-hire several machines at once, or book them in to go back.</p>
       </div>
       <Card title="Machines on hire now">

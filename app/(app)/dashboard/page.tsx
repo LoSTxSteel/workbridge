@@ -36,7 +36,7 @@ export default async function DashboardPage() {
           <h2 className="font-semibold text-slate-900">Welcome to Worksbridge</h2>
           <p className="mt-1 text-sm text-slate-600">Add a few records and this dashboard fills itself in. A good order to start:</p>
           <ol className="mt-3 flex flex-wrap gap-2 text-sm">
-            {[["/customers/new", "1. Add a customer"], ["/jobs/new", "2. Add a job"], ["/employees/new", "3. Add your team"], ["/machinery/new", "4. Record machinery hire"], ...(seesFinances ? [["/finances/new", "5. Record income or a cost"]] : [])].map(([href, label]) => (
+            {[["/customers/new", "1. Add a customer"], ["/jobs/new", "2. Add a job"], ["/employees/new", "3. Add your team"], ["/machinery/new", "4. Record plant hire"], ...(seesFinances ? [["/finances/new", "5. Record income or a cost"]] : [])].map(([href, label]) => (
               <li key={href}>
                 <Link href={href} className="inline-block rounded-lg bg-card px-3 py-2 font-medium text-brand-600 ring-1 ring-slate-200 hover:bg-slate-50">{label}</Link>
               </li>

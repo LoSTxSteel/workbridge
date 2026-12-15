@@ -35,7 +35,7 @@ export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: 
   { href: "/leave", label: "Leave", icon: Palmtree, roles: ALL, group: "Team and kit" },
   { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },
   { href: "/my-jobs", label: "My jobs", icon: Briefcase, roles: ["employee"], group: "Work" },
-  { href: "/machinery", label: "Machinery hire", icon: Tractor, roles: STAFF, group: "Team and kit" },
+  { href: "/machinery", label: "Plant hire", icon: Tractor, roles: STAFF, group: "Team and kit" },
   { href: "/vehicles", label: "Vehicles", icon: Truck, roles: STAFF, group: "Team and kit" },
   { href: "/kit", label: "Kit inspections", icon: Anchor, roles: STAFF, group: "Team and kit" },
   { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF, group: "Team and kit" },

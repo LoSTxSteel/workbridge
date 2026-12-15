@@ -2,8 +2,8 @@
 import { hireCost, round2, type HireLike } from "./costs";
 import { LABOUR } from "./resources";
 
-// Hire costs come from hire records, so "Machinery hire" payments aren't counted twice.
-export const CALCULATED = ["Machinery hire"];
+// Hire costs come from hire records, so "Plant hire" payments aren't counted twice.
+export const CALCULATED = ["Plant hire"];
 
 export type Tx = { date: string; direction: "in" | "out"; amount: number; category: string; status: string; job_id: string | null };
 export type JobRow = { id: string; name: string; status: string; value: number | null; customer: string | null };

@@ -55,7 +55,7 @@ export default async function SectionPage({
           <div className="flex flex-wrap gap-2">
             {section === "machinery" && (
               <Link href="/hire-returns" className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
-                <Undo2 className="h-4 w-4" aria-hidden /> Return machines
+                <Undo2 className="h-4 w-4" aria-hidden /> Return plant
               </Link>
             )}
             {IMPORTABLE.includes(section as never) && (

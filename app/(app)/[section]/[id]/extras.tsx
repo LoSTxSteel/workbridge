@@ -155,7 +155,7 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
               })}
             </ul>
           )}
-          <p className="mt-4 text-xs text-slate-500">Hire costs come from the hire records and days on site, so payments marked &ldquo;Machinery hire&rdquo; aren&apos;t counted twice. Unpaid supplier invoices aren&apos;t in &ldquo;Costs so far&rdquo; until they&apos;re paid.</p>
+          <p className="mt-4 text-xs text-slate-500">Hire costs come from the hire records and days on site, so payments marked &ldquo;Plant hire&rdquo; aren&apos;t counted twice. Unpaid supplier invoices aren&apos;t in &ldquo;Costs so far&rdquo; until they&apos;re paid.</p>
         </Card>
 
         <JobAddPanel jobId={jobId} customerId={job.customer_id ? String(job.customer_id) : ""} role={role} locked={locked} employees={(everyone.data ?? []) as { id: string; full_name: string }[]} />
@@ -260,10 +260,10 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
                 </Link>
               </li>
             ))}
-            {hireList.length === 0 && <li className="py-2 text-sm text-slate-500">No machinery hired for this job.</li>}
+            {hireList.length === 0 && <li className="py-2 text-sm text-slate-500">No plant hired for this job.</li>}
           </ul>
           <Link href={`/machinery/new?job_id=${jobId}`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
-            + Add machinery hire for this job
+            + Add plant hire for this job
           </Link>
         </Card>
       )}
