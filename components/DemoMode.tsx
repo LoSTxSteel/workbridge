@@ -73,7 +73,7 @@ export function DemoMode() {
         </p>
       )}
       {s && (
-        <aside aria-label="Demo tour" className="fixed bottom-4 right-4 z-40 w-[min(92vw,22rem)] rounded-2xl border border-slate-200 bg-card p-5 shadow-xl">
+        <aside aria-label="Demo tour" className="fixed bottom-24 right-4 z-40 w-[min(92vw,22rem)] rounded-2xl border border-slate-200 bg-card p-5 shadow-xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs font-semibold text-brand-600">Tour: {step! + 1} of {STEPS.length}</p>
             <button onClick={close} aria-label="Close the tour" className="-m-1 rounded-full p-1 text-slate-500 hover:bg-slate-100"><X className="h-4 w-4" /></button>
