@@ -42,7 +42,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
     <div className="mx-auto max-w-5xl space-y-6">
       {uploadFailed && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-600/20">
-          The machine was saved, but a certificate didn&apos;t upload. Try again with the buttons below: a PDF or photo, up to 4 MB.
+          The machine was saved, but a certificate didn&apos;t upload. Try again with the Upload buttons at the top: a PDF or photo, up to 4 MB.
         </p>
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
