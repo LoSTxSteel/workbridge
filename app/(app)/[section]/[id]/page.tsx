@@ -18,9 +18,10 @@ import { completeJob, markJobPaid, reopenJob } from "./actions";
 
 const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["documents", "Documents"]];
 
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string; upload?: string }> }) {
   const { section, id } = await params;
   const askedTab = (await searchParams).tab ?? "";
+  const uploadFailed = (await searchParams).upload === "failed";
   const tab = JOB_TABS.some(([t]) => t === askedTab) ? askedTab : "details";
   const r = getResource(section);
   const me = await getCurrentMember();
@@ -39,6 +40,11 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      {uploadFailed && (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-600/20">
+          The machine was saved, but a certificate didn&apos;t upload. Try again with the buttons below: a PDF or photo, up to 4 MB.
+        </p>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/${section}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {r.title}</Link>

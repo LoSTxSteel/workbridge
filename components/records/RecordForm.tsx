@@ -15,12 +15,14 @@ export function RecordForm({
   refOptions,
   action,
   submitLabel,
+  extra,
 }: {
   fields: Field[];
   values: Record<string, unknown>;
   refOptions: Record<string, Option[]>;
   action: (state: SaveState, fd: FormData) => Promise<SaveState>;
   submitLabel: string;
+  extra?: React.ReactNode; // more inputs for one section, shown above the Save button
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   // When the form has both, the Job list only shows the chosen customer's jobs.
@@ -78,6 +80,7 @@ export function RecordForm({
           </div>
         );
       })}
+      {extra && <div className="sm:col-span-2">{extra}</div>}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button disabled={pending} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">
           {pending ? "Saving…" : submitLabel}

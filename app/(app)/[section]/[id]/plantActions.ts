@@ -4,11 +4,10 @@ import { revalidatePath } from "next/cache";
 import { createClient, getCurrentMember, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
-import { MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
+import { addPlantCertificate, CERT_BUCKET as BUCKET } from "@/lib/plantCerts";
 import { emailProblem, EMAILS_PER_DAY } from "@/lib/certEmail";
 
 type State = { error?: string; ok?: string } | undefined;
-const BUCKET = "job-documents"; // the same private bucket as job documents, under <business>/plant/<machine>/
 
 /** Owners, admins and managers add a test certificate to a machine. The database checks who may; the file goes to private storage. */
 export async function uploadPlantCertificate(plantId: string, _: State, fd: FormData): Promise<State> {
@@ -20,25 +19,8 @@ export async function uploadPlantCertificate(plantId: string, _: State, fd: Form
   const kind = fd.get("kind") === "inspection" ? "inspection" : "test";
   if (!isUuid(plantId) || !business) return { error: "Not found." };
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
-  if (file.size > MAX_DOC_BYTES) return { error: "That file is over 4 MB. Try a smaller copy or a PDF." };
-  if (expires && !/^\d{4}-\d{2}-\d{2}$/.test(expires)) return { error: "Check the expiry date." };
-  const name = safeDocName(file.name);
-  if (!name) return { error: "That type of file isn't allowed. Use a PDF or a photo." };
-  const admin = adminClient();
-  if (!admin) return { error: "Uploads aren't set up on the server yet." };
-  const supabase = await createClient();
-  const path = `${business.id}/plant/${plantId}/${crypto.randomUUID()}-${name}`;
-  const { data: row, error } = await supabase
-    .from("plant_certificates")
-    .insert({ business_id: business.id, plant_id: plantId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null, expires_on: expires || null, kind })
-    .select("id")
-    .single();
-  if (error || !row) return { error: "You can't add certificates to this machine." };
-  const up = await admin.storage.from(BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-  if (up.error) {
-    await supabase.from("plant_certificates").delete().eq("id", row.id);
-    return { error: "The upload failed. Please try again." };
-  }
+  const problem = await addPlantCertificate(await createClient(), business.id, plantId, kind, file, expires);
+  if (problem) return { error: problem };
   revalidatePath(`/plant/${plantId}`);
   return { ok: `${file.name} uploaded.` };
 }

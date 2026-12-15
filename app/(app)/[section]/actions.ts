@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getResource } from "@/lib/resources";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid, validate } from "@/lib/validate";
+import { addPlantCertificate } from "@/lib/plantCerts";
 
 export type SaveState = { error?: string } | undefined;
 
@@ -37,8 +38,19 @@ export async function saveRecord(section: string, id: string | null, _: SaveStat
   const { data, error } = await query;
   if (error || !data) return { error: error ? friendly(error.message, error.code) : "Not found." };
 
+  // A new machine can come with its certificates (Add machine form). The machine is saved even if an upload fails.
+  let failed = false;
+  if (section === "plant" && !id) {
+    for (const kind of ["inspection", "test"] as const) {
+      const file = fd.get(`cert_${kind}`);
+      if (!(file instanceof File) || file.size === 0) continue;
+      const problem = await addPlantCertificate(supabase, business.id, data.id, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""));
+      if (problem) failed = true;
+    }
+  }
+
   revalidatePath(`/${section}`);
-  redirect(`/${section}/${data.id}`);
+  redirect(`/${section}/${data.id}${failed ? "?upload=failed" : ""}`);
 }
 
 export async function archiveRecord(section: string, id: string, archived: boolean) {
