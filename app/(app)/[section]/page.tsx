@@ -8,6 +8,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { display } from "@/components/records/display";
 import { MyExpenses } from "../expenses-mine/MyExpenses";
 import { PayBackPanel } from "../expenses-mine/PayBackPanel";
+import { UploadCertificateButton } from "./[id]/PlantUpload";
 
 const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
@@ -57,6 +58,12 @@ export default async function SectionPage({
               <Link href="/hire-returns" className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
                 <Undo2 className="h-4 w-4" aria-hidden /> Return plant
               </Link>
+            )}
+            {section === "plant" && !showArchived && rows.length > 0 && (
+              <>
+                <UploadCertificateButton kind="test" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
+                <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
+              </>
             )}
             {IMPORTABLE.includes(section as never) && (
               <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">

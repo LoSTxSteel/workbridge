@@ -17,6 +17,7 @@ export async function uploadPlantCertificate(plantId: string, _: State, fd: Form
   const business = me?.member?.business;
   const file = fd.get("file");
   const expires = String(fd.get("expires_on") ?? "");
+  const kind = fd.get("kind") === "inspection" ? "inspection" : "test";
   if (!isUuid(plantId) || !business) return { error: "Not found." };
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
   if (file.size > MAX_DOC_BYTES) return { error: "That file is over 4 MB. Try a smaller copy or a PDF." };
@@ -29,7 +30,7 @@ export async function uploadPlantCertificate(plantId: string, _: State, fd: Form
   const path = `${business.id}/plant/${plantId}/${crypto.randomUUID()}-${name}`;
   const { data: row, error } = await supabase
     .from("plant_certificates")
-    .insert({ business_id: business.id, plant_id: plantId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null, expires_on: expires || null })
+    .insert({ business_id: business.id, plant_id: plantId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null, expires_on: expires || null, kind })
     .select("id")
     .single();
   if (error || !row) return { error: "You can't add certificates to this machine." };
@@ -66,7 +67,7 @@ export async function emailPlantCertificate(certId: string, _: State, fd: FormDa
   if (!isUuid(certId) || !business) return { error: "Not found." };
 
   const supabase = await createClient();
-  const { data: cert } = await supabase.from("plant_certificates").select("id, name, path, content_type, plant:plant(name, serial_number)").eq("id", certId).maybeSingle();
+  const { data: cert } = await supabase.from("plant_certificates").select("id, name, path, content_type, kind, plant:plant(name, serial_number)").eq("id", certId).maybeSingle();
   if (!cert) return { error: "Not found." };
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await supabase.from("certificate_emails").select("id", { count: "exact", head: true }).eq("business_id", business.id).gte("created_at", since);
@@ -77,6 +78,7 @@ export async function emailPlantCertificate(certId: string, _: State, fd: FormDa
   const { data: blob } = await admin.storage.from(BUCKET).download(cert.path);
   if (!blob) return { error: "Couldn't read the file. Please try again." };
   const plant = cert.plant as unknown as { name: string; serial_number: string | null } | null;
+  const what = cert.kind === "inspection" ? "inspection certificate" : "test certificate";
   const machine = plant ? `${plant.name}${plant.serial_number ? ` (serial ${plant.serial_number})` : ""}` : "a machine";
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -86,9 +88,9 @@ export async function emailPlantCertificate(certId: string, _: State, fd: FormDa
         from: `${business.name.replace(/[<>"\r\n]/g, "").slice(0, 60)} via Worksbridge <certificates@worksbridge.co.uk>`,
         to: [to],
         reply_to: me?.email ? [me.email] : undefined,
-        subject: `Test certificate: ${machine}`.slice(0, 200),
+        subject: `${what[0].toUpperCase()}${what.slice(1)}: ${machine}`.slice(0, 200),
         // plain text only, so nothing typed into the app can become a link or HTML
-        text: `${business.name} has sent you a test certificate for ${machine}.\n\n${message ? `${message}\n\n` : ""}The certificate is attached (${cert.name}).\n\nReply to this email to contact ${business.name}.\n\nSent with Worksbridge, worksbridge.co.uk`,
+        text: `${business.name} has sent you ${cert.kind === "inspection" ? "an" : "a"} ${what} for ${machine}.\n\n${message ? `${message}\n\n` : ""}The certificate is attached (${cert.name}).\n\nReply to this email to contact ${business.name}.\n\nSent with Worksbridge, worksbridge.co.uk`,
         attachments: [{ filename: cert.name, content: Buffer.from(await blob.arrayBuffer()).toString("base64") }],
       }),
       signal: AbortSignal.timeout(15000),
@@ -98,4 +100,9 @@ export async function emailPlantCertificate(certId: string, _: State, fd: FormDa
     return { error: "The email couldn't be sent. Please try again, or download it instead." };
   }
   return { ok: `Sent to ${to}.` };
+}
+
+/** The Owned plant list's upload button: the machine is picked in the form. Same checks as above. */
+export async function uploadCertificateFor(state: State, fd: FormData): Promise<State> {
+  return uploadPlantCertificate(String(fd.get("plant_id") ?? ""), state, fd);
 }

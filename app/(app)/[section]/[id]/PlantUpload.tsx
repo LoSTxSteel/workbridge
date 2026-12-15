@@ -1,16 +1,30 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
-import { uploadPlantCertificate } from "./plantActions";
+import { FileUp, X } from "lucide-react";
+import { uploadCertificateFor, uploadPlantCertificate } from "./plantActions";
 
 type State = { error?: string; ok?: string } | undefined;
+export type CertKind = "test" | "inspection";
+export const KIND_LABEL: Record<CertKind, string> = { test: "test certificate", inspection: "inspection certificate" };
 
-export function UploadPlantCertificate({ plantId }: { plantId: string }) {
-  const [state, action] = useActionState<State, FormData>(uploadPlantCertificate.bind(null, plantId), undefined);
+/** On a machine's page (plantId), or on the Owned plant list (machines: pick which one in the form). */
+export function UploadPlantCertificate({ plantId, machines, kind = "test" }: { plantId?: string; machines?: { id: string; name: string }[]; kind?: CertKind }) {
+  const [state, action] = useActionState<State, FormData>(plantId ? uploadPlantCertificate.bind(null, plantId) : uploadCertificateFor, undefined);
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="kind" value={kind} />
+      {machines && (
+        <label className="block text-sm font-medium text-slate-700">
+          Machine
+          <select name="plant_id" required className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900">
+            <option value="">Choose a machine</option>
+            {machines.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+      )}
       <label className="block text-sm font-medium text-slate-700">
-        Upload a test certificate
+        Upload {kind === "inspection" ? "an" : "a"} {KIND_LABEL[kind]}
         <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className="mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600" />
         <span className="mt-1 block text-xs font-normal text-slate-500">PDF or a photo of it, up to 4 MB.</span>
       </label>
@@ -23,5 +37,26 @@ export function UploadPlantCertificate({ plantId }: { plantId: string }) {
       {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
       {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
     </form>
+  );
+}
+
+/** "Upload test certificate" / "Upload inspection certificate" buttons at the top of the Owned plant list. */
+export function UploadCertificateButton({ machines, kind }: { machines: { id: string; name: string }[]; kind: CertKind }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
+        <FileUp className="h-4 w-4" aria-hidden /> Upload {KIND_LABEL[kind]}
+      </button>
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label={`Upload ${KIND_LABEL[kind]}`} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-20">
+          <div className="relative w-full max-w-md rounded-xl bg-card p-5 shadow-xl">
+            <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+            <h2 className="mb-4 text-lg font-semibold text-slate-900">Upload {kind === "inspection" ? "an" : "a"} {KIND_LABEL[kind]}</h2>
+            <UploadPlantCertificate machines={machines} kind={kind} />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
