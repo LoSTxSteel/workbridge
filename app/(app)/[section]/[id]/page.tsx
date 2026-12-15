@@ -11,6 +11,7 @@ import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { PlantExtras } from "./plant";
+import { PayPanel } from "../../pay/PayPanel";
 import { UploadCertificateButton } from "./PlantUpload";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -18,10 +19,11 @@ import { completeJob, markJobPaid, reopenJob } from "./actions";
 
 const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["documents", "Documents"]];
 
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string; upload?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string; upload?: string; year?: string }> }) {
   const { section, id } = await params;
   const askedTab = (await searchParams).tab ?? "";
   const uploadFailed = (await searchParams).upload === "failed";
+  const payYear = Number((await searchParams).year);
   const tab = JOB_TABS.some(([t]) => t === askedTab) ? askedTab : "details";
   const r = getResource(section);
   const me = await getCurrentMember();
@@ -110,6 +112,9 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {section === "jobs" && <JobExtras job={row} role={role} tab={tab} />}
       {section === "customers" && <CustomerExtras customerId={id} role={role} />}
       {section === "employees" && <EmployeeExtras employee={row} role={role} />}
+      {section === "employees" && role !== "employee" && (
+        <PayPanel employeeId={id} isStaff year={Number.isInteger(payYear) && payYear > 2000 ? payYear : undefined} basePath={`/employees/${id}`} />
+      )}
       {section === "kit" && <KitExtras kit={row} role={role} />}
       {section === "plant" && <PlantExtras plantId={id} role={role} />}
 

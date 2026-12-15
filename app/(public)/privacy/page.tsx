@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Account details:</strong> name, email address, business name and contact details, and your password, which we store only in scrambled (hashed) form. If you turn on two-step verification, the secret for your authenticator app.</li>
-        <li><strong>Business records:</strong> whatever a business chooses to enter, such as customers, jobs, staff details (including qualifications, pay rates and, for subcontractors, a tax reference), vehicles, plant hire, finances, quotes and invoices.</li>
+        <li><strong>Business records:</strong> whatever a business chooses to enter, such as customers, jobs, staff details (including qualifications, pay rates, a record of what each worker was paid, their bank details and, for subcontractors, a tax reference), vehicles, plant hire, finances, quotes and invoices.</li>
         <li><strong>A record of changes:</strong> who changed what and when, to keep accounts secure and settle mistakes.</li>
         <li><strong>Billing:</strong> your plan, payment status and invoices. Card and bank details are handled by Stripe. We never see your full card number.</li>
         <li><strong>Support messages:</strong> anything you send us through the chat or by email.</li>
@@ -59,6 +59,9 @@ export default function PrivacyPage() {
         <li>Business records: for as long as the business keeps its account, until it deletes them, or until the business account is closed and deleted.</li>
         <li>If a subscription ends, the account is paused and the data kept so the business can come back or download it. We may delete accounts paused and unused for over 12 months, after 30 days&apos; warning by email.</li>
         <li>Billing records: 6 years, as required for UK tax.</li>
+        <li>Workers&apos; pay records: deleted automatically 7 years after the payment (UK payroll and minimum wage records must be kept for up to 6 years after the tax year).</li>
+        <li>Workers&apos; bank details: deleted automatically 90 days after the worker is marked as left (time for a final payment), or straight away if removed.</li>
+        <li>The log of who viewed or changed bank details: 2 years.</li>
         <li>Support chats: up to 2 years after the conversation, unless we need them longer for a dispute.</li>
         <li>The record of changes: 2 years, then deleted automatically.</li>
         <li>Backups: each weekly backup is kept for 90 days. Data you delete stays in older backups until they expire, then it&apos;s gone.</li>
@@ -67,6 +70,7 @@ export default function PrivacyPage() {
 
       <h2>How we protect it</h2>
       <p>Each business&apos;s data is kept separate, and every request is checked against who you are and what your role allows. Connections are encrypted, passwords are hashed, two-step verification is available on every account, and changes are logged.</p>
+      <p>Workers&apos; bank details get extra protection. They&apos;re encrypted in the database, and only the worker and their employer&apos;s owners, admins and managers can see them. Even then, they show masked (last 4 digits) until someone enters a fresh two-step verification code. Every time they&apos;re shown in full or changed, it&apos;s logged where the worker can see it, and the worker is emailed whenever they change.</p>
 
       <h2>Your rights</h2>
       <p>You have the right to:</p>
