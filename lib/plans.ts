@@ -10,14 +10,14 @@ export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: num
     monthly: 14.99,
     yearly: 149.9,
     staff: 5,
-    features: ["Up to 5 staff", "Jobs, customers and staff", "Machinery hire and vehicles", "Finances and dashboard", "Automatic reminders"],
+    features: ["Up to 5 staff", "Jobs, customers and staff", "Machinery hire and vehicles", "Finances and dashboard", "Automatic reminders", "Priority support"],
   },
   professional: {
     name: "Professional",
     monthly: 29.99,
     yearly: 299.9,
     staff: 20,
-    features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "Excel exports"],
+    features: ["Up to 20 staff", "Everything in Starter", "Quotes and invoices with PDFs", "Reports and job profitability", "Excel exports", "Priority support"],
   },
   business: {
     name: "Business",
