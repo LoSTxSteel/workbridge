@@ -45,11 +45,16 @@ export function SiteFooter() {
             href={`https://ico.org.uk/ESDWebPages/Entry/${LEGAL.ico}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:border-brand-600 hover:text-slate-900"
             title="Check our entry on the ICO's public register"
+            className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-card py-2 pl-2 pr-4 shadow-sm hover:border-brand-600"
           >
-            <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden />
-            <span>Registered with the ICO <strong className="font-semibold text-slate-900">{LEGAL.ico}</strong></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white">
+              <ShieldCheck className="h-5 w-5" aria-hidden />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-sm font-bold text-slate-900">ICO registered</span>
+              <span className="block text-xs text-slate-500">Reg. no. <span className="font-semibold tabular-nums text-slate-900">{LEGAL.ico}</span></span>
+            </span>
           </a>
         )}
       </div>
