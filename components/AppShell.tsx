@@ -12,7 +12,7 @@ import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoMode } from "./DemoMode";
 
-type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean };
+type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean; pinScope: string };
 
 export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
   const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -25,7 +25,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
   const items = NAV.filter((n) => n.roles.includes(user.role) && (!n.pro || user.pro)); // hide what their plan doesn't include
   // Phone tab bar: the pages people use most on site, plus "More" for the full menu.
   const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/calendar", "/leave", "/expenses", "/reminders", "/customers", "/account"];
-  const { pins, handlers, menu } = usePinMenu();
+  const { pins, handlers, menu } = usePinMenu(user.pinScope);
   const tabs = tabsFor(items, pins, TAB_ORDER); // pinned shortcuts first
   const groups = [...new Set(items.map((n) => n.group))];
   const sidebar = (

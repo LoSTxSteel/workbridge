@@ -6,8 +6,9 @@ import { usePins } from "@/lib/pins";
 type Open = { href: string; label: string; x: number; y: number };
 
 /** Right-click (computer) or press and hold (phone) a menu item to pin or unpin it as a shortcut. */
-export function usePinMenu() {
-  const { pins, toggle } = usePins();
+/** scope: "<user id>:<business id>", so pins belong to one person in one firm. */
+export function usePinMenu(scope: string) {
+  const { pins, toggle } = usePins(scope);
   const [open, setOpen] = useState<Open | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);

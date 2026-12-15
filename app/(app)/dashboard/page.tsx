@@ -32,7 +32,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      {role && <Shortcuts role={role} />}
+      {role && me?.member?.business && <Shortcuts role={role} scope={`${me.userId}:${me.member.business.id}`} />}
 
       {brandNew && (
         <section className="rounded-xl border border-slate-200 border-l-4 border-l-hivis bg-card p-5">

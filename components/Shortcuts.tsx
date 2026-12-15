@@ -6,8 +6,8 @@ import type { Role } from "@/lib/supabase/server";
 import { usePinMenu } from "./PinMenu";
 
 /** Dashboard row of the pages this person pinned from the menu. */
-export function Shortcuts({ role }: { role: Role }) {
-  const { pins, handlers, menu } = usePinMenu();
+export function Shortcuts({ role, scope }: { role: Role; scope: string }) {
+  const { pins, handlers, menu } = usePinMenu(scope);
   const items = pins.flatMap((h) => NAV.filter((n) => n.href === h && n.roles.includes(role)));
 
   return (
