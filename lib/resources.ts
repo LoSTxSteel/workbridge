@@ -2,7 +2,7 @@
 // and the save/delete actions are all driven by these descriptions.
 import type { Role } from "@/lib/supabase/server";
 
-export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses" | "received-invoices" | "kit";
+export type SectionKey = "customers" | "jobs" | "employees" | "machinery" | "finances" | "vehicles" | "renewals" | "expenses" | "received-invoices" | "kit" | "plant";
 
 export type FieldType = "text" | "textarea" | "email" | "tel" | "date" | "money" | "number" | "select" | "ref" | "checkbox";
 
@@ -334,6 +334,32 @@ export const RESOURCES = {
         hint: "Set for you by the latest inspection (fail = Do not use). Change it if it gets damaged in between.",
       },
       { name: "notes", label: "Notes", type: "textarea", hint: "Faults found, repairs, where it's kept." },
+    ],
+  },
+  plant: {
+    table: "plant",
+    title: "Owned plant",
+    singular: "machine",
+    titleField: "name",
+    editRoles: STAFF,
+    orderBy: { column: "name", ascending: true },
+    search: ["name", "make_model", "serial_number", "fleet_number"],
+    archivable: true,
+    fields: [
+      { name: "name", label: "Machine", type: "text", required: true, list: true, hint: "e.g. JCB 3CX, 6t forward tip dumper, Benford roller" },
+      {
+        name: "plant_type",
+        label: "Type",
+        type: "select",
+        list: true,
+        options: opts(["", "—"], ...(["Excavator", "Dumper", "Roller", "Telehandler", "Access platform", "Lifting equipment", "Attachment", "Small plant", "Other"].map((c) => [c, c]) as [string, string][])),
+      },
+      { name: "make_model", label: "Make and model", type: "text", list: true },
+      { name: "serial_number", label: "Serial number", type: "text" },
+      { name: "fleet_number", label: "Fleet or ID number", type: "text", list: true },
+      { name: "exam_due", label: "Next thorough examination or inspection due", type: "date", list: true, hint: "e.g. LOLER every 12 months (6 for lifting people). Shows on your Reminders." },
+      { name: "service_due", label: "Service due", type: "date", list: true },
+      { name: "notes", label: "Notes", type: "textarea", hint: "Hours, faults, where it's kept." },
     ],
   },
 } satisfies Record<SectionKey, Resource>;

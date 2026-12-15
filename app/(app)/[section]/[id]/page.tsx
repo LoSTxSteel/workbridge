@@ -10,6 +10,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
+import { PlantExtras } from "./plant";
 import { SubmitButton } from "@/components/SubmitButton";
 
 import { completeJob, markJobPaid, reopenJob } from "./actions";
@@ -100,6 +101,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {section === "customers" && <CustomerExtras customerId={id} role={role} />}
       {section === "employees" && <EmployeeExtras employee={row} role={role} />}
       {section === "kit" && <KitExtras kit={row} role={role} />}
+      {section === "plant" && <PlantExtras plantId={id} role={role} />}
 
       {(section !== "jobs" || tab === "details") && <>
       <Card title={canEdit ? `Edit ${r.singular}` : "Details"}>

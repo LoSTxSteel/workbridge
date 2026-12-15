@@ -130,6 +130,22 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "owned-plant",
+    group: "Plant, vans and kit",
+    title: "Owned plant and test certificates",
+    summary: "Machines you own, their thorough examination and service dates, and their test certificates.",
+    sections: [
+      { heading: "Adding a machine", text: ["Under Owned plant, add each machine with its type, make and model, serial and fleet number, and when its next thorough examination (LOLER) or inspection and service are due. You'll get reminders before each date."] },
+      { heading: "Test certificates", steps: [
+        "Open the machine and upload the certificate: a PDF, or a photo of the paper copy.",
+        "Add the expiry date if it has one, and you'll be reminded before it runs out.",
+        "Click a certificate to open it full size.",
+        "From there, Download it, Share it from your phone, or Email it straight to a site manager or main contractor.",
+      ] },
+      { heading: "Emailing a certificate", text: ["The email comes from your business name via Worksbridge, with the certificate attached. Replies go to your own email address. Every email sent is logged, and each firm can send up to 30 a day."] },
+    ],
+  },
+  {
     slug: "vehicles",
     group: "Plant, vans and kit",
     title: "Vehicles",
