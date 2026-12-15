@@ -1,6 +1,7 @@
 import { EmployeeHome } from "@/components/EmployeeHome";
 import Link from "next/link";
 import { Shortcuts } from "@/components/Shortcuts";
+import { RestartTour } from "@/components/WelcomeTour";
 import { ActiveJobs } from "@/components/ActiveJobs";
 import { AttentionPanel } from "@/components/AttentionPanel";
 import dynamic from "next/dynamic";
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
         <p className="text-sm text-slate-500">
           {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })} · {me?.member?.business?.name}
+          {!me?.member?.business?.is_demo && <> · <RestartTour /></>}
         </p>
       </div>
 

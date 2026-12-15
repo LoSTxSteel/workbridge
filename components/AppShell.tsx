@@ -11,8 +11,9 @@ import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
 import { DemoMode } from "./DemoMode";
+import { WelcomeTour } from "./WelcomeTour";
 
-type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean; pinScope: string };
+type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean; pinScope: string; newFirm?: boolean };
 
 export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
   const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -161,6 +162,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </ul>
       </nav>
       {menu}
+      {!user.demo && <WelcomeTour scope={user.pinScope} auto={Boolean(user.newFirm) && (user.role === "owner" || user.role === "admin")} pages={items.map((n) => n.href)} />}
     </div>
   );
 }
