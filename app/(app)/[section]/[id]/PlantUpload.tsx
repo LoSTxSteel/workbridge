@@ -17,7 +17,7 @@ export function UploadPlantCertificate({ plantId, machines, kind = "test" }: { p
       {machines && (
         <label className="block text-sm font-medium text-slate-700">
           Machine
-          <select name="plant_id" required className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900">
+          <select name="plant_id" required defaultValue={machines.length === 1 ? machines[0].id : ""} className="mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900">
             <option value="">Choose a machine</option>
             {machines.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
@@ -53,7 +53,13 @@ export function UploadCertificateButton({ machines, kind }: { machines: { id: st
           <div className="relative w-full max-w-md rounded-xl bg-card p-5 shadow-xl">
             <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             <h2 className="mb-4 text-lg font-semibold text-slate-900">Upload {kind === "inspection" ? "an" : "a"} {KIND_LABEL[kind]}</h2>
-            <UploadPlantCertificate machines={machines} kind={kind} />
+            {machines.length ? (
+              <UploadPlantCertificate machines={machines} kind={kind} />
+            ) : (
+              <p className="text-sm text-slate-600">
+                Add a machine first, then upload its certificate. <a href="/plant/new" className="font-semibold text-brand-600 underline">Add a machine</a>
+              </p>
+            )}
           </div>
         </div>
       )}

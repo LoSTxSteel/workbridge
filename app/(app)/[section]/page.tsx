@@ -59,7 +59,7 @@ export default async function SectionPage({
                 <Undo2 className="h-4 w-4" aria-hidden /> Return plant
               </Link>
             )}
-            {section === "plant" && !showArchived && rows.length > 0 && (
+            {section === "plant" && !showArchived && (
               <>
                 <UploadCertificateButton kind="test" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
                 <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />

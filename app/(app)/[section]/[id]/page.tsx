@@ -11,6 +11,7 @@ import { isUuid } from "@/lib/validate";
 import { archiveRecord, deleteRecord, saveRecord } from "../actions";
 import { CustomerExtras, EmployeeExtras, JobExtras, KitExtras } from "./extras";
 import { PlantExtras } from "./plant";
+import { UploadCertificateButton } from "./PlantUpload";
 import { SubmitButton } from "@/components/SubmitButton";
 
 import { completeJob, markJobPaid, reopenJob } from "./actions";
@@ -45,6 +46,12 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {row.archived === true && <p className="text-sm font-medium text-amber-600">Archived</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+        {section === "plant" && canEdit && !row.archived && (
+          <>
+            <UploadCertificateButton kind="test" machines={[{ id, name: title }]} />
+            <UploadCertificateButton kind="inspection" machines={[{ id, name: title }]} />
+          </>
+        )}
         {section === "jobs" && (role === "owner" || role === "admin") && (
           <Link
             href={`/finances/new?${new URLSearchParams({ job_id: id, ...(row.customer_id ? { customer_id: String(row.customer_id) } : {}), direction: "in", category: "Customer payment", status: "paid", description: `Payment for ${title}` })}`}
