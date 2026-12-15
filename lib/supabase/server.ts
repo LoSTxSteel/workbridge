@@ -9,7 +9,7 @@ export type BusinessStatus = "pending" | "active" | "rejected" | "suspended";
 export type Member = {
   role: Role;
   full_name: string;
-  business: { id: string; name: string; status: BusinessStatus; plan: string; billing_status: string; trial_ends_at: string | null; setup_completed_at: string | null } | null;
+  business: { id: string; name: string; status: BusinessStatus; plan: string; billing_status: string; trial_ends_at: string | null; setup_completed_at: string | null; is_demo: boolean } | null;
 };
 
 /** Supabase client for server code. It acts as the logged-in user, so database security rules apply. */
@@ -39,7 +39,7 @@ export const getCurrentMember = cache(async () => {
   if (!userId) return null;
   const { data: member } = await supabase
     .from("members")
-    .select("role, full_name, business:businesses(id, name, status, plan, billing_status, trial_ends_at, setup_completed_at)")
+    .select("role, full_name, business:businesses(id, name, status, plan, billing_status, trial_ends_at, setup_completed_at, is_demo)")
     .eq("user_id", userId)
     .order("created_at")
     .limit(1)
@@ -61,3 +61,9 @@ export async function mfaExpired() {
   const { data } = await (await createClient()).auth.getClaims();
   return data ? mfaSessionExpired(data.claims as never, (await cookies()).get(TRUST_COOKIE)?.value) : false;
 }
+
+/** The demo firm is look-only: actions that reach outside the database (emails, Stripe, logins) check this. */
+export async function inDemo(): Promise<boolean> {
+  return (await getCurrentMember())?.member?.business?.is_demo === true;
+}
+export const DEMO_REFUSAL = "This is a demo, so nothing can be changed. Start your free trial to use it for real.";

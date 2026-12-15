@@ -4,11 +4,12 @@ import { cookies } from "next/headers";
 import { passwordProblem } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { DEVICE_COOKIE, TRUST_COOKIE } from "@/lib/trust";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 
 export type AccountState = { error?: string; ok?: string } | undefined;
 
 export async function changePassword(_: AccountState, fd: FormData): Promise<AccountState> {
+  if (await inDemo()) return { error: DEMO_REFUSAL };
   const pw = String(fd.get("password") ?? "");
   const weak = passwordProblem(pw);
   if (weak) return { error: weak };
@@ -31,6 +32,7 @@ export async function deleteBusiness(_: AccountState, fd: FormData): Promise<Acc
 /** Ends every login of this person, on every device. The database stops trusting those logins at once. */
 export async function logOutEverywhere() {
   const supabase = await createClient();
+  if (await inDemo()) { await supabase.auth.signOut({ scope: "local" }); redirect("/"); } // never log out every demo visitor
   await supabase.rpc("forget_my_devices"); // remembered devices must enter the 2FA code again
   await supabase.auth.signOut({ scope: "global" });
   (await cookies()).delete(DEVICE_COOKIE);

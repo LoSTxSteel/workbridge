@@ -63,7 +63,9 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="rounded-full bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
-              <Link href="/pricing" className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">See prices</Link>
+              <form action="/demo" method="post" id="demo">
+                <button className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">Look around a demo</button>
+              </form>
             </div>
             <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
               {["No card needed", "No contract", "Cancel any time", `From £${money(PLANS.starter.monthly)} a month`].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-brand-600" aria-hidden />{t}</li>)}

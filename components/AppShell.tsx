@@ -9,7 +9,7 @@ import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
 
-type User = { name: string; role: Role; businessName: string; pro: boolean };
+type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean };
 
 export function AppShell({ alertCount, user, children }: { alertCount: number; user: User; children: React.ReactNode }) {
   const initials = user.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
@@ -121,6 +121,12 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
       </header>
 
       <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
+        {user.demo && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white">
+            <p><strong>You&apos;re looking around a demo firm.</strong> Click anywhere you like. Nothing can be changed or saved.</p>
+            <a href="/demo/exit" className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500">Start your free trial</a>
+          </div>
+        )}
         {children}
         <footer className="mt-12 border-t border-slate-200 pt-4 text-center text-xs text-slate-400">Worksbridge {process.env.NEXT_PUBLIC_APP_VERSION}</footer>
       </main>

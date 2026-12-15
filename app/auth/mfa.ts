@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { DEVICE_COOKIE, TRUST_COOKIE, TRUST_DAYS, trustValue } from "@/lib/trust";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { hashCode, makeBackupCodes } from "@/lib/backupCodes";
 import type { FormState } from "./actions";
@@ -15,6 +15,7 @@ const safe = (next: string) => (next.startsWith("/") && !next.startsWith("//") &
 
 /** Step 1 of turning on 2FA: get a QR code for the authenticator app. */
 export async function startTwoFactor(): Promise<{ factorId: string; qr: string; secret: string } | { error: string }> {
+  if (await inDemo()) return { error: DEMO_REFUSAL };
   const supabase = await createClient();
   const { data: list } = await supabase.auth.mfa.listFactors();
   // Clear any half-finished setup so a fresh one can start.

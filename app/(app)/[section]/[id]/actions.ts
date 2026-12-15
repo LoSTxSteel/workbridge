@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid, validate } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
@@ -65,6 +65,7 @@ async function myEmployee(employeeId: string) {
 
 /** Emails the employee a link; they click it and choose their own password. */
 export async function inviteEmployee(employeeId: string, _: LoginState, fd: FormData): Promise<LoginState> {
+  if (await inDemo()) return { error: DEMO_REFUSAL };
   const e = await myEmployee(employeeId);
   if (!e) return { error: "Only owners and admins can send invites." };
   const role = String(fd.get("login_role") ?? e.login_role ?? "");
@@ -97,6 +98,7 @@ export async function inviteEmployee(employeeId: string, _: LoginState, fd: Form
 
 /** For a lost phone: clears the employee's 2FA so they can log in with just their password and set it up again. */
 export async function resetEmployeeTwoFactor(employeeId: string, _: LoginState): Promise<LoginState> {
+  if (await inDemo()) return { error: DEMO_REFUSAL };
   const e = await myEmployee(employeeId);
   if (!e?.user_id) return { error: "They don't have a login." };
   const admin = adminClient();

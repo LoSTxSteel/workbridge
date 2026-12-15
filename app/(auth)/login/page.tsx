@@ -12,6 +12,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {expired && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">For your security, please log in again. Tick &ldquo;Remember this device&rdquo; on the code screen to stay logged in for 14 days.</p>}
       {loggedout && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Logged out on every device. Log in again, then change your password.</p>}
       {deleted && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your business and all its data have been deleted.</p>}
+      {error === "demo" && (
+        <p role="alert" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">The demo isn&apos;t available right now. Please try again in a minute, or start a free trial.</p>
+      )}
       {error === "link" && (
         <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-600/20">
           That link has expired or was opened on a different device. If you were confirming your email, it&apos;s confirmed — just log in.

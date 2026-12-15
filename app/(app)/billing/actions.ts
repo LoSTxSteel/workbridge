@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Interval, PlanKey } from "@/lib/plans";
 import { livePrice, stripe, stripeReady } from "@/lib/stripe";
-import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember, inDemo } from "@/lib/supabase/server";
 
 async function owner() {
   const me = await getCurrentMember();
@@ -23,6 +23,7 @@ async function siteUrl() {
 
 /** Sends the owner to Stripe's secure payment page for the chosen plan. */
 export async function startCheckout(plan: PlanKey, interval: Interval) {
+  if (await inDemo()) redirect("/billing?error=unavailable");
   const o = await owner();
   if (!o || !stripeReady()) redirect("/billing?error=unavailable");
   const price = await livePrice(plan, interval).catch(() => null);
@@ -51,6 +52,7 @@ export async function startCheckout(plan: PlanKey, interval: Interval) {
 
 /** Stripe's own page for changing plan, updating the card or Direct Debit, downloading receipts or cancelling. */
 export async function openPortal() {
+  if (await inDemo()) redirect("/billing?error=unavailable");
   const o = await owner();
   if (!o?.business.stripe_customer_id || !stripeReady()) redirect("/billing?error=unavailable");
   const session = await stripe<{ url: string }>("POST", "billing_portal/sessions", { customer: o.business.stripe_customer_id, return_url: `${await siteUrl()}/billing` });
