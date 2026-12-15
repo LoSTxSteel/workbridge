@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, LogOut, MoreHorizontal, X } from "lucide-react";
+import { Bell, LogOut, MoreHorizontal, Pin, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
+import { tabsFor } from "@/lib/pins";
+import { usePinMenu } from "./PinMenu";
 import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
@@ -23,7 +25,8 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
   const items = NAV.filter((n) => n.roles.includes(user.role) && (!n.pro || user.pro)); // hide what their plan doesn't include
   // Phone tab bar: the pages people use most on site, plus "More" for the full menu.
   const TAB_ORDER = ["/dashboard", "/my-jobs", "/jobs", "/calendar", "/leave", "/expenses", "/reminders", "/customers", "/account"];
-  const tabs = TAB_ORDER.flatMap((h) => items.filter((n) => n.href === h)).slice(0, 4);
+  const { pins, handlers, menu } = usePinMenu();
+  const tabs = tabsFor(items, pins, TAB_ORDER); // pinned shortcuts first
   const groups = [...new Set(items.map((n) => n.group))];
   const sidebar = (
     <nav className="flex h-full flex-col border-r border-slate-200 bg-card text-slate-700" aria-label="Main menu">
@@ -42,13 +45,15 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
                   <li key={href}>
                     <Link
                       href={href}
+                      {...handlers(href, label)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-semibold ${
+                      className={`no-callout flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-semibold ${
                         active ? "bg-mint text-brand-600" : "hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
                       {label}
+                      {pins.includes(href) && <Pin className="ml-auto h-3.5 w-3.5 text-slate-400" aria-label="Shortcut" />}
                     </Link>
                   </li>
                 );
@@ -140,7 +145,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
             const active = isActive(href);
             return (
               <li key={href} className="flex-1">
-                <Link href={href} aria-current={active ? "page" : undefined} className={`flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active ? "text-brand-600" : "text-slate-500"}`}>
+                <Link href={href} {...handlers(href, label)} aria-current={active ? "page" : undefined} className={`no-callout flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${active ? "text-brand-600" : "text-slate-500"}`}>
                   <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-mint" : ""}`}><Icon className="h-5 w-5" aria-hidden /></span>
                   {label}
                 </Link>
@@ -155,6 +160,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
           </li>
         </ul>
       </nav>
+      {menu}
     </div>
   );
 }

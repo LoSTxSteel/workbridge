@@ -1,5 +1,6 @@
 import { EmployeeHome } from "@/components/EmployeeHome";
 import Link from "next/link";
+import { Shortcuts } from "@/components/Shortcuts";
 import { ActiveJobs } from "@/components/ActiveJobs";
 import { AttentionPanel } from "@/components/AttentionPanel";
 import dynamic from "next/dynamic";
@@ -30,6 +31,8 @@ export default async function DashboardPage() {
           {today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" })} · {me?.member?.business?.name}
         </p>
       </div>
+
+      {role && <Shortcuts role={role} />}
 
       {brandNew && (
         <section className="rounded-xl border border-slate-200 border-l-4 border-l-hivis bg-card p-5">

@@ -68,3 +68,6 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Press-and-hold to pin a menu item: stop the phone opening its own link menu or selecting text. */
+.no-callout { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
