@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { LEGAL, legalName } from "@/lib/legal";
 import { Logo } from "./AppShell";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,18 @@ export function SiteFooter() {
           <Link href="/refunds" className="hover:text-slate-800">Refunds</Link>
         </nav>
         <p className="w-full text-xs text-slate-400">{legalName()}. {LEGAL.email}</p>
+        {LEGAL.ico && (
+          <a
+            href={`https://ico.org.uk/ESDWebPages/Entry/${LEGAL.ico}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:border-brand-600 hover:text-slate-900"
+            title="Check our entry on the ICO's public register"
+          >
+            <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden />
+            <span>Registered with the ICO <strong className="font-semibold text-slate-900">{LEGAL.ico}</strong></span>
+          </a>
+        )}
       </div>
     </footer>
   );

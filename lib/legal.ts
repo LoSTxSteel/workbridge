@@ -6,7 +6,7 @@ export const LEGAL = {
   number: "", // Companies House number, if registered as a limited company
   address: "12 Shafto Way, Newton Aycliffe, DL5 5QP", // business address
   email: "support@worksbridge.co.uk",
-  ico: "", // ICO registration number, once registered
+  ico: "ZC329268", // ICO registration number (data protection fee register)
   updated: "14 December 2026",
   refundDays: 14,
 };
