@@ -60,10 +60,7 @@ export default async function SectionPage({
               </Link>
             )}
             {section === "plant" && !showArchived && (
-              <>
-                <UploadCertificateButton kind="test" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
-                <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
-              </>
+              <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
             )}
             {IMPORTABLE.includes(section as never) && (
               <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">

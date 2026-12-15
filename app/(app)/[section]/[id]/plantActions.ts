@@ -9,14 +9,14 @@ import { emailProblem, EMAILS_PER_DAY } from "@/lib/certEmail";
 
 type State = { error?: string; ok?: string } | undefined;
 
-/** Owners, admins and managers add a test certificate to a machine. The database checks who may; the file goes to private storage. */
+/** Owners, admins and managers add an inspection certificate to a machine. The database checks who may; the file goes to private storage. */
 export async function uploadPlantCertificate(plantId: string, _: State, fd: FormData): Promise<State> {
   if (await inDemo()) return { error: DEMO_REFUSAL };
   const me = await getCurrentMember();
   const business = me?.member?.business;
   const file = fd.get("file");
   const expires = String(fd.get("expires_on") ?? "");
-  const kind = fd.get("kind") === "inspection" ? "inspection" : "test";
+  const kind = "inspection"; // only inspection certificates are offered now
   if (!isUuid(plantId) || !business) return { error: "Not found." };
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file." };
   const problem = await addPlantCertificate(await createClient(), business.id, plantId, kind, file, expires);

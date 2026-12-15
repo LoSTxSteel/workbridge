@@ -24,8 +24,8 @@ const dateInput = "mt-1 block rounded-lg border border-slate-300 bg-card px-3 py
 function PlantCertFields() {
   return (
     <fieldset className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
-      <legend className="px-1 text-sm font-semibold text-slate-900">Certificates (optional)</legend>
-      {([["inspection", "Inspection certificate", "e.g. LOLER thorough examination report"], ["test", "Test certificate", "e.g. load test or PUWER"]] as const).map(([kind, label, hint]) => (
+      <legend className="px-1 text-sm font-semibold text-slate-900">Inspection certificate (optional)</legend>
+      {([["inspection", "Inspection certificate", "e.g. LOLER thorough examination report"]] as const).map(([kind, label, hint]) => (
         <div key={kind} className="space-y-3">
           <label className="block text-sm font-medium text-slate-700">
             {label}
@@ -39,7 +39,7 @@ function PlantCertFields() {
           </label>
         </div>
       ))}
-      <p className="text-xs text-slate-500 sm:col-span-2">Both files together up to 4 MB. You can add more later on the machine&apos;s page.</p>
+      <p className="text-xs text-slate-500 sm:col-span-2">Up to 4 MB. You can add more later on the machine&apos;s page.</p>
     </fieldset>
   );
 }

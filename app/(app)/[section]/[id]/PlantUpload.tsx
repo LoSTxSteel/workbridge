@@ -9,7 +9,7 @@ export type CertKind = "test" | "inspection";
 export const KIND_LABEL: Record<CertKind, string> = { test: "test certificate", inspection: "inspection certificate" };
 
 /** On a machine's page (plantId), or on the Owned plant list (machines: pick which one in the form). */
-export function UploadPlantCertificate({ plantId, machines, kind = "test" }: { plantId?: string; machines?: { id: string; name: string }[]; kind?: CertKind }) {
+export function UploadPlantCertificate({ plantId, machines, kind = "inspection" }: { plantId?: string; machines?: { id: string; name: string }[]; kind?: CertKind }) {
   const [state, action] = useActionState<State, FormData>(plantId ? uploadPlantCertificate.bind(null, plantId) : uploadCertificateFor, undefined);
   return (
     <form action={action} className="space-y-3">
@@ -40,7 +40,7 @@ export function UploadPlantCertificate({ plantId, machines, kind = "test" }: { p
   );
 }
 
-/** "Upload test certificate" / "Upload inspection certificate" buttons at the top of the Owned plant list. */
+/** "Upload inspection certificate" button on the Owned plant list and on each machine. */
 export function UploadCertificateButton({ machines, kind }: { machines: { id: string; name: string }[]; kind: CertKind }) {
   const [open, setOpen] = useState(false);
   return (

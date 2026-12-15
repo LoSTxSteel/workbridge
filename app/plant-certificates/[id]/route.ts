@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 
-// Opens a plant test certificate (to view in the page, or ?download=1 to save it).
+// Opens a plant certificate (to view in the page, or ?download=1 to save it).
 // The person's own database access decides if they may see it; only then is a 60-second link made.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -5,7 +5,7 @@ import { createClient, type Role } from "@/lib/supabase/server";
 import { deletePlantCertificate, emailPlantCertificate } from "./plantActions";
 import { UploadPlantCertificate } from "./PlantUpload";
 
-/** Test certificates for a machine you own (LOLER, PUWER, service sheets). Click one to view, download, share or email it. */
+/** Inspection certificates for a machine you own (LOLER thorough examinations). Click one to view, download, share or email it. */
 export async function PlantExtras({ plantId, role }: { plantId: string; role: Role }) {
   const { data } = await (await createClient())
     .from("plant_certificates")
@@ -25,18 +25,10 @@ export async function PlantExtras({ plantId, role }: { plantId: string; role: Ro
     overdue: Boolean(c.expires_on && c.expires_on < today),
   }));
   const canEdit = role !== "employee"; // the database checks this too
-  const sections = [
-    { kind: "test" as const, title: "Test certificates", subtitle: "Load tests, PUWER and service certificates." },
-    { kind: "inspection" as const, title: "Inspection certificates", subtitle: "Thorough examination (LOLER) and inspection reports." },
-  ];
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {sections.map((s) => (
-        <Card key={s.kind} title={s.title} subtitle={`${s.subtitle} Click one to view it full size, download it or email it.`}>
-          <CertificateViewer certs={certs.filter((c) => c.kind === s.kind)} canEdit={canEdit} removeAction={deletePlantCertificate.bind(null, plantId)} emailAction={emailPlantCertificate} />
-          {canEdit && <div className="mt-5 border-t border-slate-100 pt-5"><UploadPlantCertificate plantId={plantId} kind={s.kind} /></div>}
-        </Card>
-      ))}
-    </div>
+    <Card title="Inspection certificates" subtitle="Thorough examination (LOLER) and inspection reports. Click one to view it full size, download it or email it.">
+      <CertificateViewer certs={certs} canEdit={canEdit} removeAction={deletePlantCertificate.bind(null, plantId)} emailAction={emailPlantCertificate} />
+      {canEdit && <div className="mt-5 border-t border-slate-100 pt-5"><UploadPlantCertificate plantId={plantId} kind="inspection" /></div>}
+    </Card>
   );
 }

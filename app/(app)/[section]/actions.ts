@@ -41,7 +41,7 @@ export async function saveRecord(section: string, id: string | null, _: SaveStat
   // A new machine can come with its certificates (Add machine form). The machine is saved even if an upload fails.
   let failed = false;
   if (section === "plant" && !id) {
-    for (const kind of ["inspection", "test"] as const) {
+    for (const kind of ["inspection"] as const) {
       const file = fd.get(`cert_${kind}`);
       if (!(file instanceof File) || file.size === 0) continue;
       const problem = await addPlantCertificate(supabase, business.id, data.id, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""));

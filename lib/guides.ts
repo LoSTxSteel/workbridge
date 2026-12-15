@@ -133,11 +133,11 @@ export const GUIDES: Guide[] = [
     slug: "owned-plant",
     group: "Plant, vans and kit",
     title: "Owned plant and certificates",
-    summary: "Machines you own, their thorough examination and service dates, and their test certificates.",
+    summary: "Machines you own, their thorough examination and service dates, and their inspection certificates.",
     sections: [
       { heading: "Adding a machine", text: ["Under Owned plant, add each machine with its type, make and model, serial and fleet number, and when its next thorough examination (LOLER) or inspection and service are due. You'll get reminders before each date."] },
-      { heading: "Test and inspection certificates", steps: [
-        "Open the machine and upload a test certificate or an inspection certificate (such as a LOLER thorough examination report): a PDF, or a photo of the paper copy. You can also use the Upload buttons at the top of the Owned plant list and pick the machine.",
+      { heading: "Inspection certificates", steps: [
+        "Upload an inspection certificate (such as a LOLER thorough examination report) when you add the machine, or later with the Upload inspection certificate button on the machine or the Owned plant list: a PDF, or a photo of the paper copy.",
         "Add the expiry date if it has one, and you'll be reminded before it runs out.",
         "Click a certificate to open it full size.",
         "From there, Download it, Share it from your phone, or Email it straight to a site manager or main contractor.",

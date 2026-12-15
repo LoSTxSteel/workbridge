@@ -53,10 +53,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </div>
         <div className="flex flex-wrap items-center gap-2">
         {section === "plant" && canEdit && !row.archived && (
-          <>
-            <UploadCertificateButton kind="test" machines={[{ id, name: title }]} />
-            <UploadCertificateButton kind="inspection" machines={[{ id, name: title }]} />
-          </>
+          <UploadCertificateButton kind="inspection" machines={[{ id, name: title }]} />
         )}
         {section === "jobs" && (role === "owner" || role === "admin") && (
           <Link
