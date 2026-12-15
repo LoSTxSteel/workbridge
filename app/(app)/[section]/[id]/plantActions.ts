@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { randomBytes } from "node:crypto";
 import { createClient, getCurrentMember, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
@@ -47,12 +49,15 @@ export async function certificateMailto(certId: string): Promise<{ href: string 
   if (!cert) return { error: "Not found." };
   const { error: logError } = await supabase.from("certificate_emails").insert({ business_id: business.id, certificate_id: cert.id, sent_to: "own mail app (link)" });
   if (logError) return { error: "You can't send certificates for this business." };
-  const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(cert.path, 7 * 86_400, { download: withExt(cert.name, cert.path) });
-  if (!signed) return { error: "Couldn't make a link. Please try again." };
+  // A short link (no spaces or long tokens) so mail apps don't break it. The token is the permission; see app/c/[token].
+  const token = randomBytes(24).toString("base64url");
+  const { error: linkError } = await admin.from("certificate_links").insert({ token, business_id: business.id, certificate_id: cert.id, created_by: me?.userId, expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString() });
+  if (linkError) return { error: "Couldn't make a link. Please try again." };
+  const link = `${process.env.URL ?? `https://${(await headers()).get("host")}`}/c/${token}`;
   const plant = cert.plant as unknown as { name: string; serial_number: string | null } | null;
   const machine = plant ? `${plant.name}${plant.serial_number ? ` (serial ${plant.serial_number})` : ""}` : "the machine";
   const subject = `Inspection certificate: ${machine}`;
-  const body = `Hi,\n\nPlease find the inspection certificate for ${machine} here:\n${signed.signedUrl}\n\n(The link works for 7 days.)\n\nKind regards,\n${business.name}`;
+  const body = `Hi,\n\nPlease find the inspection certificate for ${machine} here:\n${link}\n\n(The link works for 7 days.)\n\nKind regards,\n${business.name}`;
   return { href: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
 }
 
