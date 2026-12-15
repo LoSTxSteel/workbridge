@@ -5,7 +5,6 @@ import { createClient, getCurrentMember, inDemo, DEMO_REFUSAL } from "@/lib/supa
 import { adminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/validate";
 import { addPlantCertificate, CERT_BUCKET as BUCKET } from "@/lib/plantCerts";
-import { emailProblem, EMAILS_PER_DAY } from "@/lib/certEmail";
 import { withExt } from "@/lib/docs";
 
 type State = { error?: string; ok?: string } | undefined;
@@ -35,54 +34,26 @@ export async function deletePlantCertificate(plantId: string, certId: string) {
   revalidatePath(`/plant/${plantId}`);
 }
 
-/** Emails a certificate as an attachment. Logged first (the database checks who may), and capped per firm per day. */
-export async function emailPlantCertificate(certId: string, _: State, fd: FormData): Promise<State> {
+/** For the Email button: a 7-day download link and a ready-written email, to open in the person's own mail app.
+ *  The database decides who may (staff of this firm); each one is logged. */
+export async function certificateMailto(certId: string): Promise<{ href: string } | { error: string }> {
   if (await inDemo()) return { error: DEMO_REFUSAL };
-  const to = String(fd.get("to") ?? "").trim();
-  const message = String(fd.get("message") ?? "").trim().slice(0, 1000);
-  const problem = emailProblem(to);
-  if (problem) return { error: problem };
-  const key = process.env.RESEND_API_KEY;
-  const admin = adminClient();
-  if (!key || !admin) return { error: "Email isn't set up on the server yet. Download it and attach it instead." };
   const me = await getCurrentMember();
   const business = me?.member?.business;
-  if (!isUuid(certId) || !business) return { error: "Not found." };
-
+  const admin = adminClient();
+  if (!isUuid(certId) || !business || !admin) return { error: "Not found." };
   const supabase = await createClient();
-  const { data: cert } = await supabase.from("plant_certificates").select("id, name, path, content_type, kind, plant:plant(name, serial_number)").eq("id", certId).maybeSingle();
+  const { data: cert } = await supabase.from("plant_certificates").select("id, name, path, plant:plant(name, serial_number)").eq("id", certId).maybeSingle();
   if (!cert) return { error: "Not found." };
-  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const { count } = await supabase.from("certificate_emails").select("id", { count: "exact", head: true }).eq("business_id", business.id).gte("created_at", since);
-  if ((count ?? 0) >= EMAILS_PER_DAY) return { error: `You've sent ${EMAILS_PER_DAY} certificates today. Download it and attach it instead.` };
-  const { error: logError } = await supabase.from("certificate_emails").insert({ business_id: business.id, certificate_id: cert.id, sent_to: to });
+  const { error: logError } = await supabase.from("certificate_emails").insert({ business_id: business.id, certificate_id: cert.id, sent_to: "own mail app (link)" });
   if (logError) return { error: "You can't send certificates for this business." };
-
-  const { data: blob } = await admin.storage.from(BUCKET).download(cert.path);
-  if (!blob) return { error: "Couldn't read the file. Please try again." };
+  const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(cert.path, 7 * 86_400, { download: withExt(cert.name, cert.path) });
+  if (!signed) return { error: "Couldn't make a link. Please try again." };
   const plant = cert.plant as unknown as { name: string; serial_number: string | null } | null;
-  const what = cert.kind === "inspection" ? "inspection certificate" : "test certificate";
-  const machine = plant ? `${plant.name}${plant.serial_number ? ` (serial ${plant.serial_number})` : ""}` : "a machine";
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: `${business.name.replace(/[<>"\r\n]/g, "").slice(0, 60)} via Worksbridge <certificates@worksbridge.co.uk>`,
-        to: [to],
-        reply_to: me?.email ? [me.email] : undefined,
-        subject: `${what[0].toUpperCase()}${what.slice(1)}: ${machine}`.slice(0, 200),
-        // plain text only, so nothing typed into the app can become a link or HTML
-        text: `${business.name} has sent you ${cert.kind === "inspection" ? "an" : "a"} ${what} for ${machine}.\n\n${message ? `${message}\n\n` : ""}The certificate is attached (${cert.name}).\n\nReply to this email to contact ${business.name}.\n\nSent with Worksbridge, worksbridge.co.uk`,
-        attachments: [{ filename: withExt(cert.name, cert.path), content: Buffer.from(await blob.arrayBuffer()).toString("base64") }],
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return { error: "The email couldn't be sent. Please try again, or download it instead." };
-  } catch {
-    return { error: "The email couldn't be sent. Please try again, or download it instead." };
-  }
-  return { ok: `Sent to ${to}.` };
+  const machine = plant ? `${plant.name}${plant.serial_number ? ` (serial ${plant.serial_number})` : ""}` : "the machine";
+  const subject = `Inspection certificate: ${machine}`;
+  const body = `Hi,\n\nPlease find the inspection certificate for ${machine} here:\n${signed.signedUrl}\n\n(The link works for 7 days.)\n\nKind regards,\n${business.name}`;
+  return { href: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
 }
 
 /** The Owned plant list's upload button: the machine is picked in the form. Same checks as above. */

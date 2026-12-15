@@ -140,9 +140,9 @@ export const GUIDES: Guide[] = [
         "Upload an inspection certificate (such as a LOLER thorough examination report) when you add the machine, or later with the Upload inspection certificate button on the machine or the Owned plant list: a PDF, or a photo of the paper copy.",
         "Add the expiry date if it has one, and you'll be reminded before it runs out.",
         "Click a certificate to open it full size.",
-        "From there, Download it, Share it from your phone, or Email it straight to a site manager or main contractor.",
+        "From there, Download it or Email it to a site manager or main contractor from your own mail app.",
       ] },
-      { heading: "Emailing a certificate", text: ["The email comes from your business name via Worksbridge, with the certificate attached. Replies go to your own email address. Every email sent is logged, and each firm can send up to 30 a day."] },
+      { heading: "Emailing a certificate", text: ["Click Email on a certificate. On a phone, your share menu opens with the certificate attached: pick Mail, Outlook or Gmail. On a computer, your mail app opens with a new email that has a download link to the certificate; the link works for 7 days."] },
     ],
   },
   {

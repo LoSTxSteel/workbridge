@@ -2,7 +2,7 @@ import { Card } from "@/components/ui";
 import { CertificateViewer, type Cert } from "@/components/CertificateViewer";
 import { formatDate } from "@/lib/dates";
 import { createClient, type Role } from "@/lib/supabase/server";
-import { deletePlantCertificate, emailPlantCertificate } from "./plantActions";
+import { certificateMailto, deletePlantCertificate } from "./plantActions";
 import { UploadPlantCertificate } from "./PlantUpload";
 
 /** Inspection certificates for a machine you own (LOLER thorough examinations). Click one to view, download, share or email it. */
@@ -27,7 +27,7 @@ export async function PlantExtras({ plantId, role }: { plantId: string; role: Ro
   const canEdit = role !== "employee"; // the database checks this too
   return (
     <Card title="Inspection certificates" subtitle="Thorough examination (LOLER) and inspection reports. Click one to view it full size, download it or email it.">
-      <CertificateViewer certs={certs} canEdit={canEdit} removeAction={deletePlantCertificate.bind(null, plantId)} emailAction={emailPlantCertificate} />
+      <CertificateViewer certs={certs} canEdit={canEdit} removeAction={deletePlantCertificate.bind(null, plantId)} mailAction={certificateMailto} />
       {canEdit && <div className="mt-5 border-t border-slate-100 pt-5"><UploadPlantCertificate plantId={plantId} kind="inspection" /></div>}
     </Card>
   );
