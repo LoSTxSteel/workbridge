@@ -61,3 +61,10 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 @media (max-width: 1023px) { body:has(.has-tabbar) .help-button { bottom: calc(5.25rem + env(safe-area-inset-bottom)); } }
 :focus-visible { outline: 2px solid var(--color-hivis); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Demo firm: save and add buttons look switched off; DemoMode explains why when they're clicked. */
+.demo-mode main form[method="post" i]:not([data-demo-ok]) button:is([type="submit"], :not([type])),
+.demo-mode main a[href$="/new"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

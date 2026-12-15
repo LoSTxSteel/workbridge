@@ -8,6 +8,7 @@ import { NAV } from "@/lib/nav";
 import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
+import { DemoMode } from "./DemoMode";
 
 type User = { name: string; role: Role; businessName: string; pro: boolean; demo?: boolean };
 
@@ -65,7 +66,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
               {user.businessName} · <span className="capitalize">{user.role}</span>
             </p>
           </Link>
-          <form action={signOut}>
+          <form action={signOut} data-demo-ok>
             <button aria-label="Log out" title="Log out" className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
               <LogOut className="h-4 w-4" />
             </button>
@@ -124,6 +125,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         {user.demo && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0f172a] px-4 py-3 text-sm text-white">
             <p><strong>You&apos;re looking around a demo firm.</strong> Click anywhere you like. Nothing can be changed or saved.</p>
+            <DemoMode />
             <a href="/demo/exit" className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500">Start your free trial</a>
           </div>
         )}
