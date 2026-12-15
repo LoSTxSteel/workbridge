@@ -122,7 +122,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 
       <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
         {user.demo && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0f172a] px-4 py-3 text-sm text-white">
             <p><strong>You&apos;re looking around a demo firm.</strong> Click anywhere you like. Nothing can be changed or saved.</p>
             <a href="/demo/exit" className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500">Start your free trial</a>
           </div>
