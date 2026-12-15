@@ -20,6 +20,7 @@ import {
   Truck,
   Construction,
   Wallet,
+  Banknote,
   Users,
 } from "lucide-react";
 import type { Role } from "@/lib/supabase/server";
@@ -44,11 +45,13 @@ export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: 
   { href: "/renewals", label: "Renewals", icon: CalendarClock, roles: STAFF, group: "Team and kit" },
   { href: "/finances", label: "Finances", icon: PoundSterling, roles: ADMINS, group: "Money" },
   { href: "/expenses", label: "Expenses", icon: Receipt, roles: ALL, group: "Money" },
-  { href: "/my-pay", label: "My pay", icon: Wallet, roles: ALL, group: "Money" },
   { href: "/cis", label: "CIS", icon: Landmark, roles: ADMINS, group: "Money" },
   { href: "/invoices", label: "Quotes & invoices", icon: FileText, roles: ADMINS, group: "Money", pro: true },
   { href: "/received-invoices", label: "Received invoices", icon: FileInput, roles: ADMINS, group: "Money" },
   { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMINS, group: "Money", pro: true },
+  // Pay has its own section. Staff pay only shows for owners, admins and managers (the database enforces who sees what).
+  { href: "/my-pay", label: "My pay", icon: Wallet, roles: ALL, group: "Pay" },
+  { href: "/staff-pay", label: "Staff pay", icon: Banknote, roles: STAFF, group: "Pay" },
   { href: "/reminders", label: "Reminders", icon: Bell, roles: ALL, group: "Business" },
   { href: "/billing", label: "Plan & billing", icon: CreditCard, roles: ADMINS, group: "Business" },
   { href: "/settings", label: "Settings", icon: Settings, roles: ADMINS, group: "Business" },

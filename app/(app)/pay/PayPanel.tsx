@@ -32,7 +32,7 @@ export async function PayPanel({ employeeId, isStaff, year, basePath }: { employ
   const yearLink = (n: number) => `${basePath}${basePath.includes("?") ? "&" : "?"}year=${n}`;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div id="pay" className="grid scroll-mt-20 gap-6 lg:grid-cols-3">
       <Card title="Bank details" subtitle="Only this person and the firm's owners, admins and managers can see these. Stored encrypted." className="lg:col-span-1">
         <BankBox employeeId={employeeId} summary={summary} canChange />
         {log.length > 0 && (
