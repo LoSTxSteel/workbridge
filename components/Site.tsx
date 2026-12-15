@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DEMO_EMAIL } from "@/lib/demo";
 import { ShieldCheck } from "lucide-react";
 import { LEGAL, legalName } from "@/lib/legal";
 import { Logo } from "./AppShell";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 // Header and footer for the public website (front page, prices, legal pages).
 export async function SiteHeader() {
   const { data } = await (await createClient()).auth.getClaims(); // checks the login locally, no database trip
-  const loggedIn = Boolean(data?.claims);
+  const loggedIn = Boolean(data?.claims) && data?.claims?.email !== DEMO_EMAIL; // demo visitors still see Demo, Log in and Free trial
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-card">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">

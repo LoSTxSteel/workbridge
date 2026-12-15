@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
+import { DEMO_EMAIL } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // "Look around a demo": logs the visitor in as the demo firm's owner. The database makes that firm read-only
 // (businesses.is_demo) and rebuilds its sample data every night.
-const DEMO_EMAIL = "demo@worksbridge.co.uk";
 
 const back = (req: Request) => NextResponse.redirect(new URL("/login?error=demo", req.url), 303);
 
