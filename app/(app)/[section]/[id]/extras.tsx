@@ -12,7 +12,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
 import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, UNITS, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
-import { JobAddForm, UploadDocument } from "./JobAdd";
+import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -576,14 +576,20 @@ async function JobDocuments({ jobId, role, locked }: { jobId: string; role: Role
   const { data } = await (await createClient()).from("job_documents").select("id, name, size_bytes, created_at").eq("job_id", jobId).order("created_at", { ascending: false });
   const docs = (data ?? []) as { id: string; name: string; size_bytes: number; created_at: string }[];
   return (
-    <Card title="Documents" subtitle="RAMS, drawings, permits, photos. Everyone working on this job can open them." className="lg:col-span-3">
+    <Card title="Documents" subtitle="RAMS, drawings, permits and site photos. Everyone working on this job can open them." className="lg:col-span-3">
       {docs.length === 0 ? <p className="text-sm text-slate-500">No documents yet.</p> : (
         <ul className="divide-y divide-slate-100">
           {docs.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <a href={`/documents/${d.id}`} target="_blank" rel="noopener" className="min-w-0">
+              <a href={`/documents/${d.id}${/\.(jpe?g|png|webp)$/i.test(d.name) ? "?view" : ""}`} target="_blank" rel="noopener" className="flex min-w-0 items-center gap-3">
+                {/\.(jpe?g|png|webp)$/i.test(d.name) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/documents/${d.id}?view`} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-slate-100 object-cover" />
+                )}
+                <span className="min-w-0">
                 <span className="block truncate font-medium text-brand-600 hover:text-brand-500">{d.name}</span>
                 <span className="text-xs text-slate-500">{(d.size_bytes / 1024 / 1024).toFixed(1)} MB · added {formatDate(new Date(d.created_at))}</span>
+                </span>
               </a>
               {isStaff(role) && (
                 <form action={deleteJobDocument.bind(null, jobId, d.id)}>
@@ -594,7 +600,7 @@ async function JobDocuments({ jobId, role, locked }: { jobId: string; role: Role
           ))}
         </ul>
       )}
-      {isStaff(role) && !locked && <div className="mt-5 border-t border-slate-100 pt-5"><UploadDocument jobId={jobId} /></div>}
+      {isStaff(role) && !locked && <div className="mt-5 space-y-5 border-t border-slate-100 pt-5"><TakePhoto jobId={jobId} /><UploadDocument jobId={jobId} /></div>}
     </Card>
   );
 }

@@ -10,6 +10,7 @@ import { usePinMenu } from "./PinMenu";
 import { signOut } from "@/app/auth/actions";
 import type { Role } from "@/lib/supabase/server";
 import { ThemeToggle } from "./ThemeToggle";
+import { SearchBox } from "./SearchBox";
 import { DemoMode } from "./DemoMode";
 import { WelcomeTour } from "./WelcomeTour";
 
@@ -111,6 +112,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
         </div>
         <p className="hidden truncate text-sm font-medium text-slate-700 lg:block">{user.businessName}</p>
         <div className="ml-auto flex items-center gap-2">
+          <SearchBox />
           <ThemeToggle />
           <Link
             href="/reminders"
