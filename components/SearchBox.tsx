@@ -67,7 +67,7 @@ export function SearchBox() {
                 }}
                 placeholder="Search jobs, customers, staff, machines, vans, invoices…"
                 aria-label="Search"
-                className="h-14 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400"
+                className="h-14 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-0"
               />
               {busy ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-slate-400" aria-hidden /> : (
                 <button onClick={() => setOpen(false)} aria-label="Close search" className="rounded-full p-1 text-slate-400 hover:bg-slate-100"><X className="h-5 w-5" /></button>
