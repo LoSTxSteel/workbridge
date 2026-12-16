@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { billingState } from "@/lib/plans";
 import { TrialNudge } from "@/components/TrialNudge";
 import { AppShell } from "@/components/AppShell";
@@ -14,11 +15,12 @@ import { SubmitButton } from "@/components/SubmitButton";
 // Everything inside this folder requires a logged-in member of a business.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // All at once rather than one after another: each is a trip to the database or login server.
-  const [me, unread, mfaNeeded, mfaOld] = await Promise.all([
-    getCurrentMember(), unreadCount(), needsMfa(), mfaExpired(),
-    createClient().then((s) => s.rpc("touch_last_seen")), // admin "not seen for 14 days" list; the database writes at most every 6 hours
-  ]);
+  const [me, unread, mfaNeeded, mfaOld] = await Promise.all([getCurrentMember(), unreadCount(), needsMfa(), mfaExpired()]);
   if (!me) redirect("/login");
+  // Admin "not seen for 14 days" list. Runs after the page is sent, and only for logged-in people
+  // (uptime checks hitting this page used to make a failed database call every 5 minutes).
+  const supabaseForSeen = await createClient();
+  after(() => supabaseForSeen.rpc("touch_last_seen"));
   if (mfaNeeded) redirect("/login/verify"); // 2FA on but no code yet this session
   if (mfaOld) redirect("/auth/expired"); // code too old: 12 hours, or 14 days on a remembered device
 

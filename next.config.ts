@@ -17,7 +17,12 @@ const version = `v${new Date().toISOString().slice(0, 10).replaceAll("-", ".")}-
 
 const config: NextConfig = {
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "4mb" } }, // spreadsheet imports (up to 2,000 rows)
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" }, // spreadsheet imports (up to 2,000 rows)
+    // Going back to a page you opened in the last 30 seconds shows it instantly instead of asking the server again.
+    // Saving anything clears this, so your own changes always show straight away.
+    staleTimes: { dynamic: 30 },
+  },
   env: { NEXT_PUBLIC_APP_VERSION: version },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
