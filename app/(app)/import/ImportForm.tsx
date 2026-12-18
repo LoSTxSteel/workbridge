@@ -12,7 +12,9 @@ const inflateInBrowser = async (data: Uint8Array) =>
 
 const box = "rounded-xl border border-slate-200 bg-card p-5 shadow-sm";
 
-export function ImportForm({ section, title, singular }: { section: string; title: string; singular: string }) {
+export function ImportForm({ section, title, singular, supportFor }: { section: string; title: string; singular: string; supportFor?: string }) {
+  // supportFor: Worksbridge support importing into that firm (the server re-checks the firm has let support in).
+  const supportField = supportFor ? <input type="hidden" name="support_business" value={supportFor} /> : null;
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
@@ -46,8 +48,8 @@ export function ImportForm({ section, title, singular }: { section: string; titl
         <p className="mt-2 text-lg font-semibold text-slate-900">{saved.done.added} {saved.done.added === 1 ? singular : `${singular}s`} imported</p>
         {saved.done.skipped > 0 && <p className="text-sm text-slate-500">{saved.done.skipped} rows were skipped (problems or already in Worksbridge).</p>}
         <div className="mt-4 flex justify-center gap-3">
-          <Link href={`/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">View {title.toLowerCase()}</Link>
-          <Link href="/import" className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
+          <Link href={supportFor ? `/admin/${supportFor}` : `/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">{supportFor ? "Back to the firm" : `View ${title.toLowerCase()}`}</Link>
+          <Link href={supportFor ? `/admin/${supportFor}/import` : "/import"} className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
         </div>
       </div>
     );
@@ -56,6 +58,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
   return (
     <div className="space-y-5">
       <form action={check} className={`${box} space-y-4`}>
+        {supportField}
         <h2 className="font-semibold text-slate-900">Step 2 · Add your spreadsheet</h2>
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 p-6 text-center hover:border-brand-500">
           <FileUp className="h-7 w-7 text-slate-400" aria-hidden />
@@ -84,6 +87,7 @@ export function ImportForm({ section, title, singular }: { section: string; titl
 
       {p && (
         <form action={save} className={`${box} space-y-4`}>
+          {supportField}
           <input type="hidden" name="data" value={text} />
           <h2 className="font-semibold text-slate-900">Step 3 · Check and import</h2>
 

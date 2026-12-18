@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember, inDemo } from "@/lib/supabase/server";
 
 export type SettingsState = { error?: string; ok?: string } | undefined;
 
@@ -27,4 +27,14 @@ export async function saveBusiness(_: SettingsState, fd: FormData): Promise<Sett
   const { data, error } = await supabase.from("businesses").update(row).eq("id", business.id).select("id");
   revalidatePath("/", "layout");
   return error || !data?.length ? { error: "Couldn't save. Please try again." } : { ok: "Saved." };
+}
+
+/** Let Worksbridge support into this business for a few days (e.g. to import data), or switch it off. Logged. */
+export async function setSupportAccess(fd: FormData) {
+  const days = Number(fd.get("days"));
+  const me = await getCurrentMember();
+  const bid = me?.member?.business?.id;
+  if (!bid || ![0, 7].includes(days) || (await inDemo())) return;
+  await (await createClient()).rpc("set_support_access", { bid, days });
+  revalidatePath("/settings");
 }

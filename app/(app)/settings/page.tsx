@@ -4,13 +4,22 @@ import { Upload } from "lucide-react";
 import { Card } from "@/components/ui";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { BusinessForm } from "./BusinessForm";
+import { setSupportAccess } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function SettingsPage() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
   if (role !== "owner" && role !== "admin") notFound();
   const supabase = await createClient();
-  const { data } = await supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days").eq("id", me!.member!.business!.id).maybeSingle();
+  const bid = me!.member!.business!.id;
+  const [{ data }, { data: log }] = await Promise.all([
+    supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days, support_access_until").eq("id", bid).maybeSingle(),
+    supabase.from("support_actions").select("at, action, detail, by_support").eq("business_id", bid).order("at", { ascending: false }).limit(10),
+  ]);
+  const until = data?.support_access_until ? new Date(data.support_access_until) : null;
+  const open = !!until && until > new Date();
+  const when = (d: string | Date) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold text-slate-900">Settings</h1>
@@ -23,6 +32,27 @@ export default async function SettingsPage() {
           <Link href="/import" className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
             <Upload className="h-4 w-4" aria-hidden /> Import data
           </Link>
+        </div>
+      </Card>
+      <Card title="Support access" subtitle="Let the Worksbridge team into your account to help, for example to import your spreadsheets for you.">
+        <div className="space-y-3 text-sm">
+          <p className={open ? "font-medium text-emerald-700" : "text-slate-600"}>
+            {open ? `Support can get in until ${when(until!)}. It switches off by itself then.` : "Off. Support can't see or change your jobs, staff or money."}
+          </p>
+          <form action={setSupportAccess}>
+            <input type="hidden" name="days" value={open ? 0 : 7} />
+            <SubmitButton className={open ? "rounded-full border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50" : "rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500"}>
+              {open ? "Switch support access off now" : "Let support in for 7 days"}
+            </SubmitButton>
+          </form>
+          {log && log.length > 0 && (
+            <details>
+              <summary className="cursor-pointer text-slate-600 hover:text-slate-900">What support has done ({log.length})</summary>
+              <ul className="mt-2 space-y-1">
+                {log.map((l, i) => <li key={i} className="text-slate-600"><span className="text-slate-400">{when(l.at)}</span> · {l.action}{l.detail ? `: ${l.detail}` : ""}{l.by_support ? "" : " (by your team)"}</li>)}
+              </ul>
+            </details>
+          )}
         </div>
       </Card>
     </div>

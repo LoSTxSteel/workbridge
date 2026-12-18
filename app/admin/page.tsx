@@ -111,7 +111,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold text-slate-900">{r.name}</p>
+                <a href={`/admin/${r.id}`} className="font-semibold text-slate-900 hover:text-brand-600 hover:underline">{r.name}</a>
+                <a href={`/admin/${r.id}`} className="text-xs font-medium text-brand-600 hover:underline">Open support view</a>
                 <Badge tone={TONE[r.status]}>{r.status}</Badge>
                 {!r.owner_email_confirmed && <Badge tone="grey">email not confirmed</Badge>}
                 {quiet(r) && <Badge tone="amber">not seen {daysAgo(r.last_login) === null ? "yet" : `for ${daysAgo(r.last_login)} days`}</Badge>}
