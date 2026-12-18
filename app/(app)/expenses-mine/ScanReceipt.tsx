@@ -64,15 +64,25 @@ export function ScanReceipt({ today }: { today: string }) {
     }
   }
 
+  const pick = (camera: boolean) => {
+    const el = input.current;
+    if (!el) return;
+    // With capture set, phones open the camera; without it they offer the photo library and files.
+    if (camera) el.setAttribute("capture", "environment"); else el.removeAttribute("capture");
+    el.click();
+  };
+  const btn = "inline-flex items-center gap-1.5 rounded-full border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60";
+
   return (
-    <div className="sm:col-span-2">
-      <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Photo of receipt"
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
+      <p className="text-sm font-medium text-slate-800">Scan a receipt to fill this in</p>
+      <p className="mt-0.5 text-xs text-amber-800">⚠️ Still being worked on, so it may misread some receipts. Always check the boxes before saving.</p>
+      <input ref={input} type="file" accept="image/*" className="sr-only" aria-label="Photo of receipt" tabIndex={-1}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) scan(f); }} />
-      <button type="button" disabled={busy} onClick={() => input.current?.click()}
-        className="rounded-full border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60">
-        {busy ? "Reading…" : "📷 Scan receipt"}
-      </button>
-      <span className="ml-2 text-xs text-slate-500">Take a photo and we&apos;ll fill the form in.</span>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" disabled={busy} onClick={() => pick(true)} className={btn}>{busy ? "Reading…" : "📷 Take photo"}</button>
+        <button type="button" disabled={busy} onClick={() => pick(false)} className={btn}>🖼️ Choose photo</button>
+      </div>
       {msg && <p role={msg.bad ? "alert" : "status"} className={`mt-2 text-sm ${msg.bad ? "text-red-600" : "text-slate-700"}`}>{msg.text}</p>}
     </div>
   );

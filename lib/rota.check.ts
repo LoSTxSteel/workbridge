@@ -10,3 +10,7 @@ assert.deepEqual(parseRotaCell("other", " CSCS course ", ""), { job_id: null, pl
 assert.ok("error" in parseRotaCell("other", "   ", ""));
 assert.ok("error" in parseRotaCell("other", "x".repeat(61), ""));
 console.log("rota checks passed");
+import { JOB_TONES, jobTone } from "./rota";
+assert.equal(jobTone(id), jobTone(id));
+assert.ok(JOB_TONES.includes(jobTone("anything")));
+console.log("job colours ok");

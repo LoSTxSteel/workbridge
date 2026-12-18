@@ -17,3 +17,20 @@ export function parseRotaCell(choice: string, placeRaw: string, noteRaw: string)
   if (place.length > 60) return { error: "Keep the place under 60 letters." };
   return { job_id: null, place, note };
 }
+
+// Each job gets its own colour so a glance shows who's on the same site. Same job, same colour, every week.
+export const JOB_TONES = [
+  "bg-sky-100 text-sky-900 border-sky-200",
+  "bg-violet-100 text-violet-900 border-violet-200",
+  "bg-emerald-100 text-emerald-900 border-emerald-200",
+  "bg-rose-100 text-rose-900 border-rose-200",
+  "bg-teal-100 text-teal-900 border-teal-200",
+  "bg-orange-100 text-orange-900 border-orange-200",
+  "bg-indigo-100 text-indigo-900 border-indigo-200",
+  "bg-lime-100 text-lime-900 border-lime-200",
+];
+export function jobTone(jobId: string): string {
+  let h = 0;
+  for (const ch of jobId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return JOB_TONES[h % JOB_TONES.length];
+}
