@@ -48,8 +48,8 @@ export function ImportForm({ section, title, singular, supportFor }: { section: 
         <p className="mt-2 text-lg font-semibold text-slate-900">{saved.done.added} {saved.done.added === 1 ? singular : `${singular}s`} imported</p>
         {saved.done.skipped > 0 && <p className="text-sm text-slate-500">{saved.done.skipped} rows were skipped (problems or already in Worksbridge).</p>}
         <div className="mt-4 flex justify-center gap-3">
-          <Link href={supportFor ? `/admin/${supportFor}` : `/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">{supportFor ? "Back to the firm" : `View ${title.toLowerCase()}`}</Link>
-          <Link href={supportFor ? `/admin/${supportFor}/import` : "/import"} className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
+          <Link href={supportFor ? `/support/${supportFor}` : `/${section}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">{supportFor ? "Back to the firm" : `View ${title.toLowerCase()}`}</Link>
+          <Link href={supportFor ? `/support/${supportFor}/import` : "/import"} className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Import something else</Link>
         </div>
       </div>
     );

@@ -1,12 +1,9 @@
-import { notFound, redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { signOut } from "@/app/auth/actions";
-import { SubmitButton } from "@/components/SubmitButton";
+import { notFound } from "next/navigation";
 import { AddDays, EditBusiness } from "./EditBusiness";
-import { Logo } from "@/components/AppShell";
 import { Badge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
-import { createClient, getCurrentMember, needsMfa } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { SupportHeader, supportAccess } from "./SupportHeader";
 import { reviewBusiness, setComplimentary } from "./actions";
 
 type Row = {
@@ -41,11 +38,10 @@ const quiet = (r: Row) => r.status === "active" && (daysAgo(r.last_login) ?? 999
 const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
 
 // Worksbridge staff only: approve, reject or suspend business accounts.
-export const metadata = { title: "Admin · Worksbridge", robots: { index: false } };
+export const metadata = { title: "Support · Worksbridge", robots: { index: false } };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ show?: string; sort?: string }> }) {
-  if (!(await getCurrentMember())) redirect("/admin/login");
-  if (await needsMfa()) redirect("/login/verify?next=/admin");
+export default async function SupportPage({ searchParams }: { searchParams: Promise<{ show?: string; sort?: string }> }) {
+  const access = await supportAccess("/support");
   const { show = "all", sort = "newest" } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("businesses_for_review");
@@ -74,24 +70,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-5xl p-4 sm:p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Logo />
-        <div className="flex-1">
-          <h1 className="text-xl font-bold text-slate-900">Worksbridge admin</h1>
-          <p className="text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
-        </div>
-        <form action={signOut}>
-          <SubmitButton className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
-        </form>
-      </div>
+      <SupportHeader access={access} tab="firms" />
+      <p className="mb-4 text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
       {quietRows.length > 0 && show !== "quiet" && (
-        <a href="/admin?show=quiet&sort=quietest" className="mb-4 block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
+        <a href="/support?show=quiet&sort=quietest" className="mb-4 block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
           <strong>{quietRows.length} active {quietRows.length === 1 ? "business hasn't" : "businesses haven't"} been seen for 14 days or more.</strong> Worth a friendly email. Show them
         </a>
       )}
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
         {FILTERS.map(([key, label, f]) => (
-          <a key={key} href={`/admin?show=${key}`} aria-current={show === key ? "page" : undefined}
+          <a key={key} href={`/support?show=${key}`} aria-current={show === key ? "page" : undefined}
              className={`rounded-full px-3 py-1.5 font-medium ${show === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
             {label} ({count(f)})
           </a>
@@ -111,8 +99,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <a href={`/admin/${r.id}`} className="font-semibold text-slate-900 hover:text-brand-600 hover:underline">{r.name}</a>
-                <a href={`/admin/${r.id}`} className="text-xs font-medium text-brand-600 hover:underline">Open support view</a>
+                <a href={`/support/${r.id}`} className="font-semibold text-slate-900 hover:text-brand-600 hover:underline">{r.name}</a>
+                <a href={`/support/${r.id}`} className="text-xs font-medium text-brand-600 hover:underline">Open support view</a>
                 <Badge tone={TONE[r.status]}>{r.status}</Badge>
                 {!r.owner_email_confirmed && <Badge tone="grey">email not confirmed</Badge>}
                 {quiet(r) && <Badge tone="amber">not seen {daysAgo(r.last_login) === null ? "yet" : `for ${daysAgo(r.last_login)} days`}</Badge>}
@@ -130,7 +118,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {` · ${r.member_count} ${r.member_count === 1 ? "login" : "logins"}`}
               </p>
             </div>
-            <form action={reviewBusiness} className="flex gap-2">
+            {access.billing && <form action={reviewBusiness} className="flex gap-2">
               <input type="hidden" name="id" value={r.id} />
               {r.status !== "active" && (
                 <button name="status" value="active" className="rounded-full bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
@@ -147,22 +135,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   Suspend
                 </button>
               )}
-            </form>
-            <form action={setComplimentary}>
+            </form>}
+            {access.billing && <form action={setComplimentary}>
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="comped" value={r.billing_status === "comped" ? "0" : "1"} />
               <button className="rounded-full border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                 {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
               </button>
-            </form>
+            </form>}
           </div>
-          {r.status === "active" && r.billing_status !== "comped" && (
+          {access.billing && r.status === "active" && r.billing_status !== "comped" && (
             <div className="mt-3 border-t border-slate-100 pt-3"><AddDays id={r.id} paying={r.billing_status === "active" || r.billing_status === "past_due"} /></div>
           )}
-          <details className="mt-3 border-t border-slate-100 pt-3">
+          {access.billing && <details className="mt-3 border-t border-slate-100 pt-3">
             <summary className="cursor-pointer text-sm font-medium text-brand-600 hover:text-brand-500">Edit company details</summary>
             <div className="mt-3"><EditBusiness b={r} /></div>
-          </details>
+          </details>}
           </li>
         ))}
         {shown.length === 0 && rows.length > 0 && <li className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}

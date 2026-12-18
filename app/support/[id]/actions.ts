@@ -13,6 +13,8 @@ export type Member = { user_id: string; full_name: string | null; role: string; 
 async function checked(bid: string, userId?: string) {
   if (!isUuid(bid) || (userId !== undefined && !isUuid(userId))) return { error: "Not found." } as const;
   const supabase = await createClient();
+  const { data: access } = await supabase.rpc("my_support_access");
+  if (!access?.logins) return { error: "Your support level can't fix logins." } as const;
   const { data, error } = await supabase.rpc("admin_firm_detail", { bid });
   if (error || !data) return { error: "Only Worksbridge support can do this." } as const;
   const member = userId ? (data.members as Member[]).find((m) => m.user_id === userId) : undefined;
@@ -34,7 +36,7 @@ export async function supportResetTwoFactor(bid: string, userId: string, _: Supp
   const { data } = await c.admin.auth.admin.mfa.listFactors({ userId });
   for (const f of data?.factors ?? []) await c.admin.auth.admin.mfa.deleteFactor({ userId, id: f.id });
   await c.log("Two-step verification reset", `${c.member!.email}. Checked by: ${reason}`);
-  revalidatePath(`/admin/${bid}`);
+  revalidatePath(`/support/${bid}`);
   return { ok: "Done. They can log in with their password and turn 2-step verification on again from Account & security." };
 }
 
@@ -49,7 +51,7 @@ export async function supportSendLoginEmail(bid: string, userId: string, _: Supp
     : await c.admin.auth.resend({ type: "signup", email: m.email, options: { emailRedirectTo: `${site}/auth/confirm` } });
   if (error) return { error: /rate limit/i.test(error.message) ? "Too many emails sent recently. Try again in an hour." : "Couldn't send the email." };
   await c.log(m.confirmed ? "Password reset email sent" : "Confirmation email re-sent", m.email);
-  revalidatePath(`/admin/${bid}`);
+  revalidatePath(`/support/${bid}`);
   return { ok: m.confirmed ? `Password reset link sent to ${m.email}.` : `Confirmation link sent again to ${m.email}.` };
 }
 
@@ -65,7 +67,7 @@ export async function supportChangeEmail(bid: string, userId: string, _: Support
   const { error } = await c.admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
   if (error) return { error: /already|exists|registered/i.test(error.message) ? "Another account already uses that email." : "Couldn't change the email." };
   await c.log("Login email changed", `${c.member!.email} → ${email}. Checked by: ${reason}`);
-  revalidatePath(`/admin/${bid}`);
+  revalidatePath(`/support/${bid}`);
   return { ok: `Login email changed to ${email}. They log in with the new email and their same password.` };
 }
 
@@ -76,7 +78,7 @@ export async function supportSetStatus(bid: string, suspend: boolean, _: Support
   if (reason.length < 3) return { error: "Give a reason. It's kept in the firm's support log." };
   const { error } = await (await createClient()).rpc("admin_set_status", { bid, suspend, reason });
   if (error) return { error: "Couldn't change it. Only Worksbridge support can do this." };
-  revalidatePath(`/admin/${bid}`);
-  revalidatePath("/admin");
+  revalidatePath(`/support/${bid}`);
+  revalidatePath("/support");
   return { ok: suspend ? "Suspended. Nobody in this firm can use Worksbridge until you reactivate it." : "Reactivated. They can log in again." };
 }

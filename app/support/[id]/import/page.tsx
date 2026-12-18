@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import { ImportForm } from "@/app/(app)/import/ImportForm";
 import { IMPORTABLE } from "@/lib/importer";
 import { RESOURCES, type Resource, type SectionKey } from "@/lib/resources";
-import { createClient, getCurrentMember, needsMfa } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { supportAccess } from "../../SupportHeader";
 import { isUuid } from "@/lib/validate";
 
 export const metadata = { title: "Import for a firm · Worksbridge support", robots: { index: false } };
@@ -14,8 +15,8 @@ export default async function SupportImportPage({ params, searchParams }: { para
   const { id } = await params;
   const { section } = await searchParams;
   if (!isUuid(id)) notFound();
-  if (!(await getCurrentMember())) redirect("/admin/login");
-  if (await needsMfa()) redirect(`/login/verify?next=/admin/${id}/import`);
+  const access = await supportAccess(`/support/${id}/import`);
+  if (!access.import) notFound();
   const supabase = await createClient();
   const [{ data: detail, error }, { data: allowed }] = await Promise.all([
     supabase.rpc("admin_firm_detail", { bid: id }),
@@ -28,7 +29,7 @@ export default async function SupportImportPage({ params, searchParams }: { para
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-      <Link href={chosen ? `/admin/${id}/import` : `/admin/${id}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">
+      <Link href={chosen ? `/support/${id}/import` : `/support/${id}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> {chosen ? "Choose something else" : `Back to ${name}`}
       </Link>
       <div>
@@ -42,7 +43,7 @@ export default async function SupportImportPage({ params, searchParams }: { para
       ) : !chosen || !r ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {IMPORTABLE.map((s) => (
-            <Link key={s} href={`/admin/${id}/import?section=${s}`} className="rounded-xl border border-slate-200 bg-card p-4 font-semibold text-slate-900 shadow-sm hover:border-brand-500">
+            <Link key={s} href={`/support/${id}/import?section=${s}`} className="rounded-xl border border-slate-200 bg-card p-4 font-semibold text-slate-900 shadow-sm hover:border-brand-500">
               {RESOURCES[s].title}
             </Link>
           ))}

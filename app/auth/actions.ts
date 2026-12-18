@@ -93,7 +93,7 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   redirect(aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" ? "/login/verify" : "/dashboard");
 }
 
-/** Worksbridge staff sign-in: same as logging in, but only platform admins get through, straight to the admin panel. */
+/** Worksbridge support sign-in: same as logging in, but only the support team gets through. */
 export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState> {
   const values = { email: text(fd, "email").toLowerCase() };
   if (!EMAIL.test(values.email)) return { error: "Please enter a valid email address.", values };
@@ -101,13 +101,16 @@ export async function adminLogIn(_: FormState, fd: FormData): Promise<FormState>
   const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: password(fd, "password") });
   if (error) return { error: "Email or password is incorrect.", values };
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/login/verify?next=/admin"); // admin check happens on /admin after the code
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/login/verify?next=/support"); // support check happens on /support after the code
   const { error: notAdmin } = await supabase.rpc("businesses_for_review"); // the database decides who's an admin
   if (notAdmin) {
+    // New support staff can't get in until they've turned on 2-step verification: send them to set it up.
+    const { data: staff } = await supabase.rpc("am_support_staff");
+    if (staff === true) redirect("/support/setup");
     await supabase.auth.signOut();
-    return { error: "This account isn't a Worksbridge admin.", values };
+    return { error: "This account isn't in the Worksbridge support team.", values };
   }
-  redirect("/admin");
+  redirect("/support");
 }
 
 export async function forgotPassword(_: FormState, fd: FormData): Promise<FormState> {
@@ -126,7 +129,8 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   const { error: err } = await supabase.auth.updateUser({ password: pw });
   if (err) return { error: "Your reset link has expired. Please request a new one from the login page." };
-  redirect("/dashboard");
+  const { data: staff } = await supabase.rpc("am_support_staff"); // invited support staff go to their own setup, not a business
+  redirect(staff === true ? "/support/setup" : "/dashboard");
 }
 
 /** Starts the session from an invite link, then the new user picks a password. Supabase checks the tokens are genuine. */

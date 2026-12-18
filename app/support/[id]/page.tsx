@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Lock, Unlock } from "lucide-react";
 import { Badge, Card, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
-import { createClient, getCurrentMember, needsMfa } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { SupportHeader, supportAccess } from "../SupportHeader";
 import { isUuid } from "@/lib/validate";
 import { LoginFixes, StatusForm } from "./SupportForms";
 import type { Member } from "./actions";
@@ -25,8 +26,7 @@ const LABELS: Record<string, string> = { customers: "Customers", employees: "Emp
 export default async function SupportFirmPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  if (!(await getCurrentMember())) redirect("/admin/login");
-  if (await needsMfa()) redirect(`/login/verify?next=/admin/${id}`);
+  const access = await supportAccess(`/support/${id}`);
   const { data, error } = await (await createClient()).rpc("admin_firm_detail", { bid: id });
   if (error || !data) notFound(); // not support, or no such firm
   const d = data as Detail;
@@ -35,7 +35,8 @@ export default async function SupportFirmPage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
-      <Link href="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden /> All firms</Link>
+      <SupportHeader access={access} tab="firms" />
+      <Link href="/support" className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden /> All firms</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-slate-900">{b.name}</h1>
         <Badge tone={TONE[b.status] ?? "grey"}>{b.status.charAt(0).toUpperCase() + b.status.slice(1)}</Badge>
@@ -53,7 +54,7 @@ export default async function SupportFirmPage({ params }: { params: Promise<{ id
           {open ? <><strong>They&apos;ve let support in</strong> until {when(b.support_access_until)}. You can import data for them.</>
             : <><strong>Support access is off.</strong> To import data for them, ask the owner to go to Settings → Support access and allow it. You can still see account details and fix logins.</>}
         </div>
-        {open && <Link href={`/admin/${id}/import`} className="shrink-0 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Import data</Link>}
+        {open && access.import && <Link href={`/support/${id}/import`} className="shrink-0 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Import data</Link>}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -70,7 +71,7 @@ export default async function SupportFirmPage({ params }: { params: Promise<{ id
                     {m.other_firms > 0 && <Badge tone="blue">Also in {m.other_firms} other firm{m.other_firms > 1 ? "s" : ""}</Badge>}
                   </div>
                   <p className="text-sm text-slate-600">{m.email} · last logged in {when(m.last_sign_in_at)}</p>
-                  <LoginFixes bid={id} userId={m.user_id} confirmed={m.confirmed} twoFactor={m.two_factor} otherFirms={m.other_firms} />
+                  {access.logins && <LoginFixes bid={id} userId={m.user_id} confirmed={m.confirmed} twoFactor={m.two_factor} otherFirms={m.other_firms} />}
                 </li>
               ))}
               {d.members.length === 0 && <li className="py-3 text-sm text-slate-500">No logins yet.</li>}
@@ -101,9 +102,9 @@ export default async function SupportFirmPage({ params }: { params: Promise<{ id
               ))}
             </dl>
           </Card>
-          <Card title={b.status === "suspended" ? "Reactivate" : "Suspend"} subtitle={b.status === "suspended" ? "Lets everyone in this firm log in again." : "Locks everyone in this firm out straight away. Their data is kept."}>
+          {access.suspend && <Card title={b.status === "suspended" ? "Reactivate" : "Suspend"} subtitle={b.status === "suspended" ? "Lets everyone in this firm log in again." : "Locks everyone in this firm out straight away. Their data is kept."}>
             <StatusForm bid={id} suspended={b.status === "suspended"} />
-          </Card>
+          </Card>}
         </div>
       </div>
     </div>

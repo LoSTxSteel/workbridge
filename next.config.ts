@@ -24,6 +24,10 @@ const config: NextConfig = {
     staleTimes: { dynamic: 30 },
   },
   env: { NEXT_PUBLIC_APP_VERSION: version },
+  // The old admin panel now lives in Support; old links and bookmarks still work.
+  async redirects() {
+    return [{ source: "/admin", destination: "/support", permanent: true }, { source: "/admin/:path*", destination: "/support/:path*", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

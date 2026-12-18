@@ -13,7 +13,7 @@ export async function reviewBusiness(fd: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(id) || !ALLOWED.includes(status)) return;
   const supabase = await createClient();
   await supabase.rpc("review_business", { bid: id, new_status: status });
-  revalidatePath("/admin");
+  revalidatePath("/support");
 }
 
 export async function setComplimentary(fd: FormData) {
@@ -21,7 +21,7 @@ export async function setComplimentary(fd: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return;
   const supabase = await createClient();
   await supabase.rpc("set_complimentary", { bid: id, comped: fd.get("comped") === "1" });
-  revalidatePath("/admin");
+  revalidatePath("/support");
 }
 
 export type AdminEditState = { error?: string; ok?: string } | undefined;
@@ -40,7 +40,7 @@ export async function adminUpdateBusiness(id: string, _: AdminEditState, fd: For
     p_company_number: t("company_number", 30), p_vat_number: t("vat_number", 30), p_trial_ends: trial || null,
   });
   if (error) return { error: error.message.includes("required") ? error.message : "Couldn't save. Check the details and try again." };
-  revalidatePath("/admin");
+  revalidatePath("/support");
   return { ok: "Saved." };
 }
 
@@ -53,7 +53,7 @@ export async function adminAddDays(id: string, _: AdminEditState, fd: FormData):
   if (error) return { error: error.message.includes("Days must") ? error.message : "Couldn't add days." };
   const row = (data as { subscription_id: string | null; new_end: string }[])[0];
   const until = new Date(row.new_end).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  revalidatePath("/admin");
+  revalidatePath("/support");
   if (row.subscription_id) {
     try {
       // A trial on an existing subscription = free time with no charge; billing restarts on that date.
