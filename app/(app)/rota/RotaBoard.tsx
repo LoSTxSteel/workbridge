@@ -19,7 +19,7 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 /** One day for one person: a coloured block saying where they are, or nothing. */
 function Block({ c }: { c?: RotaRow }) {
   if (!c || c.kind === "none") return null;
-  const look = c.kind === "leave" ? "bg-amber-50 text-amber-950 border-l-amber-400"
+  const look = c.kind === "leave" ? "bg-amber-50 text-amber-950 border-l-amber-400 dark:text-amber-100"
     : c.kind === "place" ? "bg-slate-100 text-slate-800 border-l-slate-400"
     : jobTone(c.job_id ?? "").block;
   return (
@@ -62,12 +62,12 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
 
   return (
     <>
-      {/* Phones, tablets and small laptops: one day at a time. */}
-      <div className="xl:hidden">
+      {/* Phones: one day at a time. */}
+      <div className="md:hidden">
         <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-4 pb-3 pt-4" role="tablist" aria-label="Day">
           {days.map((d) => (
             <button key={d} type="button" role="tab" aria-selected={d === phoneDay} onClick={() => setPhoneDay(d)}
-              className={`flex min-w-12 flex-1 flex-col items-center rounded-lg px-2 py-1.5 text-xs ${d === phoneDay ? "bg-slate-900 text-white" : d === today ? "text-brand-700" : weekend(d) ? "text-slate-400" : "text-slate-600"}`}>
+              className={`flex min-w-12 flex-1 flex-col items-center rounded-lg px-2 py-1.5 text-xs ${d === phoneDay ? "bg-brand-600 text-white" : d === today ? "text-brand-700" : weekend(d) ? "text-slate-400" : "text-slate-600"}`}>
               <span>{dayShort(d)}</span><span className="text-base font-semibold">{dayNum(d)}</span>
             </button>
           ))}
@@ -84,17 +84,17 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
         </ul>
       </div>
 
-      {/* Wide screens: the whole week. */}
-      <table className="hidden w-full table-fixed border-collapse text-sm xl:table">
+      {/* Tablets, laptops and bigger: the whole week. */}
+      <table className="hidden w-full table-fixed border-collapse text-sm md:table">
         <colgroup>
-          <col className="w-52" />
+          <col className="w-36 lg:w-44 2xl:w-52" />
           {days.map((d) => <col key={d} className={weekend(d) ? "w-[9%]" : undefined} />)}
         </colgroup>
         <thead>
           <tr className="border-b border-slate-200">
-            <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">Team</th>
+            <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 2xl:px-4">Team</th>
             {days.map((d) => (
-              <th key={d} className={`border-l border-slate-100 px-2 py-3 text-left font-medium ${weekend(d) ? "bg-slate-50" : ""}`}>
+              <th key={d} className={`border-l border-slate-100 px-1.5 py-3 text-left font-medium lg:px-2 ${weekend(d) ? "bg-slate-50" : ""}`}>
                 <span className={`text-xs ${d === today ? "text-brand-700" : "text-slate-500"}`}>{dayShort(d)}{d === today && " · Today"}</span>
                 <span className={`block text-lg font-semibold leading-tight ${d === today ? "text-brand-700" : weekend(d) ? "text-slate-400" : "text-slate-900"}`}>{dayNum(d)}</span>
               </th>
@@ -104,14 +104,14 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
         <tbody>
           {people.map(([id, name]) => (
             <tr key={id} className="border-b border-slate-100 last:border-b-0">
-              <td className="px-4 py-2">
+              <td className="px-3 py-2 2xl:px-4">
                 <span className="flex items-center gap-2.5">
-                  <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{initials(name)}</span>
+                  <span aria-hidden className="hidden h-8 w-8 shrink-0 lg:grid place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{initials(name)}</span>
                   <span className="truncate font-medium text-slate-900">{name}</span>
                 </span>
               </td>
               {days.map((d) => (
-                <td key={d} className={`border-l border-slate-100 p-1.5 align-top ${weekend(d) ? "bg-slate-50" : d === today ? "bg-brand-50/40" : ""}`}>{cell(id, name, d)}</td>
+                <td key={d} className={`border-l border-slate-100 p-1 align-top lg:p-1.5 ${weekend(d) ? "bg-slate-50" : d === today ? "bg-brand-50/40 dark:bg-brand-500/10" : ""}`}>{cell(id, name, d)}</td>
               ))}
             </tr>
           ))}
@@ -124,7 +124,7 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
           {edit && <Editor key={`${edit.id}|${edit.day}`} edit={edit} jobs={jobs} onDone={done} onCancel={() => dialog.current?.close()} />}
         </dialog>
       )}
-      {toast && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg md:bottom-8">✓ {toast}</p>}
+      {toast && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-card shadow-lg md:bottom-8">✓ {toast}</p>}
     </>
   );
 }
@@ -137,7 +137,7 @@ function Editor({ edit, jobs, onDone, onCancel }: { edit: Edit; jobs: Job[]; onD
   useEffect(() => { if (state?.ok) onDone(state.ok); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps -- once per save, not when the parent re-renders
   const set = c?.kind === "job" || c?.kind === "place";
   const pill = (value: string, label: string, extra = "") => (
-    <label key={value} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${choice === value ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-slate-200 hover:border-slate-300"} ${extra}`}>
+    <label key={value} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${choice === value ? "border-brand-600 bg-brand-50 font-semibold text-brand-700 dark:bg-brand-500/15" : "border-slate-200 hover:border-slate-300"} ${extra}`}>
       <input type="radio" name="choice" value={value} checked={choice === value} onChange={() => setChoice(value)} className="sr-only" />
       {value.startsWith("job:") && <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${jobTone(value.slice(4)).dot}`} />}
       <span className="truncate">{label}</span>
