@@ -22,6 +22,7 @@ import {
   Wallet,
   Banknote,
   Users,
+  ClipboardList,
 } from "lucide-react";
 import type { Role } from "@/lib/supabase/server";
 
@@ -34,6 +35,7 @@ export const NAV: { href: string; label: string; icon: typeof Briefcase; roles: 
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL, group: "Work" },
   { href: "/jobs", label: "Jobs", icon: Briefcase, roles: STAFF, group: "Work" },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: ALL, group: "Work" },
+  { href: "/rota", label: "Rota", icon: ClipboardList, roles: ALL, group: "Work" },
   { href: "/customers", label: "Customers", icon: Users, roles: STAFF, group: "Work" },
   { href: "/leave", label: "Leave", icon: Palmtree, roles: ALL, group: "Team and kit" },
   { href: "/employees", label: "Employees", icon: HardHat, roles: STAFF, group: "Team and kit" },

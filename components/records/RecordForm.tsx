@@ -16,6 +16,7 @@ export function RecordForm({
   action,
   submitLabel,
   extra,
+  top,
 }: {
   fields: Field[];
   values: Record<string, unknown>;
@@ -23,6 +24,7 @@ export function RecordForm({
   action: (state: SaveState, fd: FormData) => Promise<SaveState>;
   submitLabel: string;
   extra?: React.ReactNode; // more inputs for one section, shown above the Save button
+  top?: React.ReactNode; // shown first, e.g. the receipt scanner
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   // When the form has both, the Job list only shows the chosen customer's jobs.
@@ -30,7 +32,8 @@ export function RecordForm({
   const linked = fields.some((f) => f.name === "customer_id" && f.type === "ref");
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+    <form action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {top}
       {fields.filter((f) => !f.formHidden).map((f) => {
         const value = values[f.name];
         const def = value === null || value === undefined ? "" : String(value);

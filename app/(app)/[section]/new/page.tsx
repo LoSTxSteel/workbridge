@@ -5,6 +5,8 @@ import { getResource } from "@/lib/resources";
 import { loadRefOptions } from "@/lib/records";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { saveRecord } from "../actions";
+import { ScanReceipt } from "../../expenses-mine/ScanReceipt";
+import { isoDay } from "@/lib/calendar";
 
 const DEFAULTS: Record<string, Record<string, string>> = {
   jobs: { status: "planned" },
@@ -68,7 +70,7 @@ export default async function NewRecordPage({ params, searchParams }: { params: 
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">New {r.singular}</h1>
       </div>
       <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
-        <RecordForm fields={r.fields} values={values} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, null)} submitLabel={`Save ${r.singular}`} extra={section === "plant" ? <PlantCertFields /> : undefined} />
+        <RecordForm fields={r.fields} values={values} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, null)} submitLabel={`Save ${r.singular}`} extra={section === "plant" ? <PlantCertFields /> : undefined} top={section === "expenses" ? <ScanReceipt today={isoDay(new Date())} /> : undefined} />
       </div>
     </div>
   );
