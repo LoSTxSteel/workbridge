@@ -71,3 +71,6 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 
 /* Press-and-hold to pin a menu item: stop the phone opening its own link menu or selecting text. */
 .no-callout { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Phones: a box inside a layout grid shrinks to fit the screen instead of pushing the page wider than the phone. */
+@layer base { main .grid > * { min-width: 0; } } /* in base so a min-w-* class still wins */

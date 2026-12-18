@@ -64,7 +64,7 @@ export default async function DashboardPage() {
 
       <ActiveJobs jobs={jobs} />
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <MachineryPanel hires={hires} today={today} />
         <WorkforcePanel employees={employees} />
       </div>

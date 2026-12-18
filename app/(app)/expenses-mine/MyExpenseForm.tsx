@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { addMyExpense, type MyExpenseState } from "./actions";
+import { ScanReceipt } from "./ScanReceipt";
 
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 type Opt = { value: string; label: string };
@@ -10,7 +11,8 @@ type Opt = { value: string; label: string };
 export function MyExpenseForm({ categories, paidWith, jobs, today }: { categories: Opt[]; paidWith: Opt[]; jobs: { id: string; name: string }[]; today: string }) {
   const [state, action] = useActionState<MyExpenseState, FormData>(addMyExpense, undefined);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2">
+    <form action={action} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <ScanReceipt today={today} />
       <label className="text-sm font-medium text-slate-700 sm:col-span-2">What was it for<input name="description" required maxLength={200} placeholder="e.g. Diesel for the dumper" className={field} /></label>
       <label className="text-sm font-medium text-slate-700">Category<select name="category" required className={field}>{categories.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
       <label className="text-sm font-medium text-slate-700">Total paid, inc VAT (£)<input name="amount" inputMode="decimal" required className={field} /></label>

@@ -11,8 +11,9 @@ export async function SiteHeader() {
   const loggedIn = Boolean(data?.claims) && data?.claims?.email !== DEMO_EMAIL; // demo visitors still see Demo, Log in and Free trial
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-card">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5"><Logo /><span className="text-xl font-extrabold tracking-tight text-slate-900">worksbridge</span></Link>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        {/* Narrow phones: logo only, so Demo, Log in and Free trial fit on one line. */}
+        <Link href="/" aria-label="Worksbridge home" className="flex shrink-0 items-center gap-2.5"><Logo /><span className="hidden text-xl font-extrabold tracking-tight text-slate-900 min-[440px]:inline">worksbridge</span></Link>
         <nav className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2" aria-label="Website">
           <Link href="/pricing" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">Prices</Link>
           <Link href="/guides" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 md:block">Guides</Link>
@@ -22,9 +23,9 @@ export async function SiteHeader() {
           ) : (
             <>
               <form action="/demo" method="post">
-                <button className="whitespace-nowrap rounded-full px-3 py-2 font-semibold text-slate-700 hover:bg-slate-100">Demo</button>
+                <button className="whitespace-nowrap rounded-full px-2.5 py-2 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3">Demo</button>
               </form>
-              <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100">Log in</Link>
+              <Link href="/login" className="whitespace-nowrap rounded-full px-2.5 py-2 text-slate-700 hover:bg-slate-100 sm:px-3">Log in</Link>
               <Link href="/signup" className="whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500"><span className="sm:hidden">Free trial</span><span className="hidden sm:inline">Start free trial</span></Link>
             </>
           )}
