@@ -37,7 +37,7 @@ function Chip({ c, staff }: { c?: RotaRow; staff: boolean }) {
       <span className="flex items-start gap-1 font-medium">
         {c!.kind === "place" && <MapPin aria-hidden className="mt-px h-3.5 w-3.5 shrink-0" />}
         {c!.kind === "leave" && <Palmtree aria-hidden className="mt-px h-3.5 w-3.5 shrink-0" />}
-        <span className="line-clamp-2 [overflow-wrap:anywhere]">{c!.label}</span>
+        <span className="line-clamp-2 break-words">{c!.label}</span>
       </span>
       {c!.note && <span className="mt-0.5 flex items-center gap-1 text-slate-500"><StickyNote aria-hidden className="h-3 w-3 shrink-0" /><span className="truncate">{c!.note}</span></span>}
     </span>
@@ -68,9 +68,9 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
 
   return (
     <>
-      {/* Phones: pick a day, see everyone on it. */}
-      <div className="md:hidden">
-        <div className="-mx-1 flex gap-1 overflow-x-auto pb-2" role="tablist" aria-label="Day">
+      {/* Phones, tablets and small laptops: pick a day, see everyone on it. */}
+      <div className="xl:hidden">
+        <div className="-mx-1 flex gap-1 overflow-x-auto pb-2 sm:max-w-xl" role="tablist" aria-label="Day">
           {days.map((d) => (
             <button key={d} type="button" role="tab" aria-selected={d === phoneDay} onClick={() => setPhoneDay(d)}
               className={`flex min-w-12 flex-1 flex-col items-center rounded-xl px-2 py-1.5 text-xs ${d === phoneDay ? "bg-brand-600 text-white" : d === today ? "bg-brand-50 text-brand-700" : "text-slate-600"}`}>
@@ -81,19 +81,19 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
         <ul className="mt-2 space-y-2">
           {people.map(([id, name]) => (
             <li key={id} className="flex items-center gap-3">
-              <span className="w-28 shrink-0 truncate text-sm font-medium text-slate-900">{name}</span>
+              <span className="w-28 shrink-0 truncate text-sm font-medium text-slate-900 sm:w-48">{name}</span>
               <div className="min-w-0 flex-1">{cell(id, name, phoneDay)}</div>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* Bigger screens: the whole week. */}
-      <div className="hidden md:block">
+      {/* Wide screens: the whole week. */}
+      <div className="hidden xl:block">
         <table className="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1 text-sm">
           <thead>
             <tr>
-              <th className="w-40 text-left text-xs font-medium text-slate-500">Name</th>
+              <th className="w-44 text-left text-xs font-medium text-slate-500">Name</th>
               {days.map((d) => (
                 <th key={d} className={`pb-2 text-center text-xs font-medium ${d === today ? "text-brand-700" : weekend(d) ? "text-slate-400" : "text-slate-500"}`}>
                   <span className="block">{dayShort(d)}</span>
