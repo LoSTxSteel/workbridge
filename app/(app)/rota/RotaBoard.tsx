@@ -23,7 +23,7 @@ function Block({ c }: { c?: RotaRow }) {
     : c.kind === "place" ? "bg-slate-100 text-slate-800 border-l-slate-400"
     : jobTone(c.job_id ?? "").block;
   return (
-    <span className={`block rounded-md border-l-[3px] px-2 py-1.5 text-left text-xs leading-snug ${look}`}>
+    <span className={`block w-full rounded-md border-l-[3px] px-2 py-1.5 text-left text-xs leading-snug ${look}`}>
       <span className="flex items-start gap-1 font-medium">
         {c.kind === "place" && <MapPin aria-hidden className="mt-px h-3.5 w-3.5 shrink-0 opacity-70" />}
         {c.kind === "leave" && <Palmtree aria-hidden className="mt-px h-3.5 w-3.5 shrink-0 opacity-70" />}
@@ -55,7 +55,7 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
         className="group block min-h-9 w-full rounded-md text-left focus-visible:outline-2 focus-visible:outline-brand-500">
         {empty
           ? <span className="flex min-h-9 items-center justify-center gap-1 rounded-md text-xs text-transparent group-hover:bg-slate-50 group-hover:text-slate-500 group-focus-visible:text-slate-500"><Plus aria-hidden className="h-3.5 w-3.5" />Add</span>
-          : <span className="block transition group-hover:brightness-95"><Block c={c} /></span>}
+          : <span className="block w-full transition group-hover:brightness-95"><Block c={c} /></span>}
       </button>
     );
   };
