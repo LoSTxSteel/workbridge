@@ -16,7 +16,7 @@ function back(week: string, msg: string): never {
 async function business() {
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  return role && role !== "employee" ? me!.member!.business.id : null;
+  return role && role !== "employee" ? me?.member?.business?.id ?? null : null;
 }
 
 /** Set or clear where one person is on one day. */
