@@ -21,7 +21,8 @@ export function display(f: Field, row: Record<string, unknown>) {
   if (f.type === "date") return formatDate(toDate(String(v)));
   if (f.type === "select") {
     const label = f.options?.find((o) => o.value === String(v))?.label ?? String(v);
-    return STATUS_TONE[String(v)] ? <Badge tone={STATUS_TONE[String(v)]}>{label.split(" — ")[0]}</Badge> : label.split(" — ")[0];
+    const short = label.split(" — ")[0].replace(/\s*\(.*\)$/, ""); // lists show "Recorded", the form keeps the explanation
+    return STATUS_TONE[String(v)] ? <Badge tone={STATUS_TONE[String(v)]}>{short}</Badge> : short;
   }
   return String(v);
 }

@@ -19,17 +19,18 @@ export function parseRotaCell(choice: string, placeRaw: string, noteRaw: string)
 }
 
 // Each job gets its own colour so a glance shows who's on the same site. Same job, same colour, every week.
+// Full class names (not built from parts) so Tailwind keeps them.
 export const JOB_TONES = [
-  "bg-sky-100 text-sky-900 border-sky-200",
-  "bg-violet-100 text-violet-900 border-violet-200",
-  "bg-emerald-100 text-emerald-900 border-emerald-200",
-  "bg-rose-100 text-rose-900 border-rose-200",
-  "bg-teal-100 text-teal-900 border-teal-200",
-  "bg-orange-100 text-orange-900 border-orange-200",
-  "bg-indigo-100 text-indigo-900 border-indigo-200",
-  "bg-lime-100 text-lime-900 border-lime-200",
+  { bar: "border-l-sky-500", dot: "bg-sky-500" },
+  { bar: "border-l-violet-500", dot: "bg-violet-500" },
+  { bar: "border-l-emerald-500", dot: "bg-emerald-500" },
+  { bar: "border-l-rose-500", dot: "bg-rose-500" },
+  { bar: "border-l-teal-500", dot: "bg-teal-500" },
+  { bar: "border-l-orange-500", dot: "bg-orange-500" },
+  { bar: "border-l-indigo-500", dot: "bg-indigo-500" },
+  { bar: "border-l-lime-600", dot: "bg-lime-600" },
 ];
-export function jobTone(jobId: string): string {
+export function jobTone(jobId: string) {
   let h = 0;
   for (const ch of jobId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return JOB_TONES[h % JOB_TONES.length];

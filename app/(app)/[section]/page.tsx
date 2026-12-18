@@ -120,7 +120,7 @@ export default async function SectionPage({
                   <p className="font-medium text-slate-900">{display(cols[0], row)}</p>
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
                     {cols.slice(1).map((f) => (
-                      <span key={f.name}>{display(f, row)}</span>
+                      <span key={f.name}>{f.type === "date" && row[f.name] ? <span className="text-slate-400">{f.label}: </span> : null}{display(f, row)}</span>
                     ))}
                   </div>
                 </Link>
@@ -142,7 +142,7 @@ export default async function SectionPage({
               {group.map((row) => (
                 <tr key={String(row.id)} className="cursor-pointer hover:bg-slate-50">
                   {cols.map((f, i) => (
-                    <td key={f.name} className={`px-4 py-3 text-slate-600 ${f.type === "money" ? "whitespace-nowrap text-right font-medium text-slate-900" : ""}`}>
+                    <td key={f.name} className={`px-4 py-3 text-slate-600 ${f.type === "money" ? "whitespace-nowrap text-right font-medium text-slate-900" : f.type === "date" ? "whitespace-nowrap" : ""}`}>
                       <Link href={`/${section}/${row.id}`} tabIndex={i === 0 ? undefined : -1} className={`block ${i === 0 ? "font-medium text-slate-900 hover:text-brand-600" : ""}`}>
                         {display(f, row)}
                       </Link>

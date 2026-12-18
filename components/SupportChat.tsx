@@ -31,9 +31,11 @@ export function SupportChat() {
   return (
     <button
       onClick={open}
-      className="help-button fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-semibold text-card shadow-lg hover:opacity-90"
+      aria-label="Help"
+      className="help-button fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-slate-900 p-3 text-sm font-semibold text-card shadow-lg hover:opacity-90 sm:px-4"
     >
-      <MessageCircle className="h-4 w-4" aria-hidden /> Help
+      {/* Phones: just the round icon, so it covers less of the page. */}
+      <MessageCircle className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden /><span className="hidden sm:inline">Help</span>
     </button>
   );
 }

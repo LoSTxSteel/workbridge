@@ -75,7 +75,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     <p className="text-sm font-semibold text-slate-900">{formatPence(Number(d.total))}</p>
                     {Number(d.balance) > 0 && Number(d.balance) < Number(d.total) && <p className="text-xs text-slate-500">{formatPence(Number(d.balance))} owed</p>}
                   </div>
-                  <Badge tone={STATUS_TONE[status]}>{status}</Badge>
+                  <Badge tone={STATUS_TONE[status]}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>
                 </Link>
               </li>
             );

@@ -17,25 +17,29 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 
 function tone(c?: RotaRow) {
   switch (c?.kind) {
-    case "job": return `border ${jobTone(c.job_id ?? "")}`;
-    case "auto": return `border border-dashed ${jobTone(c.job_id ?? "")} opacity-80`;
-    case "place": return "border border-slate-200 bg-slate-100 text-slate-800";
-    case "leave": return "border border-amber-200 bg-amber-50 text-amber-900";
-    default: return "border border-dashed border-slate-200 text-slate-400";
+    case "job": return `border border-slate-200 border-l-4 bg-card text-slate-800 shadow-sm ${jobTone(c.job_id ?? "").bar}`;
+    case "auto": return `border border-dashed border-slate-300 border-l-4 text-slate-600 ${jobTone(c.job_id ?? "").bar}`;
+    case "place": return "border border-slate-200 border-l-4 border-l-slate-400 bg-slate-50 text-slate-700";
+    case "leave": return "border border-amber-200 border-l-4 border-l-amber-400 bg-amber-50 text-amber-900";
+    default: return "border border-transparent text-slate-300";
   }
 }
 
 function Chip({ c, staff }: { c?: RotaRow; staff: boolean }) {
   const empty = !c || c.kind === "none";
+  if (empty) return (
+    <span className="flex min-h-12 w-full items-center justify-center rounded-md text-xs text-slate-300 group-hover:bg-slate-50 group-hover:text-slate-500">
+      {staff ? <><Plus aria-hidden className="h-4 w-4" /><span className="sr-only">Add</span></> : "—"}
+    </span>
+  );
   return (
-    <span className={`flex min-h-11 w-full flex-col justify-center rounded-lg px-2 py-1.5 text-left text-xs font-medium ${tone(c)}`}>
-      <span className="flex items-center gap-1">
-        {c?.kind === "place" && <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />}
-        {c?.kind === "leave" && <Palmtree aria-hidden className="h-3.5 w-3.5 shrink-0" />}
-        {empty && staff && <Plus aria-hidden className="h-3.5 w-3.5 shrink-0" />}
-        <span className="line-clamp-2">{empty ? (staff ? "Add" : "Nothing set") : c!.label}</span>
+    <span className={`flex min-h-12 w-full flex-col justify-center rounded-md px-2 py-1.5 text-left text-xs leading-snug ${tone(c)}`}>
+      <span className="flex items-start gap-1 font-medium">
+        {c!.kind === "place" && <MapPin aria-hidden className="mt-px h-3.5 w-3.5 shrink-0" />}
+        {c!.kind === "leave" && <Palmtree aria-hidden className="mt-px h-3.5 w-3.5 shrink-0" />}
+        <span className="line-clamp-2 [overflow-wrap:anywhere]">{c!.label}</span>
       </span>
-      {c?.note && <span className="mt-0.5 flex items-center gap-1 font-normal opacity-80"><StickyNote aria-hidden className="h-3 w-3 shrink-0" /><span className="truncate">{c.note}</span></span>}
+      {c!.note && <span className="mt-0.5 flex items-center gap-1 text-slate-500"><StickyNote aria-hidden className="h-3 w-3 shrink-0" /><span className="truncate">{c!.note}</span></span>}
     </span>
   );
 }
@@ -56,7 +60,7 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
     const c = byKey.get(`${id}|${day}`);
     return staff ? (
       <button type="button" onClick={() => open(id, name, day)} aria-label={`${name}, ${dayLong(day)}: ${c?.label ?? "nothing set"}. Change`}
-        className="block w-full rounded-lg transition hover:ring-2 hover:ring-brand-500/40 focus-visible:ring-2 focus-visible:ring-brand-500">
+        className="group block w-full rounded-md transition hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-brand-500">
         <Chip c={c} staff />
       </button>
     ) : <Chip c={c} staff={false} />;
@@ -86,13 +90,14 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
 
       {/* Bigger screens: the whole week. */}
       <div className="hidden md:block">
-        <table className="w-full table-fixed border-separate border-spacing-1 text-sm">
+        <table className="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1 text-sm">
           <thead>
             <tr>
               <th className="w-40 text-left text-xs font-medium text-slate-500">Name</th>
               {days.map((d) => (
-                <th key={d} className={`rounded-lg py-1.5 text-xs font-medium ${d === today ? "bg-brand-600 text-white" : weekend(d) ? "text-slate-400" : "text-slate-600"}`}>
-                  {dayShort(d)} <span className="text-sm font-semibold">{dayNum(d)}</span>
+                <th key={d} className={`pb-2 text-center text-xs font-medium ${d === today ? "text-brand-700" : weekend(d) ? "text-slate-400" : "text-slate-500"}`}>
+                  <span className="block">{dayShort(d)}</span>
+                  <span className={`mx-auto mt-0.5 grid h-7 w-7 place-items-center rounded-full text-sm font-semibold ${d === today ? "bg-brand-600 text-white" : "text-slate-800"}`}>{dayNum(d)}</span>
                 </th>
               ))}
             </tr>
@@ -106,17 +111,17 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
                     <span className="truncate font-medium text-slate-900">{name}</span>
                   </span>
                 </td>
-                {days.map((d) => <td key={d} className={`rounded-lg p-0.5 ${d === today ? "bg-brand-50" : weekend(d) ? "bg-slate-50" : ""}`}>{cell(id, name, d)}</td>)}
+                {days.map((d) => <td key={d} className={`p-0.5 ${d === today ? "bg-brand-50/60" : weekend(d) ? "bg-slate-50/70" : ""}`}>{cell(id, name, d)}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded border border-sky-200 bg-sky-100" />Set on the rota (each job has its own colour)</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded border border-dashed border-sky-300" />From the jobs they&apos;re assigned to</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded border border-amber-200 bg-amber-50" />Approved leave</span>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+        <span className="flex items-center gap-1.5"><span className="h-3.5 w-5 rounded-sm border border-slate-200 border-l-4 border-l-sky-500 bg-card" />Set on the rota (stripe colour = job)</span>
+        <span className="flex items-center gap-1.5"><span className="h-3.5 w-5 rounded-sm border border-dashed border-slate-300 border-l-4 border-l-sky-500" />From their job assignment</span>
+        <span className="flex items-center gap-1.5"><span className="h-3.5 w-5 rounded-sm border border-amber-200 border-l-4 border-l-amber-400 bg-amber-50" />On leave</span>
       </p>
 
       {staff && (
@@ -140,7 +145,7 @@ function Editor({ edit, jobs, onDone, onCancel }: { edit: Edit; jobs: { id: stri
   const pill = (value: string, label: string, extra = "") => (
     <label key={value} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${choice === value ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-slate-200 hover:border-slate-300"} ${extra}`}>
       <input type="radio" name="choice" value={value} checked={choice === value} onChange={() => setChoice(value)} className="sr-only" />
-      {value.startsWith("job:") && <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full border ${jobTone(value.slice(4))}`} />}
+      {value.startsWith("job:") && <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${jobTone(value.slice(4)).dot}`} />}
       <span className="truncate">{label}</span>
     </label>
   );

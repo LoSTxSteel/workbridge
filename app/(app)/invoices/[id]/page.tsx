@@ -49,7 +49,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
         <div className="min-w-0">
           <Link href={`/invoices?kind=${doc.kind}`} className="text-sm font-medium text-brand-600 hover:text-brand-500">← {isQuote ? "Quotes" : "Invoices"}</Link>
           <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-semibold text-slate-900">
-            {doc.number} <Badge tone={STATUS_TONE[status]}>{status}</Badge>
+            {doc.number} <Badge tone={STATUS_TONE[status]}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>
           </h1>
           <p className="text-sm text-slate-500">
             {doc.customer?.company_name}
