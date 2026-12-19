@@ -5,7 +5,10 @@ import { getResource } from "@/lib/resources";
 import { loadRefOptions } from "@/lib/records";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { saveRecord } from "../actions";
-import { ScanReceipt } from "../../expenses-mine/ScanReceipt";
+import { ScanDocument, type ScanKind } from "@/components/ScanDocument";
+
+// Add forms that can be filled in (and saved) from a scanned document.
+const SCAN: Record<string, ScanKind | undefined> = { expenses: "receipt", machinery: "hire", kit: "kit" };
 import { isoDay } from "@/lib/calendar";
 
 const DEFAULTS: Record<string, Record<string, string>> = {
@@ -22,7 +25,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
 const fileInput = "mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600";
 const dateInput = "mt-1 block rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900";
 
-/** Add machine: upload its certificates straight away. Each expiry date goes on Reminders. */
+/** Add machine or kit item: upload its certificate straight away (a scanned certificate is put here too). */
 function PlantCertFields() {
   return (
     <fieldset className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
@@ -46,7 +49,7 @@ function PlantCertFields() {
           </label>
         </div>
       ))}
-      <p className="text-xs text-slate-500 sm:col-span-2">Up to 4 MB. You can add more later on the machine&apos;s page.</p>
+      <p className="text-xs text-slate-500 sm:col-span-2">Up to 4 MB. You can add more later on its page.</p>
     </fieldset>
   );
 }
@@ -70,7 +73,7 @@ export default async function NewRecordPage({ params, searchParams }: { params: 
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">New {r.singular}</h1>
       </div>
       <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
-        <RecordForm fields={r.fields} values={values} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, null)} submitLabel={`Save ${r.singular}`} extra={section === "plant" ? <PlantCertFields /> : undefined} top={section === "expenses" ? <ScanReceipt today={isoDay(new Date())} /> : undefined} />
+        <RecordForm fields={r.fields} values={values} refOptions={await loadRefOptions(r)} action={saveRecord.bind(null, section, null)} submitLabel={`Save ${r.singular}`} extra={section === "plant" || section === "kit" ? <PlantCertFields /> : undefined} top={SCAN[section] ? <ScanDocument kind={SCAN[section]!} today={isoDay(new Date())} /> : undefined} />
       </div>
     </div>
   );
