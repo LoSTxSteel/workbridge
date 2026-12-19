@@ -1,6 +1,6 @@
 // Self-check for quote/invoice totals. Run with:  npx tsx lib/money.check.ts
 import assert from "node:assert/strict";
-import { parseLines, totals } from "./money";
+import { parseCisRate, parseLines, totals } from "./money";
 
 // Same example as the database test: must agree to the penny.
 const t = totals([
@@ -22,4 +22,20 @@ assert.ok("error" in parseLines(JSON.stringify([{ description: "x", quantity: "1
 assert.ok("error" in parseLines(JSON.stringify([{ description: "x", quantity: "-1", unit_price: "10", vat_rate: 20 }])), "no negative quantities");
 assert.ok("error" in parseLines(JSON.stringify([{ description: "", quantity: "1", unit_price: "10", vat_rate: 20 }])), "needs a description");
 assert.ok("error" in parseLines(JSON.stringify(Array(101).fill({ description: "x", quantity: "1", unit_price: "1", vat_rate: 0 }))), "max 100 lines");
+// CIS: 20% of labour only. Labour 1000 + materials 500, VAT 20% => total 1800, deduction 200, due 1600.
+const cis = totals([
+  { description: "Labour", quantity: 1, unit_price: 1000, vat_rate: 20, is_labour: true },
+  { description: "Stone", quantity: 1, unit_price: 500, vat_rate: 20 },
+], false, 20);
+assert.deepEqual([cis.total, cis.labour, cis.cisDeduction, cis.amountDue], [1800, 1000, 200, 1600]);
+// Reverse charge + CIS 30%: VAT not in total; deduction on labour only.
+const both = totals([{ description: "Labour", quantity: 1, unit_price: 333.33, vat_rate: 20, is_labour: true }], true, 30);
+assert.deepEqual([both.total, both.cisDeduction, both.amountDue], [333.33, 99.99, 233.34], "30% of 333.33 = 99.999, rounded down");
+assert.equal(totals([{ description: "x", quantity: 1, unit_price: 100, vat_rate: 0, is_labour: true }]).amountDue, 100, "no CIS rate: nothing deducted");
+assert.equal(parseCisRate("20"), 20);
+assert.equal(parseCisRate("0"), 0);
+assert.equal(parseCisRate(""), null);
+assert.equal(parseCisRate("15"), null);
+const pl = parseLines(JSON.stringify([{ description: "Dig", quantity: "1", unit_price: "10", vat_rate: 20, is_labour: true }]));
+assert.ok("lines" in pl && pl.lines[0].is_labour === true);
 console.log("money checks passed");

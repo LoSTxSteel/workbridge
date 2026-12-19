@@ -7,9 +7,11 @@ import { formatPence } from "@/lib/dates";
 import type { DocState } from "./actions";
 
 type Opt = { value: string; label: string; customer?: string | null };
-type Row = { description: string; quantity: string; unit_price: string; vat_rate: number };
+type Row = { description: string; quantity: string; unit_price: string; vat_rate: number; is_labour?: boolean };
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 sm:text-sm";
-const blank: Row = { description: "", quantity: "1", unit_price: "", vat_rate: 20 };
+const blank: Row = { description: "", quantity: "1", unit_price: "", vat_rate: 20, is_labour: false };
+const section = "rounded-xl border border-slate-200 bg-card p-4 sm:p-5";
+const heading = "text-sm font-semibold text-slate-900";
 
 export function DocumentForm({
   action,
@@ -23,70 +25,118 @@ export function DocumentForm({
   kind: "quote" | "invoice";
   customers: Opt[];
   jobs: Opt[];
-  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; lines: Row[] };
+  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; cis_rate?: number | null; lines: Row[] };
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [rows, setRows] = useState<Row[]>(initial.lines.length ? initial.lines : [blank]);
   const [rc, setRc] = useState(initial.reverse_charge ?? false);
+  const [cis, setCis] = useState(initial.cis_rate == null ? "" : String(initial.cis_rate));
   const [customer, setCustomer] = useState(initial.customer_id ?? "");
   const customerJobs = customer ? jobs.filter((j) => j.customer === customer) : jobs; // only the chosen customer's jobs
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const num = (s: string) => Number(s.replace(/[£,\s]/g, "")) || 0;
-  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate })), rc);
+  const onCis = kind === "invoice" && cis !== "";
+  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate, is_labour: onCis && !!r.is_labour })), rc, onCis ? Number(cis) : null);
+  const noLabour = onCis && Number(cis) > 0 && t.labour === 0;
 
   return (
-    <form action={formAction} className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-slate-700">
-          Customer <span className="text-red-600">*</span>
-          <select name="customer_id" required value={customer} onChange={(e) => setCustomer(e.target.value)} className={field}>
-            <option value="" disabled>Choose a customer…</option>
-            {customers.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          Job (optional)
-          <select key={customer} name="job_id" defaultValue={customerJobs.some((j) => j.value === initial.job_id) ? initial.job_id : ""} className={field}>
-            <option value="">{customer && customerJobs.length === 0 ? "No jobs for this customer" : "—"}</option>
-            {customerJobs.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          Date <span className="text-red-600">*</span>
-          <input type="date" name="issue_date" required defaultValue={initial.issue_date} className={field} />
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          {kind === "quote" ? "Valid until" : "Payment due"}
-          <input type="date" name="due_date" defaultValue={initial.due_date ?? ""} className={field} />
-        </label>
-      </div>
+    <form action={formAction} className="space-y-5">
+      <section className={section}>
+        <h2 className={heading}>Details</h2>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-medium text-slate-700">
+            Customer <span className="text-red-600">*</span>
+            <select name="customer_id" required value={customer} onChange={(e) => setCustomer(e.target.value)} className={field}>
+              <option value="" disabled>Choose a customer…</option>
+              {customers.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Job (optional)
+            <select key={customer} name="job_id" defaultValue={customerJobs.some((j) => j.value === initial.job_id) ? initial.job_id : ""} className={field}>
+              <option value="">{customer && customerJobs.length === 0 ? "No jobs for this customer" : "None"}</option>
+              {customerJobs.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            {kind === "quote" ? "Quote date" : "Invoice date"} <span className="text-red-600">*</span>
+            <input type="date" name="issue_date" required defaultValue={initial.issue_date} className={field} />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            {kind === "quote" ? "Valid until" : "Payment due"}
+            <input type="date" name="due_date" defaultValue={initial.due_date ?? ""} className={field} />
+          </label>
+        </div>
+      </section>
 
-      <div>
-        <p className="text-sm font-medium text-slate-700">Line items</p>
-        <div className="mt-2 space-y-3">
+      {kind === "invoice" && (
+        <section className={section}>
+          <h2 className={heading}>Construction Industry Scheme (CIS) and VAT</h2>
+          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-slate-700">
+              CIS deduction
+              <select name="cis_rate" value={cis} onChange={(e) => setCis(e.target.value)} className={field}>
+                <option value="">Not a CIS invoice</option>
+                <option value="20">20%: I&apos;m registered for CIS</option>
+                <option value="30">30%: I&apos;m not registered for CIS</option>
+                <option value="0">0%: I have gross payment status</option>
+              </select>
+              <span className="mt-1 block text-xs font-normal text-slate-500">Use this when you&apos;re a subcontractor invoicing a CIS contractor. The deduction is taken from labour only, never materials or VAT. Tick the labour lines below.</span>
+            </label>
+            <label className="flex gap-3 rounded-lg border border-slate-200 p-3 text-sm sm:self-start">
+              <input type="checkbox" name="reverse_charge" checked={rc} onChange={(e) => setRc(e.target.checked)} className="mt-0.5 h-4 w-4" />
+              <span>
+                <span className="font-medium text-slate-900">Domestic reverse charge for VAT</span>
+                <span className="mt-0.5 block text-xs text-slate-600">
+                  Applies when you&apos;re VAT registered, the work is under CIS, and your customer is VAT registered and not the end user (for example, not a homeowner).
+                  The VAT is shown but not added to the total, because your customer pays it to HMRC.
+                </span>
+              </span>
+            </label>
+          </div>
+        </section>
+      )}
+
+      <section className={section}>
+        <h2 className={heading}>Line items</h2>
+        <div className="mt-3 hidden grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-xs font-medium text-slate-500 sm:grid">
+          <span className={onCis ? "col-span-5" : "col-span-6"}>Description</span>
+          {onCis && <span className="col-span-1 text-center">Labour</span>}
+          <span className="col-span-1">Qty</span>
+          <span className="col-span-2">Unit price (£)</span>
+          <span className="col-span-1">VAT</span>
+          <span className="col-span-1 text-right">Amount</span>
+        </div>
+        <div className="mt-2 space-y-3 sm:space-y-2">
           {rows.map((r, i) => (
-            <div key={i} className="grid grid-cols-6 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 sm:items-end sm:border-0 sm:p-0">
-              <label className="col-span-6 text-xs text-slate-500 sm:col-span-6">
-                Description
-                <input value={r.description} onChange={(e) => set(i, { description: e.target.value })} maxLength={500} required className={field} />
+            <div key={i} className="grid grid-cols-6 gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-12 sm:items-center sm:border-0 sm:p-0">
+              <label className={`col-span-6 text-xs text-slate-500 ${onCis ? "sm:col-span-5" : "sm:col-span-6"}`}>
+                <span className="sm:sr-only">Description</span>
+                <input value={r.description} onChange={(e) => set(i, { description: e.target.value })} maxLength={500} required placeholder={onCis ? "e.g. Labour: 3 days, 2 groundworkers" : "e.g. Excavate and lay sub-base"} className={`${field} sm:mt-0`} />
               </label>
+              {onCis && (
+                <label className="col-span-6 flex items-center gap-2 text-sm text-slate-700 sm:col-span-1 sm:justify-center">
+                  <input type="checkbox" checked={!!r.is_labour} onChange={(e) => set(i, { is_labour: e.target.checked })} aria-label={`Line ${i + 1} is labour`} className="h-4 w-4" />
+                  <span className="sm:sr-only">Labour (CIS is deducted from this line)</span>
+                </label>
+              )}
               <label className="col-span-2 text-xs text-slate-500 sm:col-span-1">
-                Qty
-                <input value={r.quantity} onChange={(e) => set(i, { quantity: e.target.value })} inputMode="decimal" required className={field} />
+                <span className="sm:sr-only">Qty</span>
+                <input value={r.quantity} onChange={(e) => set(i, { quantity: e.target.value })} inputMode="decimal" required className={`${field} sm:mt-0`} />
               </label>
               <label className="col-span-2 text-xs text-slate-500 sm:col-span-2">
-                Price (£)
-                <input value={r.unit_price} onChange={(e) => set(i, { unit_price: e.target.value })} inputMode="decimal" required className={field} />
+                <span className="sm:sr-only">Unit price (£)</span>
+                <input value={r.unit_price} onChange={(e) => set(i, { unit_price: e.target.value })} inputMode="decimal" required className={`${field} sm:mt-0`} />
               </label>
               <label className="col-span-2 text-xs text-slate-500 sm:col-span-1">
-                VAT
-                <select value={r.vat_rate} onChange={(e) => set(i, { vat_rate: Number(e.target.value) })} className={field}>
+                <span className="sm:sr-only">VAT</span>
+                <select value={r.vat_rate} onChange={(e) => set(i, { vat_rate: Number(e.target.value) })} className={`${field} sm:mt-0`}>
                   {VAT_RATES.map((v) => <option key={v} value={v}>{v}%</option>)}
                 </select>
               </label>
-              <p className="col-span-5 self-center text-right text-sm font-medium text-slate-900 sm:col-span-1 sm:pb-3">{formatPence(num(r.quantity) * num(r.unit_price))}</p>
-              <button type="button" onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [blank])} aria-label={`Remove line ${i + 1}`} className="col-span-1 justify-self-end rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600 sm:mb-1">
+              <p className="col-span-5 self-center text-right text-sm font-medium text-slate-900 sm:col-span-1">{formatPence(num(r.quantity) * num(r.unit_price))}</p>
+              <button type="button" onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [blank])} aria-label={`Remove line ${i + 1}`} className="col-span-1 justify-self-end rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -95,32 +145,30 @@ export function DocumentForm({
         <button type="button" onClick={() => setRows([...rows, blank])} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-500">
           <Plus className="h-4 w-4" aria-hidden /> Add line
         </button>
-        <input type="hidden" name="lines" value={JSON.stringify(rows)} />
-      </div>
+        <input type="hidden" name="lines" value={JSON.stringify(rows.map((r) => ({ ...r, is_labour: onCis && !!r.is_labour })))} />
 
-      <dl className="ml-auto max-w-xs space-y-1 text-sm">
-        <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
-        {t.vatByRate.map((v) => (
-          <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%{rc ? " (reverse charge)" : ""}</dt><dd>{formatPence(v.amount)}</dd></div>
-        ))}
-        <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
-      </dl>
+        <dl className="ml-auto mt-5 max-w-sm space-y-1.5 border-t border-slate-200 pt-4 text-sm">
+          <div className="flex justify-between text-slate-600"><dt>Subtotal (before VAT)</dt><dd>{formatPence(t.net)}</dd></div>
+          {t.vatByRate.map((v) => (
+            <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%{rc ? " (reverse charge)" : ""}</dt><dd>{formatPence(v.amount)}</dd></div>
+          ))}
+          <div className="flex justify-between font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
+          {onCis && (
+            <>
+              <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cis}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>
+              <div className="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>
+            </>
+          )}
+        </dl>
+        {noLabour && <p role="alert" className="mt-2 text-right text-xs text-amber-700">No lines are ticked as labour, so nothing will be deducted.</p>}
+      </section>
 
-      <label className="flex gap-3 rounded-lg border border-slate-200 p-3 text-sm">
-        <input type="checkbox" name="reverse_charge" checked={rc} onChange={(e) => setRc(e.target.checked)} className="mt-0.5 h-4 w-4" />
-        <span>
-          <span className="font-medium text-slate-900">Construction VAT reverse charge</span>
-          <span className="block text-slate-600">
-            Tick this when you&apos;re VAT registered, the work is under CIS, and your customer is a VAT-registered builder who sells the work on (not the end user, e.g. not a homeowner).
-            The VAT is shown on the invoice but not added to the total: your customer pays it to HMRC instead.
-          </span>
-        </span>
-      </label>
-
-      <label className="block text-sm font-medium text-slate-700">
-        Notes shown on the document
-        <textarea name="notes" defaultValue={initial.notes ?? ""} rows={2} maxLength={2000} className={field} />
-      </label>
+      <section className={section}>
+        <label className="block text-sm font-semibold text-slate-900">
+          Notes shown on the {kind}
+          <textarea name="notes" defaultValue={initial.notes ?? ""} rows={2} maxLength={2000} placeholder="e.g. Payment terms, bank details or a thank you." className={field} />
+        </label>
+      </section>
 
       <div className="flex flex-wrap items-center gap-3">
         <button disabled={pending} className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : submitLabel}</button>

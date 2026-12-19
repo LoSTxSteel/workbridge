@@ -12,7 +12,7 @@ import { DocumentForm, PaymentForm } from "../DocumentForm";
 import { pickLists, STATUS_TONE } from "../data";
 import { SubmitButton } from "@/components/SubmitButton";
 
-type Line = { description: string; quantity: number; unit_price: number; vat_rate: number };
+type Line = { description: string; quantity: number; unit_price: number; vat_rate: number; is_labour?: boolean };
 
 const button = "rounded-lg px-3 py-2 text-sm font-medium";
 const primary = `${button} bg-brand-600 text-white hover:bg-brand-500`;
@@ -26,7 +26,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const supabase = await createClient();
   const [docQ, linesQ, payQ, totalsQ] = await Promise.all([
     supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name)").eq("id", id).maybeSingle(),
-    supabase.from("document_lines").select("description, quantity, unit_price, vat_rate").eq("document_id", id).order("position"),
+    supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour").eq("document_id", id).order("position"),
     supabase.from("document_payments").select("id, amount, paid_on, method").eq("document_id", id).order("paid_on"),
     supabase.from("document_totals").select("paid, balance").eq("id", id).maybeSingle(),
   ]);
@@ -36,7 +36,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (doc.from_quote_id) doc.from_quote = (await supabase.from("documents").select("id, number").eq("id", doc.from_quote_id).maybeSingle()).data;
   const lines = ((linesQ.data ?? []) as unknown as Line[]).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) }));
   const payments = (payQ.data ?? []) as unknown as { id: string; amount: number; paid_on: string; method: string | null }[];
-  const t = totals(lines, doc.reverse_charge === true);
+  const cisRate = doc.kind === "invoice" && doc.cis_rate != null ? Number(doc.cis_rate) : null;
+  const t = totals(lines, doc.reverse_charge === true, cisRate);
   const balance = Number(totalsQ.data?.balance ?? 0);
   const isQuote = doc.kind === "quote";
   const overdue = !isQuote && doc.status === "sent" && doc.due_date && toDate(doc.due_date) < new Date(new Date().toDateString());
@@ -76,7 +77,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             <tbody className="divide-y divide-slate-100">
               {lines.map((l, i) => (
                 <tr key={i}>
-                  <td className="py-2 pr-2 text-slate-900">{l.description}</td>
+                  <td className="py-2 pr-2 text-slate-900">{l.description}{cisRate !== null && l.is_labour && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Labour</span>}</td>
                   <td className="py-2 text-right text-slate-600">{l.quantity}</td>
                   <td className="py-2 text-right text-slate-600">{formatPence(l.unit_price)}</td>
                   <td className="hidden py-2 text-right text-slate-600 sm:table-cell">{l.vat_rate}%</td>
@@ -89,7 +90,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
             {t.vatByRate.map((v) => <div key={v.rate} className="flex justify-between text-slate-600"><dt>{doc.reverse_charge ? "Reverse charge VAT" : "VAT"} at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>)}
             <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
-            {doc.reverse_charge && <p className="pt-1 text-xs text-slate-500">Reverse charge: customer pays the VAT to HMRC.</p>}
+            {cisRate !== null && (
+              <>
+                <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cisRate}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>
+                <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>
+              </>
+            )}
+            {doc.reverse_charge && <p className="pt-1 text-xs text-slate-500">Reverse charge: customer to pay the VAT to HMRC.</p>}
             {!isQuote && payments.length > 0 && <div className="flex justify-between font-semibold text-slate-900"><dt>Balance due</dt><dd>{formatPence(balance)}</dd></div>}
           </dl>
           {doc.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{doc.notes}</p>}
@@ -97,7 +104,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       )}
 
       {draft && (
-        <Card title={`Edit draft ${doc.kind}`}>
+        <section aria-label={`Edit draft ${doc.kind}`}>
+          <h2 className="mb-3 text-base font-semibold text-slate-900">Edit draft {doc.kind}</h2>
           {await (async () => {
             const { customers, jobs } = await pickLists();
             return (
@@ -106,12 +114,12 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 kind={doc.kind}
                 customers={customers}
                 jobs={jobs}
-                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate })) }}
+                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, cis_rate: cisRate, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate, is_labour: !!l.is_labour })) }}
                 submitLabel="Save draft"
               />
             );
           })()}
-        </Card>
+        </section>
       )}
 
       {!isQuote && (doc.status === "sent" || payments.length > 0) && (

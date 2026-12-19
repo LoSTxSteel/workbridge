@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseLines, totals } from "@/lib/money";
+import { parseCisRate, parseLines, totals } from "@/lib/money";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 
@@ -30,6 +30,7 @@ function fields(fd: FormData) {
     due_date: optDate(fd.get("due_date")),
     notes: String(fd.get("notes") ?? "").trim().slice(0, 2000) || null,
     reverse_charge: fd.get("reverse_charge") === "on",
+    cis_rate: parseCisRate(fd.get("cis_rate")), // only the invoice form sends it; quotes stay null
   };
 }
 
@@ -125,7 +126,7 @@ export async function quoteToInvoice(id: string) {
   const due = new Date(Date.now() + Number(biz?.payment_terms_days ?? 30) * 86_400_000).toISOString().slice(0, 10);
   const { data: inv } = await a.supabase.from("documents").insert({ business_id: a.businessId, kind: "invoice", customer_id: q.customer_id, job_id: q.job_id, from_quote_id: q.id, due_date: due, reverse_charge: q.reverse_charge }).select("id").single();
   if (!inv) return;
-  const { data: lines } = await a.supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, position").eq("document_id", id);
+  const { data: lines } = await a.supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour, position").eq("document_id", id);
   await a.supabase.from("document_lines").insert((lines ?? []).map((l) => ({ ...l, business_id: a.businessId, document_id: inv.id })));
   revalidatePath("/invoices");
   redirect(`/invoices/${inv.id}`);
