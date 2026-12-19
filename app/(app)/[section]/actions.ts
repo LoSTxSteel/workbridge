@@ -38,13 +38,13 @@ export async function saveRecord(section: string, id: string | null, _: SaveStat
   const { data, error } = await query;
   if (error || !data) return { error: error ? friendly(error.message, error.code) : "Not found." };
 
-  // A new machine can come with its certificates (Add machine form). The machine is saved even if an upload fails.
+  // A new machine or kit item can come with its certificate (Add form, or a scanned certificate). The record is saved even if an upload fails.
   let failed = false;
-  if (section === "plant" && !id) {
+  if ((section === "plant" || section === "kit") && !id) {
     for (const kind of ["inspection"] as const) {
       const file = fd.get(`cert_${kind}`);
       if (!(file instanceof File) || file.size === 0) continue;
-      const problem = await addPlantCertificate(supabase, business.id, data.id, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""), String(fd.get(`cert_${kind}_title`) ?? ""));
+      const problem = await addPlantCertificate(supabase, business.id, section === "plant" ? { plant_id: data.id } : { kit_id: data.id }, kind, file, String(fd.get(`cert_${kind}_expires`) ?? ""), String(fd.get(`cert_${kind}_title`) ?? ""));
       if (problem) failed = true;
     }
   }

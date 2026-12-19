@@ -2,15 +2,15 @@
 import { useActionState, useState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FileUp, X } from "lucide-react";
-import { uploadCertificateFor, uploadPlantCertificate } from "./plantActions";
+import { uploadCertificateFor, uploadKitCertificate, uploadPlantCertificate } from "./plantActions";
 
 type State = { error?: string; ok?: string } | undefined;
 export type CertKind = "test" | "inspection";
 export const KIND_LABEL: Record<CertKind, string> = { test: "test certificate", inspection: "inspection certificate" };
 
 /** On a machine's page (plantId), or on the Owned plant list (machines: pick which one in the form). */
-export function UploadPlantCertificate({ plantId, machines, kind = "inspection" }: { plantId?: string; machines?: { id: string; name: string }[]; kind?: CertKind }) {
-  const [state, action] = useActionState<State, FormData>(plantId ? uploadPlantCertificate.bind(null, plantId) : uploadCertificateFor, undefined);
+export function UploadPlantCertificate({ plantId, kitId, machines, kind = "inspection" }: { plantId?: string; kitId?: string; machines?: { id: string; name: string }[]; kind?: CertKind }) {
+  const [state, action] = useActionState<State, FormData>(kitId ? uploadKitCertificate.bind(null, kitId) : plantId ? uploadPlantCertificate.bind(null, plantId) : uploadCertificateFor, undefined);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="kind" value={kind} />

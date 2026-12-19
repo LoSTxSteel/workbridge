@@ -2,15 +2,15 @@ import { Card } from "@/components/ui";
 import { CertificateViewer, type Cert } from "@/components/CertificateViewer";
 import { formatDate } from "@/lib/dates";
 import { createClient, type Role } from "@/lib/supabase/server";
-import { certificateMailto, deletePlantCertificate } from "./plantActions";
+import { certificateMailto, deleteKitCertificate, deletePlantCertificate } from "./plantActions";
 import { UploadPlantCertificate } from "./PlantUpload";
 
 /** Inspection certificates for a machine you own (LOLER thorough examinations). Click one to view, download, share or email it. */
-export async function PlantExtras({ plantId, role }: { plantId: string; role: Role }) {
+export async function PlantExtras({ plantId, kitId, role }: { plantId?: string; kitId?: string; role: Role }) {
   const { data } = await (await createClient())
     .from("plant_certificates")
     .select("id, name, size_bytes, content_type, expires_on, created_at, kind")
-    .eq("plant_id", plantId)
+    .eq(kitId ? "kit_id" : "plant_id", kitId ?? plantId!)
     .order("created_at", { ascending: false });
   const today = new Date().toISOString().slice(0, 10);
   const certs: (Cert & { kind: string })[] = (data ?? []).map((c) => ({
@@ -26,9 +26,11 @@ export async function PlantExtras({ plantId, role }: { plantId: string; role: Ro
   }));
   const canEdit = role !== "employee"; // the database checks this too
   return (
-    <Card title="Inspection certificates" subtitle="Thorough examination (LOLER) and inspection reports. Click one to view it full size, download it or email it.">
-      <CertificateViewer certs={certs} canEdit={canEdit} removeAction={deletePlantCertificate.bind(null, plantId)} mailAction={certificateMailto} />
-      {canEdit && <div className="mt-5 border-t border-slate-100 pt-5"><UploadPlantCertificate plantId={plantId} kind="inspection" /></div>}
+    <div id="certificates" className="scroll-mt-20">
+    <Card title="Inspection certificates" subtitle={`${kitId ? "Inspection reports for this item" : "Thorough examination (LOLER) and inspection reports"}. Select one to view it full size, download it or email it.`}>
+      <CertificateViewer certs={certs} canEdit={canEdit} removeAction={kitId ? deleteKitCertificate.bind(null, kitId) : deletePlantCertificate.bind(null, plantId!)} mailAction={certificateMailto} />
+      {canEdit && <div className="mt-5 border-t border-slate-100 pt-5"><UploadPlantCertificate plantId={plantId} kitId={kitId} kind="inspection" /></div>}
     </Card>
+    </div>
   );
 }

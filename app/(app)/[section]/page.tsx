@@ -9,6 +9,9 @@ import { display } from "@/components/records/display";
 import { MyExpenses } from "../expenses-mine/MyExpenses";
 import { PayBackPanel } from "../expenses-mine/PayBackPanel";
 import { UploadCertificateButton } from "./[id]/PlantUpload";
+import { certificateMailto } from "./[id]/plantActions";
+import { CertificateButton, type Cert } from "@/components/CertificateViewer";
+import { formatDate } from "@/lib/dates";
 
 const JOB_GROUPS = [["in_progress", "In progress"], ["planned", "Planned"], ["on_hold", "On hold"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
@@ -38,10 +41,29 @@ export default async function SectionPage({
   const { data, error } = await query;
   const rows = (data ?? []) as unknown as Record<string, unknown>[];
   const cols = r.fields.filter((f) => f.list);
-  // Jobs are split into one section per status, busiest first.
+  // Jobs are split into one section per status, busiest first. Kit puts anything unsafe or overdue at the top.
+  const today = new Date().toISOString().slice(0, 10);
+  const kitAttention = (row: Record<string, unknown>) => row.status !== "in_use" || !row.next_inspection || String(row.next_inspection) < today;
   const groups: [string | null, Record<string, unknown>[]][] = section === "jobs"
     ? JOB_GROUPS.map(([s, label]) => [label, rows.filter((row) => row.status === s)] as [string, Record<string, unknown>[]]).filter(([, g]) => g.length > 0)
+    : section === "kit" && !showArchived
+    ? ([["Do not use, or inspection overdue", rows.filter(kitAttention)], ["Ready to use", rows.filter((row) => !kitAttention(row))]] as [string, Record<string, unknown>[]][]).filter(([, g]) => g.length > 0)
     : [[null, rows]];
+  // Kit rows show their latest certificate (view or email it) in place of a status.
+  const kitCerts = new Map<string, Cert>();
+  if (section === "kit" && rows.length) {
+    const { data: certs } = await supabase.from("plant_certificates").select("id, kit_id, name, size_bytes, content_type, expires_on, created_at")
+      .in("kit_id", rows.map((row) => String(row.id))).order("created_at", { ascending: false });
+    for (const c of certs ?? []) if (c.kit_id && !kitCerts.has(c.kit_id)) kitCerts.set(c.kit_id, {
+      id: c.id, name: c.name, size_bytes: c.size_bytes, content_type: c.content_type, expires_on: c.expires_on,
+      added: formatDate(new Date(c.created_at)), expiry: c.expires_on ? formatDate(new Date(`${c.expires_on}T00:00:00`)) : null, overdue: Boolean(c.expires_on && c.expires_on < today),
+    });
+  }
+  const certCell = (row: Record<string, unknown>) => {
+    const c = kitCerts.get(String(row.id));
+    return c ? <CertificateButton cert={c} canEmail={canEdit} mailAction={certificateMailto} />
+      : <Link href={`/kit/${row.id}#certificates`} className="text-xs font-medium text-slate-500 hover:text-brand-600">{canEdit ? "Add certificate" : "No certificate"}</Link>;
+  };
 
   return (
     <div className="space-y-5">
@@ -110,7 +132,7 @@ export default async function SectionPage({
         <div className="space-y-6">
           {groups.map(([heading, group]) => (
             <section key={heading ?? "all"} aria-label={heading ?? undefined}>
-              {heading && <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">{heading} <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{group.length}</span></h2>}
+              {heading && <h2 className={`mb-2 flex items-center gap-2 text-sm font-semibold ${heading.startsWith("Do not use") ? "text-red-700" : "text-slate-900"}`}>{heading} <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{group.length}</span></h2>}
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-card">
           {/* Phones: stacked cards */}
           <ul className="divide-y divide-slate-100 md:hidden">
@@ -124,6 +146,7 @@ export default async function SectionPage({
                     ))}
                   </div>
                 </Link>
+                {section === "kit" && <div className="px-4 pb-3">{certCell(row)}</div>}
               </li>
             ))}
           </ul>
@@ -136,6 +159,7 @@ export default async function SectionPage({
                     {f.label.replace(" (£)", "")}
                   </th>
                 ))}
+                {section === "kit" && <th className="px-4 py-3 font-medium">Certificate</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -148,6 +172,7 @@ export default async function SectionPage({
                       </Link>
                     </td>
                   ))}
+                  {section === "kit" && <td className="px-4 py-3">{certCell(row)}</td>}
                 </tr>
               ))}
             </tbody>

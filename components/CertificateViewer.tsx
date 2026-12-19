@@ -49,6 +49,21 @@ export function CertificateViewer({ certs, canEdit, removeAction, mailAction }: 
   );
 }
 
+/** One button that opens the latest certificate full size, with Download and Email. Used on list rows. */
+export function CertificateButton({ cert, canEmail, mailAction }: { cert: Cert; canEmail: boolean; mailAction: (certId: string) => Promise<{ href: string } | { error: string }> }) {
+  const [open, setOpen] = useState(false);
+  const [mailError, setMailError] = useState("");
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${cert.overdue ? "border-red-200 text-red-700 hover:bg-red-50" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+        <FileText className="h-3.5 w-3.5" aria-hidden />{cert.overdue ? "Certificate expired" : "View certificate"}
+      </button>
+      {mailError && <span role="alert" className="ml-2 text-xs text-red-600">{mailError}</span>}
+      {open && <Viewer cert={cert} canEdit={canEmail} onEmail={() => emailCert(cert, mailAction, setMailError)} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 function Viewer({ cert, canEdit, onEmail, onClose }: { cert: Cert; canEdit: boolean; onEmail: () => void; onClose: () => void }) {
   const src = `/plant-certificates/${cert.id}`;
   const isPdf = cert.content_type === "application/pdf" || cert.name.toLowerCase().endsWith(".pdf");

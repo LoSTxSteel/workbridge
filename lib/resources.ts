@@ -314,7 +314,6 @@ export const RESOURCES = {
         options: opts(...(["Harness", "Lanyard", "Fall arrest block", "Lifting chains or slings", "Lifting accessory", "Ladder or steps", "Scaffold tower", "Other"].map((c) => [c, c]) as [string, string][])),
       },
       { name: "serial_number", label: "Serial or ID number", type: "text", list: true },
-      { name: "employee_id", label: "Who has it", type: "ref", ref: "employees", list: true },
       {
         name: "inspect_every_months",
         label: "Inspect every",
@@ -329,7 +328,6 @@ export const RESOURCES = {
         label: "Status",
         type: "select",
         required: true,
-        list: true,
         options: opts(["in_use", "OK to use"], ["quarantined", "Do not use (failed or damaged)"], ["retired", "Retired"]),
         hint: "Set for you by the latest inspection (fail = Do not use). Change it if it gets damaged in between.",
       },

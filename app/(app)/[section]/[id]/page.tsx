@@ -116,6 +116,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         <PayPanel employeeId={id} isStaff year={Number.isInteger(payYear) && payYear > 2000 ? payYear : undefined} basePath={`/employees/${id}`} />
       )}
       {section === "kit" && <KitExtras kit={row} role={role} />}
+      {section === "kit" && <PlantExtras kitId={String(row.id)} role={role} />}
       {section === "plant" && <PlantExtras plantId={id} role={role} />}
 
       {(section !== "jobs" || tab === "details") && <>
