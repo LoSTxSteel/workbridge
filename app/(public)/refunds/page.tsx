@@ -26,11 +26,11 @@ export default function RefundsPage() {
       </ul>
 
       <h2>How to ask for a refund</h2>
-      <p>Email <strong>{LEGAL.email}</strong> or use the chat on our website, from the email address on your Worksbridge account, and tell us your business name. That&apos;s all we need.</p>
+      <p>Email <strong>{LEGAL.email}</strong> from the email address on your Worksbridge account, and tell us your business name. That&apos;s all we need.</p>
       <p>We&apos;ll confirm within 2 working days. Refunds go back to the card or bank account you paid with, through our payment provider Stripe, and normally arrive within 5 to 10 working days depending on your bank.</p>
 
       <h2>What happens to your account</h2>
-      <p>When we refund a payment, the paid plan ends straight away. Your data stays in your account, so you can download it from the Account page, come back later, or delete it yourself.</p>
+      <p>When we refund a payment, the plan it paid for ends straight away, <strong>whether monthly or yearly</strong>. You don&apos;t keep the rest of the month or year. Your account becomes read-only, and your data stays in it, so you can download it from the Account page, come back later, or delete it yourself.</p>
 
       <h2>When we can refuse</h2>
       <p>We may refuse a refund where an account has broken our <a href="/terms" className="text-brand-600 underline">terms of service</a>, for example through misuse or fraud, or where the same business has already had a refund.</p>

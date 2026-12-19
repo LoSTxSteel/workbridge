@@ -1,7 +1,7 @@
 // Self-check for Stripe helpers. Run with:  npx tsx lib/stripe.check.ts
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { billingStatusFor, formEncode, verifyStripeSignature } from "./stripe";
+import { billingStatusFor, isFullRefund, formEncode, verifyStripeSignature } from "./stripe";
 import { billingState } from "./plans";
 
 const secret = "whsec_test";
@@ -36,3 +36,8 @@ assert.deepEqual(pfp("price_1UmWnzRp9Mnmd0BdXDrzN4zQ"), { plan: "business", inte
 assert.deepEqual(pfp("price_1UmWofRp9Mnmd0BdbZuT5fSQ"), { plan: "starter", interval: "year" });
 assert.equal(pfp("price_1UmDiVRzT3vsaHG6Z93Q3tis"), null, "old sandbox price no longer known");
 console.log("stripe price checks passed");
+
+assert.equal(isFullRefund({ amount: 35988, amount_refunded: 35988 }), true);
+assert.equal(isFullRefund({ refunded: true }), true);
+assert.equal(isFullRefund({ amount: 35988, amount_refunded: 1500 }), false); // upgrade difference: plan stays
+assert.equal(isFullRefund({ amount: 0, amount_refunded: 0 }), false);

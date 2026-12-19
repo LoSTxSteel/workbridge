@@ -7,7 +7,6 @@ import { TrialNudge } from "@/components/TrialNudge";
 import { AppShell } from "@/components/AppShell";
 import { unreadCount } from "@/lib/dashboard";
 import { createClient, getCurrentMember, mfaExpired, needsMfa } from "@/lib/supabase/server";
-import { SupportChatUser } from "@/components/SupportChat";
 import { SetupScreen } from "./setup/SetupScreen";
 import { signOut } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -76,7 +75,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           Your last payment failed. <Link href="/billing" className="font-semibold underline">Update payment details</Link> to keep access.
         </p>
       )}
-      <SupportChatUser email={me.email} name={me.member!.full_name ?? ""} company={business.name} />
       {children}
     </AppShell>
   );

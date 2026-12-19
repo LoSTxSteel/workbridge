@@ -79,7 +79,7 @@ export function formEncode(obj: Record<string, unknown>, prefix = ""): string[] 
   });
 }
 
-export async function stripe<T = Record<string, unknown>>(method: "GET" | "POST", path: string, params?: Record<string, unknown>): Promise<T> {
+export async function stripe<T = Record<string, unknown>>(method: "GET" | "POST" | "DELETE", path: string, params?: Record<string, unknown>): Promise<T> {
   const body = params ? formEncode(params).join("&") : undefined;
   const res = await fetch(`https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`, {
     method,
@@ -110,6 +110,11 @@ export function verifyStripeSignature(rawBody: string, header: string | null, se
 }
 
 /** Stripe subscription status -> Worksbridge billing status. null = leave as it is. */
+/** A refund of the whole payment ends the paid plan (refund policy). Part refunds, like an upgrade's difference, don't. */
+export function isFullRefund(charge: { amount?: number; amount_refunded?: number; refunded?: boolean }): boolean {
+  return charge.refunded === true || (!!charge.amount && (charge.amount_refunded ?? 0) >= charge.amount);
+}
+
 export function billingStatusFor(stripeStatus: string): string | null {
   if (stripeStatus === "active" || stripeStatus === "trialing") return "active";
   if (stripeStatus === "past_due" || stripeStatus === "unpaid") return "past_due";

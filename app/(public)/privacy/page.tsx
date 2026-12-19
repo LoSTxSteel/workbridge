@@ -9,14 +9,14 @@ export default function PrivacyPage() {
       <p className="text-slate-500">Last updated {LEGAL.updated}</p>
       <p>
         This notice explains what personal data Worksbridge holds, why, who we share it with and your rights. It is provided by {legalName()}{LEGAL.ico ? `, registered with the Information Commissioner\u2019s Office under number ${LEGAL.ico}` : ""}.
-        Contact us about privacy at {LEGAL.email}.
+        Contact us about privacy and your data at {LEGAL.dataEmail}.
       </p>
 
       <h2>Who is responsible for your data</h2>
       <ul>
         <li><strong>Your Worksbridge account and billing:</strong> for the details of the people who sign up and log in, and for billing, we are the controller.</li>
         <li><strong>Records a business keeps in Worksbridge:</strong> for the customers, staff and other people a business records in Worksbridge, that business is the controller and we are its processor. If you&apos;re a customer or employee of a business that uses Worksbridge, please contact that business first about your data.</li>
-        <li><strong>Visitors to this website:</strong> for the limited data we collect when you browse or use the chat, we are the controller.</li>
+        <li><strong>Visitors to this website:</strong> for the limited data we collect when you browse or email us, we are the controller.</li>
       </ul>
 
       <h2>What we collect</h2>
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <li><strong>Business records:</strong> whatever a business chooses to enter, such as customers, jobs, staff details (including qualifications, pay rates, a record of what each worker was paid, their bank details and, for subcontractors, a tax reference), vehicles, plant hire, finances, quotes and invoices.</li>
         <li><strong>A record of changes:</strong> who changed what and when, to keep accounts secure and settle mistakes.</li>
         <li><strong>Billing:</strong> your plan, payment status and invoices. Card and bank details are handled by Stripe. We never see your full card number.</li>
-        <li><strong>Support messages:</strong> anything you send us through the chat or by email.</li>
+        <li><strong>Support messages:</strong> anything you send us by email.</li>
         <li><strong>Technical data:</strong> IP address, browser and device type, and logs of requests, which our hosting providers collect to keep the service running and secure.</li>
       </ul>
 
@@ -45,7 +45,6 @@ export default function PrivacyPage() {
         <li><strong>Supabase</strong>: database and logins. Data is stored in the European Union (Frankfurt, Germany).</li>
         <li><strong>Netlify</strong>: website hosting. Pages may be processed on servers in the United States and elsewhere.</li>
         <li><strong>Stripe</strong>: payments and billing.</li>
-        <li><strong>Crisp</strong> (Crisp IM SAS, France): the support chat. If you&apos;re logged in when you chat, your name, email and business name are shared so we know who we&apos;re talking to.</li>
         <li><strong>Resend</strong>: sends our emails, such as invites, password resets and messages from support. Emails pass through servers in the United States.</li>
         <li><strong>GitHub</strong>: stores our weekly backups. Each backup is encrypted before it leaves our database, and GitHub can&apos;t read it.</li>
       </ul>
@@ -62,7 +61,7 @@ export default function PrivacyPage() {
         <li>Workers&apos; pay records: deleted automatically 7 years after the payment (UK payroll and minimum wage records must be kept for up to 6 years after the tax year).</li>
         <li>Workers&apos; bank details: deleted automatically 90 days after the worker is marked as left (time for a final payment), or straight away if removed.</li>
         <li>The log of who viewed or changed bank details: 2 years.</li>
-        <li>Support chats: up to 2 years after the conversation, unless we need them longer for a dispute.</li>
+        <li>Support emails: up to 2 years after the conversation, unless we need them longer for a dispute.</li>
         <li>The record of changes: 2 years, then deleted automatically.</li>
         <li>Backups: each weekly backup is kept for 90 days. Data you delete stays in older backups until they expire, then it&apos;s gone.</li>
         <li>&ldquo;Remember this device&rdquo;: 14 days, or until you log out of all devices.</li>
@@ -81,7 +80,7 @@ export default function PrivacyPage() {
         <li>take your data elsewhere. Account owners can download everything from the Account page.</li>
       </ul>
       <p>
-        To use these rights, email {LEGAL.email}. We&apos;ll reply within one month. If you&apos;re unhappy with how we&apos;ve handled your data, you can complain to the
+        To use these rights, email {LEGAL.dataEmail}. We&apos;ll reply within one month. If you&apos;re unhappy with how we&apos;ve handled your data, you can complain to the
         Information Commissioner&apos;s Office at ico.org.uk or on 0303 123 1113, but please contact us first so we can try to put it right.
       </p>
 
@@ -92,7 +91,6 @@ export default function PrivacyPage() {
         <li><strong>Theme cookie</strong> (strictly necessary): remembers if you chose dark or light mode.</li>
         <li><strong>Remember this device cookies</strong> (strictly necessary): only set if you tick &ldquo;Remember this device&rdquo; at the two-step code. They let this device skip the code for 14 days.</li>
         <li><strong>Trial reminder cookie</strong> (strictly necessary): remembers that you closed the &ldquo;choose a plan&rdquo; reminder, for 20 hours.</li>
-        <li><strong>Support chat cookies</strong> (Crisp): only set if you click Help to open the chat. They remember your conversation between pages and visits.</li>
         <li><strong>Payment cookies</strong> (Stripe): set on Stripe&apos;s own payment pages to process payments and prevent fraud.</li>
       </ul>
       <p>We don&apos;t use advertising or tracking cookies. You can delete or block cookies in your browser settings, but you&apos;ll need login cookies to use Worksbridge.</p>

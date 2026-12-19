@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { sendAlert } from "@/lib/alert";
-import { billingStatusFor, planForPrice, planForStripePrice, stripe, verifyStripeSignature } from "@/lib/stripe";
+import { billingStatusFor, isFullRefund, planForPrice, planForStripePrice, stripe, verifyStripeSignature } from "@/lib/stripe";
 
 type Sub = { id: string; customer: string; status: string; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { price: { id: string; product: string; recurring?: { interval: string } | null }; current_period_end?: number }[] } };
 
@@ -57,6 +57,21 @@ export async function POST(request: Request) {
       const inv = event.data.object as { subscription?: string; parent?: { subscription_details?: { subscription?: string } } };
       const subId = inv.parent?.subscription_details?.subscription ?? inv.subscription;
       if (subId) await apply(await stripe<Sub>("GET", `subscriptions/${subId}`));
+    } else if (event.type === "charge.refunded") {
+      // Refund policy: a full refund ends the paid plan straight away, monthly or yearly. The account goes read-only
+      // (data kept, downloadable). Cancelling in Stripe also stops any further charge.
+      const ch = event.data.object as { customer?: string; amount?: number; amount_refunded?: number; refunded?: boolean };
+      if (ch.customer && isFullRefund(ch)) {
+        const { data: biz, error } = await db.from("businesses").select("id, stripe_subscription_id").eq("stripe_customer_id", ch.customer).neq("billing_status", "comped").maybeSingle();
+        if (error) throw new Error(error.message);
+        if (biz?.stripe_subscription_id) {
+          const sub = await stripe<Sub>("GET", `subscriptions/${biz.stripe_subscription_id}`);
+          await apply(sub.status === "canceled" ? sub : await stripe<Sub>("DELETE", `subscriptions/${sub.id}`), biz.id);
+        } else if (biz) {
+          await db.from("businesses").update({ billing_status: "canceled" }).eq("id", biz.id);
+        }
+        if (biz) await log("refund ended plan", event.type, `business ${biz.id}`);
+      }
     } else if (event.type.startsWith("customer.subscription.")) {
       await apply(event.data.object as unknown as Sub);
     }
