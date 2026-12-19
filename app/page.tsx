@@ -46,7 +46,7 @@ const FAQ = [
   ["Will it work on my phone?", "Yes. Worksbridge runs in your phone's web browser, so there's nothing to install. Tip: use \"Add to Home Screen\" and it opens like an app."],
   ["Is there a contract?", "No contract and no setup fee. Pay monthly, or yearly to get 2 months free. Cancel any time from your billing page and download all your data before you go."],
   ["Is it only for groundworkers?", "It's built around groundworks (plant hire, CIS, tickets, job profit), and it suits most small trade firms with a crew: civils, drainage, landscaping, building and more."],
-  ["Is it just me if I get stuck?", "No. Press the Help button or email support@worksbridge.co.uk. If moving your spreadsheets over is a pain, send them to us and we'll help."],
+  ["Is it just me if I get stuck?", "No. Email support@worksbridge.co.uk. If moving your spreadsheets over is a pain, send them to us and we'll help."],
 ];
 
 export default function HomePage() {

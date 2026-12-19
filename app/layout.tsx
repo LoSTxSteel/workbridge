@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { SupportChat } from "@/components/SupportChat";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
@@ -19,7 +18,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-GB" className={`${jakarta.variable} ${dark ? "dark" : ""}`}>
       <body>
         {children}
-        <SupportChat />
       </body>
     </html>
   );
