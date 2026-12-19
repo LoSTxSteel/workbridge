@@ -23,34 +23,15 @@ const DEFAULTS: Record<string, Record<string, string>> = {
 };
 
 const fileInput = "mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600";
-const dateInput = "mt-1 block rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900";
 
 /** Add machine or kit item: upload its certificate straight away (a scanned certificate is put here too). */
 function PlantCertFields() {
   return (
-    <fieldset className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
-      <legend className="px-1 text-sm font-semibold text-slate-900">Inspection certificate (optional)</legend>
-      {([["inspection", "Inspection certificate", "e.g. LOLER thorough examination report"]] as const).map(([kind, label, hint]) => (
-        <div key={kind} className="space-y-3">
-          <label className="block text-sm font-medium text-slate-700">
-            Certificate name
-            <input name={`cert_${kind}_title`} maxLength={200} placeholder="e.g. LOLER thorough examination Dec 2026" className={dateInput + " w-full"} />
-            <span className="mt-1 block text-xs font-normal text-slate-500">Leave blank to use the file name.</span>
-          </label>
-          <label className="block text-sm font-medium text-slate-700">
-            {label}
-            <input type="file" name={`cert_${kind}`} accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className={fileInput} />
-            <span className="mt-1 block text-xs font-normal text-slate-500">{hint}. PDF or photo.</span>
-          </label>
-          <label className="block text-sm font-medium text-slate-700">
-            {label} expires on
-            <input type="date" name={`cert_${kind}_expires`} className={dateInput} />
-            <span className="mt-1 block text-xs font-normal text-slate-500">You&apos;ll get a reminder before it runs out.</span>
-          </label>
-        </div>
-      ))}
-      <p className="text-xs text-slate-500 sm:col-span-2">Up to 4 MB. You can add more later on its page.</p>
-    </fieldset>
+    <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+      Inspection certificate (optional)
+      <input type="file" name="cert_inspection" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className={fileInput} />
+      <span className="mt-1 block text-xs font-normal text-slate-500">PDF or photo, up to 4 MB. You can add more later on its page.</span>
+    </label>
   );
 }
 

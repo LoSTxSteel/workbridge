@@ -116,10 +116,6 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
       if (kind === "kit") {
         const cert = form.elements.namedItem("cert_inspection") as HTMLInputElement | null;
         if (cert) { const dt = new DataTransfer(); dt.items.add(file); cert.files = dt.files; }
-        const title = form.elements.namedItem("cert_inspection_title") as HTMLInputElement | null;
-        if (title && !title.value) title.value = `Inspection certificate${values.next_inspection ? ` (next due ${values.next_inspection})` : ""}`;
-        const exp = form.elements.namedItem("cert_inspection_expires") as HTMLInputElement | null;
-        if (exp && values.next_inspection) exp.value = values.next_inspection;
       }
       if (!filled.length) {
         setMsg({ text: `Couldn't read that ${WHAT[kind].thing}. Try again in good light with it flat, or fill in the form.`, bad: true });
