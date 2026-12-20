@@ -29,7 +29,7 @@ export async function emailAccountantPack(_: PackState, fd: FormData): Promise<P
     to,
     replyTo: me?.email ?? undefined,
     subject: `${business.name}: accounts for ${label}`,
-    text: `Hello,\n\n${business.name} has sent you their figures for ${label} from Worksbridge.\n\nThe attached Excel file has a summary, then sales invoices, supplier bills, expenses, CIS (subcontractors paid) and staff pay.\n\nAny questions, just reply to this email and it will go to ${me?.email ?? business.name}.\n\nWorksbridge`,
+    text: `Hello,\n\n${business.name} has sent you their figures for ${label} from Worksbridge.\n\nThe attached Excel file starts with a summary (including VAT return guide figures), then sales invoices, payments received, CIS deducted by customers, supplier bills, expenses, CIS paid to subcontractors, staff pay, and unpaid invoices and bills.\n\nAny questions, just reply to this email and it will go to ${me?.email ?? business.name}.\n\nWorksbridge`,
     attachments: [{ filename, content: bytes }],
   });
   revalidatePath("/reports");
