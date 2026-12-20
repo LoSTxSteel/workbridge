@@ -5,7 +5,9 @@ import { Moon, Sun } from "lucide-react";
 // Flips <html class="dark"> straight away and remembers the choice for a year in a cookie the server reads.
 export function ThemeToggle() {
   function toggle() {
-    const dark = document.documentElement.classList.toggle("dark");
+    // The public website has its own wrapper (dark unless the visitor chose light); the app uses <html>.
+    const dark = (document.querySelector("[data-site]") ?? document.documentElement).classList.toggle("dark");
+    document.documentElement.classList.toggle("dark", dark);
     document.cookie = `theme=${dark ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;
   }
   return (

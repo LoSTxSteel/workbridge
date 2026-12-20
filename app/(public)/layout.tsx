@@ -1,10 +1,10 @@
-import { SiteFooter, SiteHeader } from "@/components/Site";
+import { SiteFooter, SiteHeader, siteDark } from "@/components/Site";
 import { Contours } from "@/components/Contours";
 
 // Prices, guides, calculator and legal pages: a forest band up top, the page on a card that overlaps it.
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
+    <div data-site className={`flex min-h-screen flex-col bg-paper ${(await siteDark()) ? "dark" : ""}`}>
       <SiteHeader />
       <div className="relative h-44 overflow-hidden bg-forest-950 sm:h-56" aria-hidden><Contours className="text-hivis/20" /></div>
       <main className="relative mx-auto -mt-32 w-full max-w-4xl flex-1 px-4 pb-16 sm:-mt-40 sm:px-6">

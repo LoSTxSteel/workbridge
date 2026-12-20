@@ -89,6 +89,28 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 @media (pointer: coarse) { .phone-only { display: inline-flex; } .desktop-only { display: none; } }
 
 /* ---------- Public website ---------- */
+/* Dark website: deep greens instead of the app's neutral greys, so the whole site reads as one brand. */
+[data-site].dark {
+  --color-card: #071a14;
+  --color-paper: #0a211a;
+  --color-slate-50: #0d261e;
+  --color-slate-100: #0f2a21;
+  --color-slate-200: #1b3a2f;
+  --color-slate-300: #2a4c3f;
+  --color-slate-500: #8fa69c;
+  --color-slate-600: #a9bdb4;
+  --color-slate-700: #c9d8d1;
+  --color-slate-900: #eef5f1;
+  --color-forest-950: #03130e;
+  --color-forest-900: #0d3125;
+  --color-forest-800: #0f3a2c;
+  --color-forest-700: #24604a;
+  --color-mint: rgb(18 194 107 / 0.14);
+  --color-brand-600: #2bc77a;
+  --color-brand-500: #4fd894;
+  --color-hivis: #2fd17f;
+  background-color: var(--color-card);
+}
 .font-display { font-family: var(--font-display); font-stretch: 115%; letter-spacing: -0.015em; }
 
 /* Contour lines drift very slowly behind dark sections. */
@@ -105,3 +127,5 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 .hub-line { stroke: var(--color-slate-300); stroke-width: 1.5; stroke-dasharray: 3 5; }
 .hub-line-on { stroke: var(--color-brand-600); stroke-width: 2.5; stroke-dasharray: 8 6; animation: dash 1.2s linear infinite; }
 @keyframes dash { to { stroke-dashoffset: -28; } }
+/* Light green buttons on the dark website need dark text to stay readable. */
+[data-site].dark :is(a, button).bg-brand-600 { color: var(--color-forest-950); }
