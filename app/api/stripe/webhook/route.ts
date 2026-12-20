@@ -2,9 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { sendAlert } from "@/lib/alert";
-import { billingStatusFor, isFullRefund, planForPrice, planForStripePrice, stripe, verifyStripeSignature } from "@/lib/stripe";
-
-type Sub = { id: string; customer: string; status: string; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { price: { id: string; product: string; recurring?: { interval: string } | null }; current_period_end?: number }[] } };
+import { isFullRefund, stripe, subscriptionUpdate, verifyStripeSignature, type Sub } from "@/lib/stripe";
 
 // Stripe tells us here when someone subscribes, changes plan, fails a payment or cancels.
 // Every message is checked against the webhook secret before anything changes.
@@ -28,15 +26,8 @@ export async function POST(request: Request) {
   const event = JSON.parse(raw) as { type: string; data: { object: Record<string, unknown> } };
 
   async function apply(sub: Sub, businessId?: string) {
-    const item = sub.items.data[0]?.price;
-    const price = item?.id;
-    const plan = item ? await planForStripePrice(item).catch(() => planForPrice(item.id)) : null;
-    const status = billingStatusFor(sub.status);
-    const periodEnd = sub.items.data[0]?.current_period_end ?? sub.current_period_end;
-    const update: Record<string, unknown> = { stripe_customer_id: sub.customer, stripe_subscription_id: sub.id };
-    if (plan) Object.assign(update, { plan: plan.plan, billing_interval: plan.interval });
-    if (status) update.billing_status = status;
-    if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString();
+    const price = sub.items.data[0]?.price?.id;
+    const update = await subscriptionUpdate(sub);
     const id = businessId ?? sub.metadata?.business_id;
     const q = db!.from("businesses").update(update).neq("billing_status", "comped"); // never overwrite complimentary accounts
     const { data, error } = id ? await q.eq("id", id).select("id") : await q.eq("stripe_customer_id", sub.customer).select("id");

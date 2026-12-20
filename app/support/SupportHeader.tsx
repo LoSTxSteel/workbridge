@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { Activity, CreditCard, LayoutDashboard, LogOut, Repeat, Search, ShieldCheck, Users } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { Logo } from "@/components/AppShell";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -20,25 +20,71 @@ export async function supportAccess(next: string): Promise<Access> {
   notFound(); // not support: pretend the page doesn't exist
 }
 
-export function SupportHeader({ access, tab }: { access: Access; tab: "firms" | "team" }) {
-  const link = (href: string, label: string, on: boolean) => (
-    <Link href={href} aria-current={on ? "page" : undefined}
-      className={`rounded-md px-4 py-1.5 text-sm font-medium ${on ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
-  );
+export type Section = "overview" | "customers" | "subscriptions" | "billing" | "activity" | "team";
+
+const NAV: [Section, string, string, typeof LayoutDashboard][] = [
+  ["overview", "/support", "Overview", LayoutDashboard],
+  ["customers", "/support/customers", "Customers", Users],
+  ["subscriptions", "/support/subscriptions", "Subscriptions", Repeat],
+  ["billing", "/support/billing", "Billing & payments", CreditCard],
+  ["activity", "/support/activity", "Account activity", Activity],
+];
+
+/** The support console frame: sidebar on desktop, a scrolling tab row on phones, and a search box that finds any customer. */
+export function SupportShell({ access, section, children }: { access: Access; section: Section; children: React.ReactNode }) {
+  const items = access.team ? [...NAV, ["team", "/support/team", "Support team", ShieldCheck] as (typeof NAV)[number]] : NAV;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-4">
-      <Logo />
-      <div className="flex-1">
-        <h1 className="text-xl font-bold text-slate-900">Worksbridge support</h1>
-        <p className="text-sm text-slate-500">You&apos;re signed in as {access.level}</p>
+    <div className="min-h-screen bg-slate-50 lg:flex">
+      <aside className="border-b border-slate-200 bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
+        <div className="flex items-center gap-2.5 px-4 py-4 lg:px-5 lg:py-5">
+          <Logo />
+          <div className="min-w-0">
+            <p className="font-display text-[15px] font-extrabold leading-tight text-slate-900">Worksbridge</p>
+            <p className="text-xs text-slate-500">Support console</p>
+          </div>
+        </div>
+        <nav aria-label="Support" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0">
+          {items.map(([key, href, label, Icon]) => (
+            <Link key={key} href={href} aria-current={section === key ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${section === key ? "bg-mint text-brand-600" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+              <Icon className="h-4 w-4" aria-hidden />{label}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden border-t border-slate-100 p-4 lg:block">
+          <p className="text-xs text-slate-500">Signed in as</p>
+          <p className="text-sm font-medium text-slate-900">{access.level}</p>
+          <form action={signOut} className="mt-2">
+            <SubmitButton className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
+          </form>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-card/90 px-4 py-3 backdrop-blur sm:px-8">
+          <form action="/support/customers" className="relative w-full max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+            <input name="q" type="search" placeholder="Find a customer: name, email, company or account ID" aria-label="Find a customer"
+              className="w-full rounded-md border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-card" />
+          </form>
+          <form action={signOut} className="ml-auto lg:hidden">
+            <SubmitButton aria-label="Log out" className="rounded-md p-2 text-slate-600 hover:bg-slate-100"><LogOut className="h-4 w-4" aria-hidden /></SubmitButton>
+          </form>
+        </header>
+        <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">{children}</main>
       </div>
-      <nav className="inline-flex rounded-full bg-slate-100 p-1" aria-label="Support sections">
-        {link("/support", "Firms", tab === "firms")}
-        {access.team && link("/support/team", "Team", tab === "team")}
-      </nav>
-      <form action={signOut}>
-        <SubmitButton className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
-      </form>
+    </div>
+  );
+}
+
+/** Page title row: heading, one line of context, optional actions on the right. */
+export function PageTitle({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+        {sub && <p className="mt-1 text-sm text-slate-500">{sub}</p>}
+      </div>
+      {children}
     </div>
   );
 }

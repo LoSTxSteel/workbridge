@@ -6,22 +6,21 @@ import { stripe } from "@/lib/stripe";
 
 const ALLOWED = ["active", "rejected", "suspended"];
 
-// The database itself checks the caller is a Worksbridge admin; this just passes the decision on.
-export async function reviewBusiness(fd: FormData) {
-  const id = String(fd.get("id") ?? "");
-  const status = String(fd.get("status") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !ALLOWED.includes(status)) return;
-  const supabase = await createClient();
-  await supabase.rpc("review_business", { bid: id, new_status: status });
-  revalidatePath("/support");
+// The database itself checks the caller is support with billing permission; this just passes the decision on.
+export async function reviewBusiness(id: string, status: string, _: AdminEditState): Promise<AdminEditState> {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !ALLOWED.includes(status)) return { error: "Not found." };
+  const { error } = await (await createClient()).rpc("review_business", { bid: id, new_status: status });
+  if (error) return { error: "Your support level can't do that." };
+  revalidatePath("/support", "layout");
+  return { ok: status === "active" ? "Approved. They can use Worksbridge now." : "Rejected." };
 }
 
-export async function setComplimentary(fd: FormData) {
-  const id = String(fd.get("id") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
-  const supabase = await createClient();
-  await supabase.rpc("set_complimentary", { bid: id, comped: fd.get("comped") === "1" });
-  revalidatePath("/support");
+export async function setComplimentary(id: string, comped: boolean, _: AdminEditState): Promise<AdminEditState> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: "Not found." };
+  const { error } = await (await createClient()).rpc("set_complimentary", { bid: id, comped });
+  if (error) return { error: "Your support level can't do that." };
+  revalidatePath("/support", "layout");
+  return { ok: comped ? "Free access given." : "Free access removed. They're back on their normal plan or trial." };
 }
 
 export type AdminEditState = { error?: string; ok?: string } | undefined;
@@ -40,7 +39,7 @@ export async function adminUpdateBusiness(id: string, _: AdminEditState, fd: For
     p_company_number: t("company_number", 30), p_vat_number: t("vat_number", 30), p_trial_ends: trial || null,
   });
   if (error) return { error: error.message.includes("required") ? error.message : "Couldn't save. Check the details and try again." };
-  revalidatePath("/support");
+  revalidatePath("/support", "layout");
   return { ok: "Saved." };
 }
 
@@ -53,7 +52,7 @@ export async function adminAddDays(id: string, _: AdminEditState, fd: FormData):
   if (error) return { error: error.message.includes("Days must") ? error.message : "Couldn't add days." };
   const row = (data as { subscription_id: string | null; new_end: string }[])[0];
   const until = new Date(row.new_end).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  revalidatePath("/support");
+  revalidatePath("/support", "layout");
   if (row.subscription_id) {
     try {
       // A trial on an existing subscription = free time with no charge; billing restarts on that date.

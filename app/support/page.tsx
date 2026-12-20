@@ -1,161 +1,95 @@
-import { notFound } from "next/navigation";
-import { AddDays, EditBusiness } from "./EditBusiness";
-import { Badge, type Tone } from "@/components/ui";
-import { formatDate } from "@/lib/dates";
-import { createClient } from "@/lib/supabase/server";
-import { SupportHeader, supportAccess } from "./SupportHeader";
-import { reviewBusiness, setComplimentary } from "./actions";
+import Link from "next/link";
+import { AlertTriangle, Ban, Building2, Clock, CreditCard, Sparkles, UserPlus } from "lucide-react";
+import { Badge } from "@/components/ui";
+import { PageTitle, SupportShell, supportAccess } from "./SupportHeader";
+import { ActivityList } from "./ActivityList";
+import { ago, billingBadge, fmtDate, loadActivity, loadFirms, needsAttention, onTrial, overdue, STATUS } from "./data";
 
-type Row = {
-  id: string;
-  name: string;
-  status: "pending" | "active" | "rejected" | "suspended";
-  created_at: string;
-  reviewed_at: string | null;
-  owner_name: string | null;
-  owner_email: string | null;
-  owner_email_confirmed: boolean;
-  plan: string;
-  billing_status: string;
-  trial_ends_at: string | null;
-  email: string | null;
-  phone: string | null;
-  address: string | null;
-  company_number: string | null;
-  vat_number: string | null;
-  member_count: number;
-  current_period_end: string | null;
-  last_login: string | null;
-  owner_marketing: boolean;
-};
-
-const DAY = 86_400_000;
-const daysAgo = (d: string | null) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / DAY) : null);
-const seen = (d: string | null) => { const n = daysAgo(d); return n === null ? "never logged in" : n === 0 ? "last seen today" : n === 1 ? "last seen yesterday" : `last seen ${n} days ago`; };
-// Active accounts nobody has used for 14+ days: worth a friendly email.
-const quiet = (r: Row) => r.status === "active" && (daysAgo(r.last_login) ?? 999) >= 14;
-
-const TONE: Record<Row["status"], Tone> = { pending: "amber", active: "green", rejected: "red", suspended: "grey" };
-
-// Worksbridge staff only: approve, reject or suspend business accounts.
 export const metadata = { title: "Support · Worksbridge", robots: { index: false } };
 
-export default async function SupportPage({ searchParams }: { searchParams: Promise<{ show?: string; sort?: string }> }) {
+/** Support overview: the numbers that matter, who needs a person, who just joined, and what happened recently. */
+export default async function SupportOverview() {
   const access = await supportAccess("/support");
-  const { show = "all", sort = "newest" } = await searchParams;
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("businesses_for_review");
-  if (error) notFound(); // not a platform admin (or not logged in): pretend the page doesn't exist
-  const rows = (data ?? []) as Row[];
-  const pending = rows.filter((r) => r.status === "pending").length;
-  const count = (f: (r: Row) => boolean) => rows.filter(f).length;
-  const FILTERS: [string, string, (r: Row) => boolean][] = [
-    ["all", "All", () => true],
-    ["pending", "Waiting for review", (r) => r.status === "pending"],
-    ["quiet", "Not seen for 14+ days", quiet],
-    ["paying", "Paying", (r) => r.billing_status === "active"],
-    ["trial", "On trial", (r) => r.billing_status === "trialing" && r.status === "active"],
-    ["problem", "Payment problem", (r) => ["past_due", "unpaid", "canceled"].includes(r.billing_status)],
-    ["free", "Free access", (r) => r.billing_status === "comped"],
-    ["suspended", "Suspended / rejected", (r) => r.status === "suspended" || r.status === "rejected"],
+  const [firms, activity] = await Promise.all([loadFirms(), loadActivity(12)]);
+  const real = firms.filter((f) => f.status !== "rejected");
+  const attention = firms.filter(needsAttention);
+  const recent = [...firms].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
+  const stats: [string, number, typeof Building2, string, string][] = [
+    ["Customers", real.length, Building2, "/support/customers", "text-slate-700 bg-slate-100"],
+    ["Paying subscriptions", firms.filter((f) => f.billing_status === "active").length, CreditCard, "/support/subscriptions?billing=active", "text-emerald-700 bg-emerald-50"],
+    ["On trial", firms.filter(onTrial).length, Sparkles, "/support/subscriptions?billing=trialing", "text-blue-700 bg-blue-50"],
+    ["Cancelled", firms.filter((f) => f.billing_status === "canceled").length, Ban, "/support/subscriptions?billing=canceled", "text-slate-600 bg-slate-100"],
+    ["Payment overdue", firms.filter(overdue).length, Clock, "/support/billing", "text-red-700 bg-red-50"],
+    ["Need attention", attention.length, AlertTriangle, "/support/customers?show=attention", "text-amber-800 bg-amber-50"],
   ];
-  const SORTS: [string, string, (a: Row, b: Row) => number][] = [
-    ["newest", "Newest sign-up", (a, b) => b.created_at.localeCompare(a.created_at)],
-    ["seen", "Last seen (recent first)", (a, b) => (b.last_login ?? "").localeCompare(a.last_login ?? "")],
-    ["quietest", "Longest since seen", (a, b) => (a.last_login ?? "").localeCompare(b.last_login ?? "")],
-    ["name", "Name A to Z", (a, b) => a.name.localeCompare(b.name)],
-  ];
-  const shown = rows.filter((FILTERS.find((f) => f[0] === show) ?? FILTERS[0])[2]).sort((SORTS.find((x) => x[0] === sort) ?? SORTS[0])[2]);
-  const quietRows = rows.filter(quiet);
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-8">
-      <SupportHeader access={access} tab="firms" />
-      <p className="mb-4 text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
-      {quietRows.length > 0 && show !== "quiet" && (
-        <a href="/support?show=quiet&sort=quietest" className="mb-4 block rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
-          <strong>{quietRows.length} active {quietRows.length === 1 ? "business hasn't" : "businesses haven't"} been seen for 14 days or more.</strong> Worth a friendly email. Show them
-        </a>
-      )}
-      <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
-        {FILTERS.map(([key, label, f]) => (
-          <a key={key} href={`/support?show=${key}`} aria-current={show === key ? "page" : undefined}
-             className={`rounded-md px-3 py-1.5 font-medium ${show === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
-            {label} ({count(f)})
-          </a>
+    <SupportShell access={access} section="overview">
+      <PageTitle title="Overview" sub={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" })} />
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {stats.map(([label, n, Icon, href, tone]) => (
+          <Link key={label} href={href} className="group rounded-lg border border-slate-200 bg-card p-4 shadow-sm transition-[border-color,box-shadow] hover:border-slate-300 hover:shadow">
+            <span className={`flex h-8 w-8 items-center justify-center rounded-md ${tone}`}><Icon className="h-4 w-4" aria-hidden /></span>
+            <p className="mt-3 text-2xl font-semibold tabular-nums text-slate-900">{n}</p>
+            <p className="text-sm text-slate-500 group-hover:text-slate-700">{label}</p>
+          </Link>
         ))}
-      </nav>
-      <form className="mb-4 flex items-center gap-2 text-sm">
-        <input type="hidden" name="show" value={show} />
-        <label htmlFor="sort" className="text-slate-600">Sort by</label>
-        <select id="sort" name="sort" defaultValue={sort} className="rounded-lg border border-slate-300 bg-card px-2 py-1.5">
-          {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-        </select>
-        <button className="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Apply</button>
-      </form>
-      <ul className="space-y-3">
-        {shown.map((r) => (
-          <li key={r.id} className="rounded-lg border border-slate-200 bg-card p-4 shadow-sm">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <a href={`/support/${r.id}`} className="font-semibold text-slate-900 hover:text-brand-600 hover:underline">{r.name}</a>
-                <a href={`/support/${r.id}`} className="text-xs font-medium text-brand-600 hover:underline">Open support view</a>
-                <Badge tone={TONE[r.status]}>{r.status}</Badge>
-                {!r.owner_email_confirmed && <Badge tone="grey">email not confirmed</Badge>}
-                {quiet(r) && <Badge tone="amber">not seen {daysAgo(r.last_login) === null ? "yet" : `for ${daysAgo(r.last_login)} days`}</Badge>}
-                {r.owner_marketing && <Badge tone="green">OK to email offers</Badge>}
-              </div>
-              <p className="truncate text-sm text-slate-600">
-                {r.owner_name || "No name"} · {r.owner_email ? <a href={`mailto:${r.owner_email}?subject=${encodeURIComponent(`Checking in from Worksbridge`)}`} className="text-brand-600 hover:underline">{r.owner_email}</a> : "no owner"}
-              </p>
-              <p className="text-xs text-slate-500">
-                Signed up {formatDate(new Date(r.created_at))} · <strong className="font-medium text-slate-700">{seen(r.last_login)}</strong>
-                {r.reviewed_at && ` · reviewed ${formatDate(new Date(r.reviewed_at))}`}
-                {` · ${r.billing_status === "comped" ? "complimentary" : `${r.plan}, ${r.billing_status}`}`}
-                {r.billing_status === "trialing" && r.trial_ends_at && ` until ${formatDate(new Date(r.trial_ends_at))}`}
-                {r.billing_status === "active" && r.current_period_end && ` · renews ${formatDate(new Date(r.current_period_end))}`}
-                {` · ${r.member_count} ${r.member_count === 1 ? "login" : "logins"}`}
-              </p>
-            </div>
-            {access.billing && <form action={reviewBusiness} className="flex gap-2">
-              <input type="hidden" name="id" value={r.id} />
-              {r.status !== "active" && (
-                <button name="status" value="active" className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
-                  Approve
-                </button>
-              )}
-              {r.status === "pending" && (
-                <button name="status" value="rejected" className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                  Reject
-                </button>
-              )}
-              {r.status === "active" && (
-                <button name="status" value="suspended" className="rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
-                  Suspend
-                </button>
-              )}
-            </form>}
-            {access.billing && <form action={setComplimentary}>
-              <input type="hidden" name="id" value={r.id} />
-              <input type="hidden" name="comped" value={r.billing_status === "comped" ? "0" : "1"} />
-              <button className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
-                {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
-              </button>
-            </form>}
-          </div>
-          {access.billing && r.status === "active" && r.billing_status !== "comped" && (
-            <div className="mt-3 border-t border-slate-100 pt-3"><AddDays id={r.id} paying={r.billing_status === "active" || r.billing_status === "past_due"} /></div>
-          )}
-          {access.billing && <details className="mt-3 border-t border-slate-100 pt-3">
-            <summary className="cursor-pointer text-sm font-medium text-brand-600 hover:text-brand-500">Edit company details</summary>
-            <div className="mt-3"><EditBusiness b={r} /></div>
-          </details>}
-          </li>
-        ))}
-        {shown.length === 0 && rows.length > 0 && <li className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
-        {rows.length === 0 && <li className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
-      </ul>
-    </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <section className="rounded-lg border border-slate-200 bg-card shadow-sm lg:col-span-3">
+          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h2 className="font-semibold text-slate-900">Needs attention</h2>
+            <Link href="/support/customers?show=attention" className="text-sm font-medium text-brand-600 hover:text-brand-500">See all</Link>
+          </header>
+          <ul className="divide-y divide-slate-100">
+            {attention.slice(0, 8).map((f) => (
+              <li key={f.id}>
+                <Link href={`/support/${f.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-slate-900">{f.name}</span>
+                    <span className="block truncate text-xs text-slate-500">{f.owner_email ?? "No owner"}</span>
+                  </span>
+                  <Badge tone={f.status === "pending" ? "amber" : overdue(f) ? "red" : "blue"}>
+                    {f.status === "pending" ? "Review sign-up" : overdue(f) ? "Payment overdue" : `Trial ends ${fmtDate(f.trial_ends_at)}`}
+                  </Badge>
+                </Link>
+              </li>
+            ))}
+            {attention.length === 0 && <li className="px-5 py-8 text-center text-sm text-slate-500">Nothing needs a person right now.</li>}
+          </ul>
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-card shadow-sm lg:col-span-2">
+          <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h2 className="flex items-center gap-2 font-semibold text-slate-900"><UserPlus className="h-4 w-4 text-slate-400" aria-hidden />New sign-ups</h2>
+            <Link href="/support/customers?sort=newest" className="text-sm font-medium text-brand-600 hover:text-brand-500">See all</Link>
+          </header>
+          <ul className="divide-y divide-slate-100">
+            {recent.map((f) => (
+              <li key={f.id}>
+                <Link href={`/support/${f.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-slate-900">{f.name}</span>
+                    <span className="block text-xs text-slate-500">{ago(f.created_at)}</span>
+                  </span>
+                  <Badge tone={STATUS[f.status][1]}>{STATUS[f.status][0]}</Badge>
+                  <Badge tone={billingBadge(f.billing_status)[1]}>{billingBadge(f.billing_status)[0]}</Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="rounded-lg border border-slate-200 bg-card shadow-sm">
+        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+          <h2 className="font-semibold text-slate-900">Recent activity</h2>
+          <Link href="/support/activity" className="text-sm font-medium text-brand-600 hover:text-brand-500">See all</Link>
+        </header>
+        <ActivityList items={activity} showFirm />
+      </section>
+    </SupportShell>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
-import { supportChangeEmail, supportResetTwoFactor, supportSendLoginEmail, supportSetStatus, type SupportState } from "./actions";
+import { supportChangeEmail, supportResetTwoFactor, supportSendLoginEmail, type SupportState } from "./actions";
 
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm text-slate-900";
 const ghost = "rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50";
@@ -40,20 +40,5 @@ export function LoginFixes({ bid, userId, confirmed, twoFactor, otherFirms }: { 
       </div>
       <Result s={sent} /><Result s={reset} /><Result s={moved} />
     </div>
-  );
-}
-
-export function StatusForm({ bid, suspended }: { bid: string; suspended: boolean }) {
-  const [state, action] = useActionState<SupportState, FormData>(supportSetStatus.bind(null, bid, !suspended), undefined);
-  return (
-    <form action={action} className="space-y-2">
-      <label className="block text-sm font-medium text-slate-700">Reason (kept in their support log)
-        <input name="reason" required minLength={3} maxLength={300} placeholder={suspended ? "e.g. Payment received by phone" : "e.g. Unpaid for 30 days"} className={field} />
-      </label>
-      <SubmitButton className={`rounded-md px-4 py-2 text-sm font-semibold text-white ${suspended ? "bg-emerald-600 hover:bg-emerald-500" : "bg-red-600 hover:bg-red-500"}`}>
-        {suspended ? "Reactivate this firm" : "Suspend this firm"}
-      </SubmitButton>
-      <Result s={state} />
-    </form>
   );
 }

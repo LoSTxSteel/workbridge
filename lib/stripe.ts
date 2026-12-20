@@ -121,3 +121,18 @@ export function billingStatusFor(stripeStatus: string): string | null {
   if (stripeStatus === "canceled" || stripeStatus === "incomplete_expired") return "canceled";
   return null; // incomplete (e.g. Direct Debit still clearing): keep the trial running meanwhile
 }
+
+export type Sub = { id: string; customer: string; status: string; cancel_at_period_end?: boolean; pause_collection?: { behavior: string } | null; metadata?: { business_id?: string }; current_period_end?: number; items: { data: { id: string; price: { id: string; product: string; recurring?: { interval: string } | null }; current_period_end?: number }[] } };
+
+/** The businesses-table columns a Stripe subscription implies (plan, interval, status, renewal date). */
+export async function subscriptionUpdate(sub: Sub): Promise<Record<string, unknown>> {
+  const item = sub.items.data[0]?.price;
+  const plan = item ? await planForStripePrice(item).catch(() => planForPrice(item.id)) : null;
+  const status = billingStatusFor(sub.status);
+  const periodEnd = sub.items.data[0]?.current_period_end ?? sub.current_period_end;
+  const update: Record<string, unknown> = { stripe_customer_id: sub.customer, stripe_subscription_id: sub.id };
+  if (plan) Object.assign(update, { plan: plan.plan, billing_interval: plan.interval });
+  if (status) update.billing_status = status;
+  if (periodEnd) update.current_period_end = new Date(periodEnd * 1000).toISOString();
+  return update;
+}

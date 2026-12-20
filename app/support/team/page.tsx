@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Badge, Card } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
-import { SupportHeader, supportAccess } from "../SupportHeader";
+import { PageTitle, SupportShell, supportAccess } from "../SupportHeader";
 import { AddPersonForm, LevelForm, PERMS, PersonControls, type Level } from "./TeamForms";
 
 export const metadata = { title: "Support team · Worksbridge", robots: { index: false } };
@@ -22,8 +22,8 @@ export default async function SupportTeamPage() {
   const mine = { logins: access.logins, import: access.import, suspend: access.suspend, billing: access.billing, team: access.team };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
-      <SupportHeader access={access} tab="team" />
+    <SupportShell access={access} section="team">
+      <PageTitle title="Support team" sub="Who can use this console, and what each level may do." />
 
       <Card title="People" subtitle="Everyone in the support team. You can change or remove people ranked below you.">
         <ul className="divide-y divide-slate-100">
@@ -85,6 +85,6 @@ export default async function SupportTeamPage() {
           </ul>
         )}
       </Card>
-    </div>
+    </SupportShell>
   );
 }
