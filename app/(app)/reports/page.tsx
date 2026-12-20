@@ -6,7 +6,9 @@ import { formatDate, formatMoney } from "@/lib/dates";
 import { buckets, fromMoneyRows, summarise } from "@/lib/finance";
 import { iso, loadReportData, readRange } from "@/lib/reportData";
 import { jobProfit, spendByCategory } from "@/lib/reports";
-import { getCurrentMember } from "@/lib/supabase/server";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { lastMonth } from "@/lib/accountantPack";
+import { AccountantPack } from "./AccountantPack";
 import dynamic from "next/dynamic";
 
 const MonthlyChart = dynamic(() => import("./MonthlyChart").then((m) => m.MonthlyChart), { loading: () => <div className="h-72 animate-pulse rounded-lg bg-slate-50" /> });
@@ -21,7 +23,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   if (role !== "owner" && role !== "admin") notFound();
   const { period, range } = readRange(await searchParams);
   const today = new Date();
-  const d = await loadReportData(range);
+  const [d, acct] = await Promise.all([loadReportData(range), (await createClient()).from("businesses").select("accountant_email").eq("id", me!.member!.business!.id).maybeSingle()]);
 
   const { transactions, invoices } = fromMoneyRows(d.periodTx.map((t) => ({ date: t.date, direction: t.direction, amount: t.amount, status: t.status as "paid" | "unpaid", due_date: null })));
   const s = summarise(transactions, invoices, range, today);
@@ -100,6 +102,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
       </Card>
 
+
+      <Card title="Send to your accountant" subtitle="Everything for one month in a single Excel file">
+        <AccountantPack defaultMonth={lastMonth(today)} savedEmail={acct.data?.accountant_email ?? null} />
+      </Card>
 
       <div className="flex flex-wrap gap-3">
         {[["transactions", "All transactions"], ["jobs", "Profit by job"]] .map(([type, label]) => (

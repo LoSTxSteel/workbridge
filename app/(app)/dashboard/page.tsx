@@ -11,6 +11,7 @@ const FinanceOverview = dynamic(() => import("@/components/FinanceOverview").the
   loading: () => <div className="h-96 animate-pulse rounded-lg border border-slate-200 bg-card" aria-label="Loading finances" />,
 });
 import { MachineryPanel } from "@/components/MachineryPanel";
+import { OffHireCard } from "@/components/OffHireCard";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
 import { getDashboard } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
@@ -68,6 +69,8 @@ export default async function DashboardPage() {
         <MachineryPanel hires={hires} today={today} />
         <WorkforcePanel employees={employees} />
       </div>
+
+      <OffHireCard />
     </div>
   );
 }

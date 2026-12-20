@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/ui";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { ReturnsForm } from "./ReturnsForm";
+import { OffHireCard } from "@/components/OffHireCard";
 
 export default async function HireReturnsPage() {
   const me = await getCurrentMember();
@@ -27,6 +28,7 @@ export default async function HireReturnsPage() {
       <Card title="Machines on hire now">
         {hires.length ? <ReturnsForm hires={hires} today={today} /> : <p className="text-sm text-slate-600">Nothing is on hire right now.</p>}
       </Card>
+      <OffHireCard />
     </div>
   );
 }
