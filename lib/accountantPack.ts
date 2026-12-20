@@ -10,6 +10,7 @@ import { loadCisPayments, summarise } from "@/app/(app)/cis/data";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const num = (v: unknown) => Number(v ?? 0) || 0;
 const STATUS: Record<string, string> = { sent: "Sent", paid: "Paid", unpaid: "Not paid", submitted: "Waiting for approval", approved: "Approved", rejected: "Rejected", paid_back: "Paid back" };
+const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const status = (s: unknown) => STATUS[String(s)] ?? String(s ?? "");
 
 /** month = YYYY-MM. Calendar month for everything except CIS, which uses the tax month ending on the 5th of the next month. */
@@ -60,16 +61,16 @@ export async function accountantPack(businessName: string, month: string) {
       columns: [{ header: "Figure" }, { header: "Amount", kind: "money" }, { header: "Notes" }],
       rows: [
         ["SALES (by invoice date, drafts and cancelled left out)", null, null],
-        ["Net sales, standard VAT", s.sales.standardNet, `${invoices.filter((i) => !i.reverse_charge).length} invoices`],
-        ["Net sales, domestic reverse charge", s.sales.reverseChargeNet, `${invoices.filter((i) => i.reverse_charge).length} invoices. No VAT charged: the customer accounts for it`],
+        ["Net sales, standard VAT", s.sales.standardNet, many(invoices.filter((i) => !i.reverse_charge).length, "invoice")],
+        ["Net sales, domestic reverse charge", s.sales.reverseChargeNet, `${many(invoices.filter((i) => i.reverse_charge).length, "invoice")}. No VAT charged: the customer accounts for it`],
         ["VAT charged on sales", s.sales.vat, null],
         ["Total invoiced", s.sales.total, null],
         ["CIS deducted from you by customers", s.sales.cisSuffered, "Claim back: Ltd via the EPS against PAYE; sole traders via Self Assessment. See 'CIS deducted from you'"],
         ["", null, null],
         ["PURCHASES (by invoice or receipt date)", null, null],
-        ["Supplier bills, net", s.purchases.billsNet, `${billRows.length} bills`],
+        ["Supplier bills, net", s.purchases.billsNet, many(billRows.length, "bill")],
         ["VAT on supplier bills", s.purchases.billsVat, null],
-        ["Expenses, net", s.purchases.expensesNet, `${expRows.length} receipts`],
+        ["Expenses, net", s.purchases.expensesNet, many(expRows.length, "receipt")],
         ["VAT on expenses", s.purchases.expensesVat, null],
         ["", null, null],
         ["VAT RETURN GUIDE (standard scheme, invoice basis)", null, "A guide for your accountant, not a filed return"],
@@ -79,12 +80,12 @@ export async function accountantPack(businessName: string, month: string) {
         ["Box 7: Total purchases excluding VAT", s.vat.box7, "Bills and receipts only. Subcontractor payments on the CIS sheets aren't included: your accountant adds them"],
         ["", null, null],
         [`CIS: SUBCONTRACTORS YOU PAID (tax month ${cisTax.start} to ${cisTax.end})`, null, `Monthly return due ${cisTax.returnDue}`],
-        ["Total paid, excluding VAT", s.cis.gross, `${summarise(cisRows).length} subcontractors`],
+        ["Total paid, excluding VAT", s.cis.gross, many(summarise(cisRows).length, "subcontractor")],
         ["Materials", s.cis.materials, null],
         ["CIS deducted, to pay to HMRC", s.cis.deducted, "Paid with your PAYE by the 22nd (electronic)"],
         ["", null, null],
         ["STAFF PAY", null, null],
-        ["Gross pay", s.pay.gross, `${payRows.length} payments`],
+        ["Gross pay", s.pay.gross, many(payRows.length, "payment")],
         ["Income tax deducted", s.pay.tax, null],
         ["Employee NI", s.pay.ni, "Employer NI isn't recorded in Worksbridge: it comes from your payroll"],
         ["Employee pension", s.pay.pension, null],
@@ -95,8 +96,8 @@ export async function accountantPack(businessName: string, month: string) {
         ["Supplier bills paid", s.cash.billsPaid, null],
         ["", null, null],
         [`OUTSTANDING ON ${today}`, null, null],
-        ["Owed to you (unpaid invoices)", r2((owedToYou.data ?? []).reduce((t, x) => t + num(x.balance), 0)), `${(owedToYou.data ?? []).length} invoices. See 'Owed to you'`],
-        ["You owe (unpaid supplier bills)", r2((youOwe.data ?? []).reduce((t, x) => t + num(x.amount), 0)), `${(youOwe.data ?? []).length} bills. See 'You owe'`],
+        ["Owed to you (unpaid invoices)", r2((owedToYou.data ?? []).reduce((t, x) => t + num(x.balance), 0)), `${many((owedToYou.data ?? []).length, "invoice")}. See 'Owed to you'`],
+        ["You owe (unpaid supplier bills)", r2((youOwe.data ?? []).reduce((t, x) => t + num(x.amount), 0)), `${many((youOwe.data ?? []).length, "bill")}. See 'You owe'`],
       ],
     },
     {
@@ -141,13 +142,13 @@ export async function accountantPack(businessName: string, month: string) {
     },
     {
       name: "Owed to you", title: `Owed to you on ${today}`, subtitle: `${businessName} · every unpaid invoice, oldest due first`, totals: true,
-      columns: [{ header: "Invoice no." }, { header: "Customer" }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Days overdue", kind: "number" }, { header: "Total", kind: "money" }, { header: "Still owed", kind: "money" }],
-      rows: (owedToYou.data ?? []).map((i) => [i.number, cust.get(i.customer_id) ?? "", i.issue_date, i.due_date, daysOverdue(i.due_date, today) || null, i.total, i.balance]),
+      columns: [{ header: "Invoice no." }, { header: "Customer" }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Days overdue" }, { header: "Total", kind: "money" }, { header: "Still owed", kind: "money" }],
+      rows: (owedToYou.data ?? []).map((i) => [i.number, cust.get(i.customer_id) ?? "", i.issue_date, i.due_date, String(daysOverdue(i.due_date, today) || ""), i.total, i.balance]),
     },
     {
       name: "You owe", title: `You owe on ${today}`, subtitle: `${businessName} · every unpaid supplier bill, oldest due first`, totals: true,
-      columns: [{ header: "Supplier" }, { header: "Their invoice no." }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Days overdue", kind: "number" }, { header: "Amount", kind: "money" }],
-      rows: (youOwe.data ?? []).map((b) => [b.supplier, b.invoice_number, b.invoice_date, b.due_date, daysOverdue(b.due_date, today) || null, b.amount]),
+      columns: [{ header: "Supplier" }, { header: "Their invoice no." }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Days overdue" }, { header: "Amount", kind: "money" }],
+      rows: (youOwe.data ?? []).map((b) => [b.supplier, b.invoice_number, b.invoice_date, b.due_date, String(daysOverdue(b.due_date, today) || ""), b.amount]),
     },
   ];
   return { bytes: buildXlsx(sheets), filename: `accountant-pack-${month}.xlsx` };
