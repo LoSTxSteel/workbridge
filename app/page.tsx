@@ -59,12 +59,12 @@ export default function HomePage() {
       <main>
         {/* Hero: deep forest, survey contours, and the week Worksbridge would flag for you. */}
         <section className="relative overflow-hidden bg-forest-950 text-white">
-          <Contours className="text-hivis/25" />
+          <Contours className="text-hivis/35" />
           <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand-600/25 blur-3xl" aria-hidden />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:pb-28 md:pt-24">
             <div>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-hivis" aria-hidden />For small UK groundworks and trade firms</p>
-              <h1 className="font-display max-w-[14ch] text-[2.7rem] font-extrabold leading-[0.98] sm:text-[4.4rem]">Know what every job made. <span className="text-white/55">Before the accountant does.</span></h1>
+              <h1 className="font-display max-w-[17ch] text-[2.5rem] font-extrabold leading-[1] sm:text-[3.9rem]">Know what every job made. <span className="text-white/55">Before the accountant does.</span></h1>
               <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-white/75">
                 Jobs, plant hire, staff tickets, invoices and CIS in one simple app. One price for the whole business, not per person.
               </p>

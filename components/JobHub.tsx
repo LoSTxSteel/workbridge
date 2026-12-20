@@ -68,7 +68,7 @@ export function JobHub() {
           <p className="mt-1 text-xs text-white/60">{gbp(BASE.value)} job, less labour, materials and {gbp(hire)} hire</p>
         </div>
 
-        <ul className="relative z-10 mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-0 lg:block">
+        <ul className="relative z-10 mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:absolute lg:inset-0 lg:mt-0 lg:block">
           {NODES.map(({ key, icon: Icon, title, line, x, y }) => (
             <li key={key} className="lg:absolute lg:-translate-x-1/2 lg:-translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
               <button
