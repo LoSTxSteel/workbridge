@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Archivo, IBM_Plex_Sans } from "next/font/google";
+import { Manrope, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" }); // wide, sign-writing feel for headlines
+const manrope = Manrope({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display-face", display: "swap" }); // headlines and the name
 const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light d
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const dark = (await cookies()).get("theme")?.value === "dark"; // light unless the user chose dark
   return (
-    <html lang="en-GB" className={`${plex.variable} ${archivo.variable} ${dark ? "dark" : ""}`}>
+    <html lang="en-GB" className={`${plex.variable} ${manrope.variable} ${dark ? "dark" : ""}`}>
       <body>
         {children}
       </body>

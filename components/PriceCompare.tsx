@@ -24,7 +24,7 @@ export function PriceCompare() {
         How many people need a login?
         <output htmlFor="team" className="font-display text-4xl font-extrabold tabular-nums text-brand-600">{n}</output>
       </label>
-      <input id="team" type="range" min={1} max={30} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-4 w-full accent-[var(--color-brand-600)]" aria-describedby="team-note" />
+      <input id="team" type="range" min={1} max={100} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-4 w-full accent-[var(--color-brand-600)]" aria-describedby="team-note" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-lg bg-slate-100 p-5">
           <p className="text-sm font-medium text-slate-600">Typical per-person job app</p>

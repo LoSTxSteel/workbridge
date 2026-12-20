@@ -22,7 +22,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-card/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <Link href="/" aria-label="Worksbridge home" className="flex shrink-0 items-center gap-2.5"><Logo /><span className="font-display hidden text-xl font-extrabold text-slate-900 min-[440px]:inline">worksbridge</span></Link>
+        <Link href="/" aria-label="Worksbridge home" className="flex shrink-0 items-center gap-2.5"><Logo /><span className="font-display hidden text-xl font-extrabold text-slate-900 min-[440px]:inline">Worksbridge</span></Link>
         <nav className="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Website">
           {LINKS.map(([href, label]) => (
             <Link key={href} href={href} className="relative rounded-md px-3 py-2 text-slate-600 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-600 after:transition-transform hover:text-slate-900 hover:after:scale-x-100">{label}</Link>
@@ -65,7 +65,7 @@ export function SiteFooter() {
       <Contours className="text-white/[0.07]" />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <span className="flex items-center gap-2.5"><Logo /><span className="font-display text-xl font-extrabold text-white">worksbridge</span></span>
+          <span className="flex items-center gap-2.5"><Logo /><span className="font-display text-xl font-extrabold text-white">Worksbridge</span></span>
           <p className="mt-3 max-w-[34ch] text-sm leading-relaxed">Jobs, plant, people and money for small UK groundworks and trade firms. Made in Newton Aycliffe.</p>
           {LEGAL.ico && (
             <a href={`https://ico.org.uk/ESDWebPages/Entry/${LEGAL.ico}`} target="_blank" rel="noopener noreferrer" title="Check our entry on the ICO's public register"

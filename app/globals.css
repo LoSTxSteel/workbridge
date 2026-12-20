@@ -16,7 +16,7 @@
   --color-slate-100: #f4f5f4;
   --color-card: #ffffff; /* card and panel backgrounds */
   /* Website: deep forest for the strong sections, a warm hi-vis amber used sparingly for warnings. */
-  --font-display: var(--font-archivo), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
   --color-forest-950: #04201a;
   --color-forest-900: #0a2e22;
   --color-forest-800: #10402f;
@@ -111,7 +111,7 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
   --color-hivis: #2fd17f;
   background-color: var(--color-card);
 }
-.font-display { font-family: var(--font-display); font-stretch: 115%; letter-spacing: -0.015em; }
+.font-display { font-family: var(--font-display); letter-spacing: -0.025em; }
 
 /* Contour lines drift very slowly behind dark sections. */
 @keyframes contour-drift { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(-30px, 12px, 0) rotate(1.5deg); } }
