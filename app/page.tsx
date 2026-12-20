@@ -133,9 +133,9 @@ export default async function HomePage() {
         {/* What's inside: two lead features large, the rest smaller. */}
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
           <h2 className="font-display max-w-[22ch] text-4xl font-extrabold leading-[1.02] text-slate-900 sm:text-5xl">Everything a contractor keeps in their head, written down</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-6">
+          <div className="mt-12 grid gap-4 md:grid-cols-12">
             {[lead, second].map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className={`relative overflow-hidden rounded-2xl p-7 text-white md:col-span-3 md:p-9 ${i ? "bg-ink" : "bg-forest-900"}`}>
+              <div key={title} className={`relative overflow-hidden rounded-2xl p-7 text-white md:col-span-6 md:p-9 ${i ? "bg-ink" : "bg-forest-900"}`}>
                 <div className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-2xl ${i ? "bg-sun/25" : "bg-coral/25"}`} aria-hidden />
                 <Icon className={`relative h-7 w-7 ${i ? "text-sun" : "text-coral"}`} aria-hidden />
                 <h3 className="font-display relative mt-6 text-2xl font-bold">{title}</h3>
@@ -143,7 +143,7 @@ export default async function HomePage() {
               </div>
             ))}
             {rest.map(({ icon: Icon, title, body }, i) => (
-              <div key={title} className="rounded-2xl border border-slate-200 p-6 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-brand-600 md:col-span-2">
+              <div key={title} className="rounded-2xl border border-slate-200 p-6 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-brand-600 md:col-span-6 lg:col-span-3">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${["bg-azure/15 text-azure", "bg-hivis/15 text-brand-600", "bg-sun/20 text-amber-600", "bg-lilac/15 text-lilac"][i % 4]}`}><Icon className="h-5 w-5" aria-hidden /></span>
                 <h3 className="mt-4 text-lg font-semibold text-slate-900">{title}</h3>
                 <p className="mt-1.5 leading-relaxed text-slate-600">{body}</p>
