@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { createClient, getCurrentMember, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { cleanBank } from "@/lib/pay";
+import { preparePayImport } from "@/lib/payImport";
+import { normaliseName } from "@/lib/importer";
+
+export type PayImportState = { ok?: string; errors?: string[] } | undefined;
 
 export type BankState = { error?: string; ok?: string; shown?: { account_name: string; sort_code: string; account_number: string } } | undefined;
 export type PayState = { error?: string; ok?: string } | undefined;
@@ -135,4 +139,32 @@ export async function deletePayRecord(id: string) {
   if (!isUuid(id) || (await inDemo())) return;
   await (await createClient()).from("pay_records").delete().eq("id", id); // the database checks who may
   revalidatePath("/", "layout");
+}
+
+/** Owners, admins and managers bring across past pay from their old payroll. Nothing is saved unless every row reads; payments already here are skipped. */
+export async function importPay(_: PayImportState, fd: FormData): Promise<PayImportState> {
+  if (await inDemo()) return { errors: [DEMO_REFUSAL] };
+  const me = await getCurrentMember();
+  const business = me?.member?.business;
+  if (!business || !["owner", "admin", "manager"].includes(me?.member?.role ?? "")) return { errors: ["Only owners, admins and managers can do this."] };
+  const text = String(fd.get("text") ?? "");
+  if (!text.trim()) return { errors: ["Choose a file or paste the rows first."] };
+  if (text.length > 2_000_000) return { errors: ["That's too much in one go. Split it into smaller files."] };
+  const supabase = await createClient();
+  const { data: staff } = await supabase.from("employees").select("id, full_name").eq("business_id", business.id);
+  const people = new Map((staff ?? []).map((e) => [normaliseName(e.full_name), e.id as string]));
+  const prepared = preparePayImport(text, people);
+  if ("errors" in prepared) return { errors: prepared.errors };
+  const dates = prepared.rows.map((r) => r.paid_on).sort();
+  const { data: existing } = await supabase.from("pay_records").select("employee_id, paid_on, gross").gte("paid_on", dates[0]).lte("paid_on", dates[dates.length - 1]);
+  const key = (r: { employee_id: string; paid_on: string; gross: number }) => `${r.employee_id}|${r.paid_on}|${Number(r.gross).toFixed(2)}`;
+  const seen = new Set((existing ?? []).map(key));
+  const fresh = prepared.rows.filter((r) => !seen.has(key(r)) && (seen.add(key(r)), true));
+  if (fresh.length) {
+    const { error } = await supabase.from("pay_records").insert(fresh.map((r) => ({ ...r, business_id: business.id, method: "Bank transfer", notes: "Imported from previous payroll" })));
+    if (error) return { errors: ["You can't import pay for this business."] };
+  }
+  revalidatePath("/", "layout");
+  const skipped = prepared.rows.length - fresh.length;
+  return { ok: `${fresh.length} payment${fresh.length === 1 ? "" : "s"} added${skipped ? `, ${skipped} already here so skipped` : ""}.` };
 }

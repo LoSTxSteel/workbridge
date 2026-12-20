@@ -8,6 +8,7 @@ import { isUuid, validate } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
 import { getResource } from "@/lib/resources";
 import { MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
+import { CERT_BUCKET } from "@/lib/plantCerts";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
 
@@ -27,27 +28,55 @@ export async function unassignEmployee(jobId: string, employeeId: string) {
   revalidatePath(`/jobs/${jobId}`);
 }
 
-export async function addCertificate(employeeId: string, fd: FormData) {
+export type CertState = { error?: string; ok?: string } | undefined;
+
+/** Adds a card, ticket or course, with an optional photo or PDF of it. employeeId null = the person adding their own.
+ *  The database decides who may (owners/admins for anyone, employees for themselves); the file is only stored after the row is allowed. */
+export async function addCertificate(employeeId: string | null, _prev: CertState, fd: FormData): Promise<CertState> {
   const name = String(fd.get("name") ?? "").trim().slice(0, 200);
   const kind = fd.get("kind") === "training" ? "training" : "qualification";
   const expires = String(fd.get("expires_on") ?? "");
+  const file = fd.get("photo");
+  const photo = file instanceof File && file.size > 0 ? file : null;
   const me = await getCurrentMember();
-  if (!isUuid(employeeId) || !name || !me?.member?.business) return;
+  const business = me?.member?.business;
+  if (!business || !me) return { error: "Please log in again." };
+  if (await inDemo()) return { error: DEMO_REFUSAL };
+  if (!name) return { error: "Add the name of the card or course." };
   const supabase = await createClient();
-  await supabase.from("employee_certificates").insert({
-    business_id: me.member.business.id,
-    employee_id: employeeId,
-    name,
-    kind,
+  const id = employeeId ?? (await supabase.from("employees").select("id").eq("business_id", business.id).eq("user_id", me.userId).maybeSingle()).data?.id;
+  if (!isUuid(id)) return { error: "Your login isn't linked to a staff record yet. Ask your manager." };
+  let path: string | null = null;
+  if (photo) {
+    if (photo.size > MAX_DOC_BYTES) return { error: "That file is over 4 MB. Try a smaller photo or a PDF." };
+    const safe = safeDocName(photo.name);
+    if (!safe) return { error: "Use a photo or a PDF." };
+    path = `${business.id}/people/${id}/${crypto.randomUUID()}-${safe}`;
+  }
+  const { data: row, error } = await supabase.from("employee_certificates").insert({
+    business_id: business.id, employee_id: id, name, kind,
     expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expires) ? expires : null,
-  });
-  revalidatePath(`/employees/${employeeId}`);
+    path, content_type: photo?.type.slice(0, 100) || null,
+  }).select("id").single();
+  if (error || !row) return { error: "You can't add this here." };
+  if (photo && path) {
+    const admin = adminClient();
+    const up = admin ? await admin.storage.from(CERT_BUCKET).upload(path, photo, { contentType: photo.type || "application/octet-stream", upsert: false }) : { error: true };
+    if (up.error) {
+      await (admin ?? supabase).from("employee_certificates").delete().eq("id", row.id); // employees can't delete, so tidy up as the server
+      return { error: "The upload failed. Please try again." };
+    }
+  }
+  revalidatePath(`/employees/${id}`);
+  revalidatePath("/account");
+  return { ok: `${name} added.` };
 }
 
 export async function removeCertificate(employeeId: string, certificateId: string) {
   if (!isUuid(employeeId) || !isUuid(certificateId)) return;
   const supabase = await createClient();
-  await supabase.from("employee_certificates").delete().eq("id", certificateId);
+  const { data } = await supabase.from("employee_certificates").delete().eq("id", certificateId).select("path").maybeSingle();
+  if (data?.path) await adminClient()?.storage.from(CERT_BUCKET).remove([data.path]);
   revalidatePath(`/employees/${employeeId}`);
 }
 

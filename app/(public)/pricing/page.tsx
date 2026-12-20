@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { money, PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
+import { money, PLANS, QUOTE_NOTE, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = { title: "Prices — Worksbridge" };
 
@@ -20,6 +20,7 @@ export default function PricingPage() {
           </section>
         ))}
       </div>
+      <p>{QUOTE_NOTE}</p>
       <p>Pay by card, Apple Pay, Google Pay or UK Direct Debit. Cancel any time.</p>
       <p><a href="/signup" className="inline-block rounded-md bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</a></p>
     </>

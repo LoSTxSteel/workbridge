@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarClock, Check, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
 import { PriceCompare } from "@/components/PriceCompare";
 import { SiteFooter, SiteHeader } from "@/components/Site";
-import { money, PLANS, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
+import { money, PLANS, QUOTE_NOTE, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
 
 export const metadata = {
   title: "Worksbridge: job, plant and money software for small groundworks and trade firms",
@@ -155,6 +155,7 @@ export default function HomePage() {
             </div>
             <p className="mt-2 max-w-[62ch] text-lg text-slate-600">Most job apps charge for every person who logs in, so the bill grows with your crew. Worksbridge doesn&apos;t.</p>
             <div className="mt-8"><PriceCompare /></div>
+            <p className="mt-4 text-sm text-slate-600">{QUOTE_NOTE}</p>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {(Object.keys(PLANS) as PlanKey[]).map((k) => (
                 <div key={k} className={`rounded-3xl border bg-card p-7 ${k === "professional" ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"}`}>

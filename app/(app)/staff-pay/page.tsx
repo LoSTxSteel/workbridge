@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/dates";
 import { payTotals, taxYearOf, taxYearRange, type PayRow } from "@/lib/pay";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { RevealAll } from "./RevealAll";
+import { PayImport } from "./PayImport";
 
 export const metadata = { title: "Staff pay — Worksbridge" };
 
@@ -43,6 +44,10 @@ export default async function StaffPayPage({ searchParams }: { searchParams: Pro
           <div key={k as string} className="rounded-lg border border-slate-200 bg-card p-4"><dt className="text-xs text-slate-500">{k}</dt><dd className="text-xl font-semibold text-slate-900">{formatMoney(v as number)}</dd></div>
         ))}
       </dl>
+      <details className="rounded-lg border border-slate-200 bg-card p-5">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-900">Bring across past pay from your old payroll</summary>
+        <div className="mt-3"><PayImport /></div>
+      </details>
       <Card title="Bank details to pay people" subtitle="Sort codes and account numbers for everyone with bank details saved. Needs your 6-digit code; every view is logged.">
         <RevealAll names={Object.fromEntries(people.map((p) => [p.id, p.full_name]))} />
       </Card>

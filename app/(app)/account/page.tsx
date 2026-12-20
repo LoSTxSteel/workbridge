@@ -5,12 +5,18 @@ import { TwoFactor } from "./TwoFactor";
 import { DeleteBusinessForm, PasswordForm } from "./forms";
 import { logOutEverywhere, logOutTeam } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { CertificateForm } from "@/components/CertificateForm";
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ backup?: string; logout?: string }> }) {
   const { backup, logout } = await searchParams;
   const me = await getCurrentMember();
   const role = me?.member?.role;
-  const { data: factors } = await (await createClient()).auth.mfa.listFactors();
+  const supabase = await createClient();
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const { data: mine } = me?.member?.business
+    ? await supabase.from("employees").select("id").eq("business_id", me.member.business.id).eq("user_id", me.userId).maybeSingle()
+    : { data: null };
+  const { data: cards } = mine ? await supabase.from("employee_certificates").select("id, name, expires_on, path").eq("employee_id", mine.id).order("expires_on", { nullsFirst: false }) : { data: null };
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -19,6 +25,20 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
       {backup === "used" && !factors?.totp?.length && (
         <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">You logged in with a backup code, so two-step verification is now off. Turn it on again below to get new backup codes.</p>
+      )}
+      {mine && (
+        <Card title="My cards and tickets" subtitle="CSCS, CPCS, NPORS, first aid and other cards. Your managers can see these.">
+          <ul className="divide-y divide-slate-100">
+            {(cards ?? []).map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span><span className="font-medium text-slate-900">{c.name}</span>{c.expires_on && <span className="text-slate-500"> · expires {new Date(`${c.expires_on}T00:00:00`).toLocaleDateString("en-GB")}</span>}</span>
+                {c.path && <a href={`/employee-certificates/${c.id}`} target="_blank" rel="noopener" className="text-xs font-medium text-brand-600 hover:text-brand-500">View</a>}
+              </li>
+            ))}
+            {!cards?.length && <li className="py-2.5 text-sm text-slate-500">Nothing added yet.</li>}
+          </ul>
+          <CertificateForm />
+        </Card>
       )}
       <Card title="Change password"><PasswordForm /></Card>
       <Card title="Two-step verification (2FA)" subtitle="A code from your phone as well as your password">

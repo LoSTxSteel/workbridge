@@ -7,11 +7,12 @@ import { dueLabel, formatDate, formatMoney, urgency } from "@/lib/dates";
 import type { Role } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { URGENCY_TONE } from "@/components/ui";
-import { addCertificate, addJobVehicle, deleteJobDocument, addKitInspection, addToJob, removeJobVehicle, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
+import { addJobVehicle, deleteJobDocument, addKitInspection, addToJob, removeJobVehicle, assignEmployee, removeCertificate, removeKitInspection, unassignEmployee } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CALCULATED } from "@/lib/reports";
 import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, UNITS, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
+import { CertificateForm } from "@/components/CertificateForm";
 import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
@@ -327,8 +328,8 @@ export async function CustomerExtras({ customerId, role }: { customerId: string;
 export async function EmployeeExtras({ employee, role }: { employee: Record<string, unknown>; role: Role }) {
   const supabase = await createClient();
   const employeeId = String(employee.id);
-  const { data } = await supabase.from("employee_certificates").select("id, name, kind, expires_on").eq("employee_id", employeeId).order("expires_on", { nullsFirst: false });
-  const certs = (data ?? []) as { id: string; name: string; kind: string; expires_on: string | null }[];
+  const { data } = await supabase.from("employee_certificates").select("id, name, kind, expires_on, path").eq("employee_id", employeeId).order("expires_on", { nullsFirst: false });
+  const certs = (data ?? []) as { id: string; name: string; kind: string; expires_on: string | null; path: string | null }[];
   const today = new Date();
 
   return (
@@ -366,6 +367,7 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
+                  {c.path && <a href={`/employee-certificates/${c.id}`} target="_blank" rel="noopener" className="text-xs font-medium text-brand-600 hover:text-brand-500">View card</a>}
                   {exp && u && (
                     <Badge tone={u === "upcoming" ? "green" : URGENCY_TONE[u]}>
                       {u === "overdue" ? dueLabel(exp, today).replace("Overdue by", "Expired") : dueLabel(exp, today).replace("Due in", "Expires in").replace("Due today", "Expires today")}
@@ -386,38 +388,7 @@ export async function EmployeeExtras({ employee, role }: { employee: Record<stri
           <strong className="text-slate-900">Green</strong> = valid · <strong className="text-amber-600">Amber</strong> = expires within 7 days ·{" "}
           <strong className="text-red-600">Red</strong> = expired. Worksbridge reminds you before each expiry date (30, 14, 7, 3 and 1 days before, unless you change it on the Reminders page).
         </p>
-        {isAdmin(role) && (
-          <form action={addCertificate.bind(null, employeeId)} className="mt-5 space-y-4 border-t border-slate-100 pt-5">
-            <p className="text-sm font-semibold text-slate-900">Add a qualification or course</p>
-            <label className="block text-sm font-medium text-slate-700">
-              Name
-              <input name="name" list="cert-suggestions" required maxLength={200} placeholder="Start typing, e.g. CSCS" className={`${field} mt-1 block w-full`} />
-              <span className="mt-1 block text-xs font-normal text-slate-500">Pick from the list or type your own.</span>
-              <datalist id="cert-suggestions">
-                {["CSCS Green Card (Labourer)", "CSCS Blue Card (Skilled Worker)", "CSCS Gold Card (Supervisor)", "CPCS A59 360° Excavator", "CPCS A09 Forward Tipping Dumper", "CPCS A17 Telehandler", "NPORS N402 Excavator", "IPAF (MEWPs)", "PASMA (Mobile towers)", "SMSTS", "SSSTS", "NRSWA Street Works", "First Aid at Work", "Emergency First Aid at Work", "Asbestos Awareness", "Manual Handling", "Abrasive Wheels", "Confined Spaces"].map((n) => <option key={n} value={n} />)}
-              </datalist>
-            </label>
-            <fieldset>
-              <legend className="text-sm font-medium text-slate-700">What is it?</legend>
-              <div className="mt-1 grid gap-2 sm:grid-cols-2">
-                <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-blue-50">
-                  <input type="radio" name="kind" value="qualification" defaultChecked className="mt-0.5" />
-                  <span><span className="font-medium text-slate-900">Qualification / card</span><span className="block text-xs text-slate-500">A card or certificate they hold, e.g. CSCS, CPCS, NPORS.</span></span>
-                </label>
-                <label className="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-blue-50">
-                  <input type="radio" name="kind" value="training" className="mt-0.5" />
-                  <span><span className="font-medium text-slate-900">Training course</span><span className="block text-xs text-slate-500">A course that needs refreshing, e.g. First Aid, Asbestos Awareness.</span></span>
-                </label>
-              </div>
-            </fieldset>
-            <label className="block text-sm font-medium text-slate-700 sm:max-w-xs">
-              Expiry date
-              <input name="expires_on" type="date" className={`${field} mt-1 block w-full`} />
-              <span className="mt-1 block text-xs font-normal text-slate-500">The date printed on the card or certificate. Leave empty if it never expires.</span>
-            </label>
-            <SubmitButton className={smallButton}><Plus className="h-4 w-4" aria-hidden />Add to {String(employee.full_name).split(" ")[0]}&apos;s record</SubmitButton>
-          </form>
-        )}
+        {isAdmin(role) && <CertificateForm employeeId={employeeId} firstName={String(employee.full_name).split(" ")[0]} />}
       </Card>
     </div>
   );

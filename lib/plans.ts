@@ -23,8 +23,8 @@ export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: num
     name: "Business",
     monthly: 44.99,
     yearly: 449.9,
-    staff: null,
-    features: ["Unlimited staff", "Everything in Professional", "Priority support"],
+    staff: 100,
+    features: ["Up to 100 staff", "Everything in Professional", "Priority support"],
   },
 };
 
@@ -32,6 +32,9 @@ export const PLANS: Record<PlanKey, { name: string; monthly: number; yearly: num
 export const money = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 export const TRIAL_DAYS = 14;
+
+/** More staff than the Business plan covers: priced individually. */
+export const QUOTE_NOTE = "More than 100 staff? Email support@worksbridge.co.uk for a quote.";
 
 export type Billing = { plan: string; billing_status: string; trial_ends_at: string | null; current_period_end?: string | null; billing_interval?: string | null };
 

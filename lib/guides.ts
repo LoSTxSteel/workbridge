@@ -321,7 +321,7 @@ export const GUIDES: Guide[] = [
       { heading: "Plans", points: [
         "Starter: up to 5 staff, with jobs, customers, plant, vehicles, finances, reminders and priority support.",
         "Professional: up to 20 staff, plus quotes and invoices, reports and Excel exports.",
-        "Business: unlimited staff and everything in Professional.",
+        "Business: up to 100 staff and everything in Professional. Larger teams get a quote.",
       ] },
       { heading: "Paying and changing plan", text: ["Pay monthly, or yearly and get 2 months free, by card, Apple Pay, Google Pay or UK Direct Debit. To change plan, update your card or cancel, the owner goes to Plan and billing and clicks Manage billing. Cancelling stops your plan renewing."] },
     ],
