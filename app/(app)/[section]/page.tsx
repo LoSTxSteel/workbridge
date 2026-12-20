@@ -87,7 +87,7 @@ export default async function SectionPage({
               <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
             )}
             {SCAN[section] && !showArchived && (
-              <ScanUpload label={SCAN[section] === "receipt" ? "Scan receipt" : SCAN[section] === "hire" ? "Scan hire agreement" : "Scan certificate"} title={`New ${r.singular} from a document`}>
+              <ScanUpload thing={SCAN[section] === "receipt" ? "receipt" : SCAN[section] === "hire" ? "hire agreement" : "certificate"} title={`New ${r.singular} from a document`}>
                 <AddForm section={section} r={r} />
               </ScanUpload>
             )}

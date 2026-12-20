@@ -79,4 +79,4 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 /* Buttons that only make sense with a camera in hand (phones and tablets), e.g. "Take photo". */
 /* Unlayered, so it wins over the button's own display utility. */
 .phone-only { display: none; }
-@media (pointer: coarse) { .phone-only { display: inline-flex; } }
+@media (pointer: coarse) { .phone-only { display: inline-flex; } .desktop-only { display: none; } }

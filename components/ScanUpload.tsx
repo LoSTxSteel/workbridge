@@ -5,7 +5,7 @@ import { ScanLine, X } from "lucide-react";
 
 /** "Scan or upload" on a list page: opens the Add form (with its scanner) in a dialog and straight away asks for the file.
  *  The scanner then fills the form and saves it, landing on the new record. */
-export function ScanUpload({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
+export function ScanUpload({ thing, title, children }: { thing: string; title: string; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const open = () => {
     dialog.current?.showModal();
@@ -15,7 +15,7 @@ export function ScanUpload({ label, title, children }: { label: string; title: s
   return (
     <>
       <button type="button" onClick={open} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-card px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
-        <ScanLine className="h-4 w-4" aria-hidden /> {label}
+        <ScanLine className="h-4 w-4" aria-hidden /><span><span className="phone-only">Scan</span><span className="desktop-only">Upload</span> {thing}</span>
       </button>
       <dialog ref={dialog} aria-label={title} className="m-auto w-[min(44rem,calc(100vw-2rem))] rounded-lg bg-card p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
