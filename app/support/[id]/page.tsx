@@ -39,7 +39,8 @@ export default async function CustomerPage({ params, searchParams }: { params: P
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const access = await supportAccess(`/support/${id}`);
-  const tab = (TABS.find(([k]) => k === (searchParams && (await searchParams).tab)) ?? TABS[0])[0];
+  const asked = (await searchParams).tab;
+  const tab = (TABS.find(([k]) => k === asked) ?? TABS[0])[0];
   const supabase = await createClient();
   const [firms, detailQ, timelineQ, idsQ] = await Promise.all([
     loadFirms(),
