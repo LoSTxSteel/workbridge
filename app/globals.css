@@ -75,3 +75,8 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 
 /* Slim, quiet scrollbars instead of the thick browser default (the side menu showed a dark bar). */
 @layer base { * { scrollbar-width: thin; scrollbar-color: var(--color-slate-300) transparent; } }
+
+/* Buttons that only make sense with a camera in hand (phones and tablets), e.g. "Take photo". */
+/* Unlayered, so it wins over the button's own display utility. */
+.phone-only { display: none; }
+@media (pointer: coarse) { .phone-only { display: inline-flex; } }

@@ -177,8 +177,8 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
       <input ref={input} type="file" accept="image/*,application/pdf" className="sr-only" aria-label={`${WHAT[kind].thing} to scan`} tabIndex={-1}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) scan(f); }} />
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" disabled={busy} onClick={() => pick(true)} className={btn}><Camera className="h-4 w-4" aria-hidden />{busy ? "Reading…" : "Take photo"}</button>
-        <button type="button" disabled={busy} onClick={() => pick(false)} className={btn}><FileUp className="h-4 w-4" aria-hidden />Upload PDF or photo</button>
+        <button type="button" disabled={busy} onClick={() => pick(true)} className={`${btn} phone-only`}><Camera className="h-4 w-4" aria-hidden />{busy ? "Reading…" : "Take photo"}</button>
+        <button type="button" disabled={busy} onClick={() => pick(false)} className={btn}><FileUp className="h-4 w-4" aria-hidden />{busy ? "Reading…" : "Upload PDF or photo"}</button>
       </div>
       {msg && <p role={msg.bad ? "alert" : "status"} className={`mt-2 text-sm ${msg.bad ? "text-red-600" : "text-slate-700"}`}>{msg.text}</p>}
     </div>
