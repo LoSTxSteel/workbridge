@@ -22,6 +22,12 @@
   --color-forest-800: #10402f;
   --color-forest-700: #1b5a42;
   --color-paper: #f5f6f2;
+  /* Accents alongside the green, each with a job: sun = plant and warnings, coral = people, azure = money, lilac = costs, ink = deep navy panels. */
+  --color-sun: #f5b73b;
+  --color-coral: #ff7a59;
+  --color-azure: #4aa8ff;
+  --color-lilac: #a78bfa;
+  --color-ink: #141b3d;
 }
 
 body {
@@ -129,3 +135,5 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 @keyframes dash { to { stroke-dashoffset: -28; } }
 /* Light green buttons on the dark website need dark text to stay readable. */
 [data-site].dark :is(a, button).bg-brand-600 { color: var(--color-forest-950); }
+/* Headline second half: a warm-to-green sweep. */
+.text-sweep { background: linear-gradient(90deg, var(--color-sun), var(--color-coral) 45%, var(--color-hivis)); -webkit-background-clip: text; background-clip: text; color: transparent; }

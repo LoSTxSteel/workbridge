@@ -6,17 +6,22 @@ import { HardHat, Landmark, PackageCheck, Receipt, Tractor } from "lucide-react"
 // One example job and everything Worksbridge ties to it. Example figures, labelled as such on the page.
 const HIRE_DAY = 180;
 const NODES = [
-  { key: "crew", icon: HardHat, title: "Crew", line: "3 on site", note: "Sam's CPCS card expires Wed", x: 16, y: 18,
+  { key: "crew", tone: "coral", icon: HardHat, title: "Crew", line: "3 on site", note: "Sam's CPCS card expires Wed", x: 16, y: 18,
     body: "Everyone on the job, with their CSCS, CPCS and first aid cards on file. You hear about an expiring card before site does, and each person sees only the jobs they're on." },
-  { key: "plant", icon: Tractor, title: "Plant hire", line: `8T excavator, £${HIRE_DAY}/day`, note: "Due back Friday", x: 84, y: 18,
+  { key: "plant", tone: "sun", icon: Tractor, title: "Plant hire", line: `8T excavator, £${HIRE_DAY}/day`, note: "Due back Friday", x: 84, y: 18,
     body: "Every machine on hire is costed to the job by the day, with a reminder before it's due back. Off-hire several at once when the job's done." },
-  { key: "kit", icon: PackageCheck, title: "Kit", line: "Harness inspected", note: "Next check 14 Jan", x: 8, y: 80,
+  { key: "kit", tone: "azure", icon: PackageCheck, title: "Kit", line: "Harness inspected", note: "Next check 14 Jan", x: 8, y: 80,
     body: "Harnesses, lifting gear and tools with their inspection dates and certificates. Anything overdue goes to the top so it doesn't go on site." },
-  { key: "costs", icon: Receipt, title: "Costs", line: "Materials £3,100", note: "Fuel £240 · receipts scanned", x: 92, y: 80,
+  { key: "costs", tone: "lilac", icon: Receipt, title: "Costs", line: "Materials £3,100", note: "Fuel £240 · receipts scanned", x: 92, y: 80,
     body: "Snap a receipt or upload a supplier invoice and it lands on the job. Labour from the team adds itself in." },
-  { key: "invoice", icon: Landmark, title: "Invoice and CIS", line: "£12,000, reverse charge", note: "£1,200 CIS held on labour", x: 50, y: 96,
+  { key: "invoice", tone: "hivis", icon: Landmark, title: "Invoice and CIS", line: "£12,000, reverse charge", note: "£1,200 CIS held on labour", x: 50, y: 96,
     body: "Turn the quote into an invoice in one click. CIS on the labour and domestic reverse charge VAT are worked out for you, and the PDF shows both." },
 ] as const;
+
+// Full class names so Tailwind keeps them.
+const CHIP: Record<string, string> = {
+  coral: "bg-coral/15 text-coral", sun: "bg-sun/20 text-amber-600", azure: "bg-azure/15 text-azure", lilac: "bg-lilac/15 text-lilac", hivis: "bg-hivis/15 text-brand-600",
+};
 
 const BASE = { value: 12000, labour: 4200, materials: 3340, hireDays: 10 };
 
@@ -69,7 +74,7 @@ export function JobHub() {
         </div>
 
         <ul className="relative z-10 mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:absolute lg:inset-0 lg:mt-0 lg:block">
-          {NODES.map(({ key, icon: Icon, title, line, x, y }) => (
+          {NODES.map(({ key, tone, icon: Icon, title, line, x, y }) => (
             <li key={key} className="lg:absolute lg:-translate-x-1/2 lg:-translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
               <button
                 type="button"
@@ -77,7 +82,7 @@ export function JobHub() {
                 aria-pressed={active === key}
                 className={`group flex w-full items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left shadow-sm transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:shadow-md lg:w-48 ${active === key ? "border-brand-600 ring-2 ring-brand-600/25" : "border-slate-200"}`}
               >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${active === key ? "bg-brand-600 text-white" : "bg-mint text-brand-600"}`}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${CHIP[tone]} ${active === key ? "ring-2 ring-current" : ""}`}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-slate-900">{title}</span>
                   <span className="block truncate text-xs text-slate-500">{line}</span>
@@ -89,14 +94,14 @@ export function JobHub() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-card p-6 sm:p-7">
-        <p className="text-sm font-semibold text-brand-600">{node.title}</p>
+        <p className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${CHIP[node.tone]}`}>{node.title}</p>
         <p className="font-display mt-1 text-2xl font-extrabold text-slate-900">{node.line}</p>
         <p className="mt-1 text-sm text-slate-500">{node.note}</p>
         <p className="mt-4 leading-relaxed text-slate-700">{node.body}</p>
         {active === "plant" && (
           <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-slate-100 px-4 py-3 text-sm">
             <span><span className="font-semibold text-slate-900">Forget to off-hire it?</span><span className="block text-slate-500">3 extra days on hire</span></span>
-            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-amber-500 checked:before:translate-x-[18px]" />
+            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors before:block before:h-4 before:w-4 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-coral checked:before:translate-x-[18px]" />
           </label>
         )}
         {late && active === "plant" && <p className="mt-3 text-sm font-medium text-amber-700">That&apos;s {gbp(3 * HIRE_DAY)} straight off this job&apos;s profit. Worksbridge reminds you before the return date.</p>}

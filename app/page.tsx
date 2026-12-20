@@ -61,10 +61,12 @@ export default async function HomePage() {
         <section className="relative overflow-hidden bg-forest-950 text-white">
           <Contours className="text-hivis/35" />
           <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand-600/25 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-48 left-1/3 h-[420px] w-[420px] rounded-full bg-azure/15 blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute right-1/4 top-1/2 h-[260px] w-[260px] rounded-full bg-sun/10 blur-3xl" aria-hidden />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 md:grid-cols-[1.15fr_1fr] md:pb-28 md:pt-24">
             <div>
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-hivis" aria-hidden />For small UK groundworks and trade firms</p>
-              <h1 className="font-display max-w-[17ch] text-[2.5rem] font-extrabold leading-[1] sm:text-[3.9rem]">Know what every job made. <span className="text-white/55">Before the accountant does.</span></h1>
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/80"><span className="h-1.5 w-1.5 rounded-full bg-sun" aria-hidden />For small UK groundworks and trade firms</p>
+              <h1 className="font-display max-w-[17ch] text-[2.5rem] font-extrabold leading-[1] sm:text-[3.9rem]">Know what every job made. <span className="text-sweep">Before the accountant does.</span></h1>
               <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-white/75">
                 Jobs, plant hire, staff tickets, invoices and CIS in one simple app. One price for the whole business, not per person.
               </p>
@@ -132,16 +134,17 @@ export default async function HomePage() {
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
           <h2 className="font-display max-w-[22ch] text-4xl font-extrabold leading-[1.02] text-slate-900 sm:text-5xl">Everything a contractor keeps in their head, written down</h2>
           <div className="mt-12 grid gap-4 md:grid-cols-6">
-            {[lead, second].map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-2xl bg-forest-900 p-7 text-white md:col-span-3 md:p-9">
-                <Icon className="h-7 w-7 text-hivis" aria-hidden />
-                <h3 className="font-display mt-6 text-2xl font-bold">{title}</h3>
-                <p className="mt-2 max-w-[48ch] leading-relaxed text-white/70">{body}</p>
+            {[lead, second].map(({ icon: Icon, title, body }, i) => (
+              <div key={title} className={`relative overflow-hidden rounded-2xl p-7 text-white md:col-span-3 md:p-9 ${i ? "bg-ink" : "bg-forest-900"}`}>
+                <div className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-2xl ${i ? "bg-sun/25" : "bg-coral/25"}`} aria-hidden />
+                <Icon className={`relative h-7 w-7 ${i ? "text-sun" : "text-coral"}`} aria-hidden />
+                <h3 className="font-display relative mt-6 text-2xl font-bold">{title}</h3>
+                <p className="relative mt-2 max-w-[48ch] leading-relaxed text-white/70">{body}</p>
               </div>
             ))}
-            {rest.map(({ icon: Icon, title, body }) => (
+            {rest.map(({ icon: Icon, title, body }, i) => (
               <div key={title} className="rounded-2xl border border-slate-200 p-6 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-brand-600 md:col-span-2">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mint"><Icon className="h-5 w-5 text-brand-600" aria-hidden /></span>
+                <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${["bg-azure/15 text-azure", "bg-hivis/15 text-brand-600", "bg-sun/20 text-amber-600", "bg-lilac/15 text-lilac"][i % 4]}`}><Icon className="h-5 w-5" aria-hidden /></span>
                 <h3 className="mt-4 text-lg font-semibold text-slate-900">{title}</h3>
                 <p className="mt-1.5 leading-relaxed text-slate-600">{body}</p>
               </div>
@@ -150,13 +153,13 @@ export default async function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Link href="/cis-calculator" className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-forest-800 p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
-            <Contours className="text-white/10" />
+          <Link href="/cis-calculator" className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-ink p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <Contours className="text-azure/20" />
             <span className="relative">
               <span className="font-display block text-2xl font-extrabold sm:text-3xl">Paying a subcontractor this week?</span>
               <span className="mt-2 block max-w-[56ch] leading-relaxed text-white/70">Our free CIS calculator shows what to hold back for HMRC, what to pay them and when the return is due. No sign-up needed.</span>
             </span>
-            <span className="relative inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-hivis px-5 py-3 font-bold text-forest-950 sm:self-center">Open the CIS calculator<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+            <span className="relative inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-sun px-5 py-3 font-bold text-ink sm:self-center">Open the CIS calculator<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
           </Link>
         </section>
 
@@ -170,7 +173,7 @@ export default async function HomePage() {
               ["Invite your team", "Each person gets an email, picks their own password and sees only what you allow."],
             ].map(([t, d], i) => (
               <li key={t} className="relative">
-                <span className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white ring-8 ring-card">{i + 1}</span>
+                <span className={`font-display flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ring-8 ring-card ${["bg-hivis text-forest-950", "bg-sun text-ink", "bg-coral text-white"][i]}`}>{i + 1}</span>
                 <h3 className="mt-5 text-xl font-bold text-slate-900">{t}</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">{d}</p>
               </li>
@@ -191,7 +194,7 @@ export default async function HomePage() {
                 <div key={k} className={`rounded-2xl p-7 ${k === "professional" ? "bg-forest-900 text-white" : "border border-slate-200 bg-card"}`}>
                   <div className="flex items-center justify-between">
                     <h3 className={`font-display text-xl font-bold ${k === "professional" ? "text-white" : "text-slate-900"}`}>{PLANS[k].name}</h3>
-                    {k === "professional" && <span className="rounded-full bg-hivis px-2.5 py-0.5 text-xs font-bold text-forest-950">Most popular</span>}
+                    {k === "professional" && <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-ink">Most popular</span>}
                   </div>
                   <p className={`font-display mt-4 text-4xl font-extrabold tabular-nums ${k === "professional" ? "text-white" : "text-slate-900"}`}>£{money(PLANS[k].monthly)}<span className={`font-sans text-base font-normal ${k === "professional" ? "text-white/60" : "text-slate-500"}`}> a month</span></p>
                   <p className={`text-sm ${k === "professional" ? "text-white/60" : "text-slate-500"}`}>+VAT, or £{money(PLANS[k].yearly)} a year</p>
@@ -212,7 +215,7 @@ export default async function HomePage() {
               <details key={q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold text-slate-900 hover:text-brand-600">
                   {q}
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-xl leading-none text-slate-500 transition-transform group-open:rotate-45 group-open:border-brand-600 group-open:text-brand-600" aria-hidden>+</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-xl leading-none text-slate-500 transition-transform group-open:rotate-45 group-open:border-coral group-open:text-coral" aria-hidden>+</span>
                 </summary>
                 <p className="mt-3 max-w-[65ch] leading-relaxed text-slate-600">{a}</p>
               </details>
@@ -223,6 +226,8 @@ export default async function HomePage() {
         <section className="px-4 pb-16 sm:px-6 sm:pb-24">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-forest-950 px-6 py-12 text-white sm:px-14 sm:py-20">
             <Contours className="text-hivis/20" />
+            <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-coral/20 blur-3xl" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-azure/20 blur-3xl" aria-hidden />
             <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               <div>
                 <h2 className="font-display max-w-[14ch] text-4xl font-extrabold leading-[1.02] sm:text-6xl">Try it on your next job</h2>
