@@ -52,9 +52,9 @@ export default async function SupportTeamPage() {
       <Card title="Levels" subtitle="Rank 0 is the top. Lower numbers outrank higher ones, and people can only manage levels and people ranked below them.">
         <ol className="space-y-3">
           {t.levels.map((l) => (
-            <li key={l.id} className="rounded-xl border border-slate-200 p-4">
+            <li key={l.id} className="rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="grid h-7 min-w-7 place-items-center rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-700">{l.rank}</span>
+                <span className="grid h-7 min-w-7 place-items-center rounded-md bg-slate-100 px-2 text-xs font-semibold text-slate-700">{l.rank}</span>
                 <span className="font-semibold text-slate-900">{l.name}</span>
                 <span className="text-sm text-slate-500">{l.people} {l.people === 1 ? "person" : "people"}</span>
               </div>
@@ -70,7 +70,7 @@ export default async function SupportTeamPage() {
             </li>
           ))}
         </ol>
-        <details className="mt-4 rounded-xl border border-dashed border-slate-300 p-4">
+        <details className="mt-4 rounded-lg border border-dashed border-slate-300 p-4">
           <summary className="cursor-pointer text-sm font-semibold text-brand-600">Create a new level</summary>
           <div className="mt-3"><LevelForm myRank={access.rank} mine={mine} /></div>
         </details>

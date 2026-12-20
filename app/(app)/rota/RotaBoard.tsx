@@ -78,7 +78,7 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5 text-sm">
           <p className="text-slate-500">{selecting ? "Tick every day that should be the same, then press Set where." : "Click a day to change it, or select several to set them all at once."}</p>
           <button type="button" onClick={() => (selecting ? stopSelecting() : setSelecting(true))} aria-pressed={selecting}
-            className={`rounded-full px-3 py-1.5 font-medium ${selecting ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "border border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+            className={`rounded-md px-3 py-1.5 font-medium ${selecting ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "border border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
             {selecting ? "Cancel" : "Select several"}
           </button>
         </div>
@@ -141,18 +141,18 @@ export function RotaBoard({ rows, days, today, jobs, staff }: { rows: RotaRow[];
 
       {staff && (
         <dialog ref={dialog} onClose={() => setEdit(undefined)} aria-label="Change rota day"
-          className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40">
+          className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg bg-card p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40">
           {edit && <Editor key={edit.targets.map((t) => `${t.id}|${t.day}`).join()} edit={edit} jobs={jobs} onDone={done} onCancel={() => dialog.current?.close()} />}
         </dialog>
       )}
       {selecting && picked.size > 0 && (
         <div role="region" aria-label="Selected days" className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-900 py-2 pl-5 pr-2 text-sm text-card shadow-lg md:bottom-8">
           <span className="font-medium">{picked.size} selected</span>
-          <button type="button" onClick={() => open({ targets: [...picked.values()] })} className="rounded-full bg-brand-600 px-4 py-1.5 font-semibold text-white hover:bg-brand-500">Set where…</button>
-          <button type="button" onClick={() => setPicked(new Map())} className="rounded-full px-3 py-1.5 font-medium opacity-80 hover:opacity-100">Clear</button>
+          <button type="button" onClick={() => open({ targets: [...picked.values()] })} className="rounded-md bg-brand-600 px-4 py-1.5 font-semibold text-white hover:bg-brand-500">Set where…</button>
+          <button type="button" onClick={() => setPicked(new Map())} className="rounded-md px-3 py-1.5 font-medium opacity-80 hover:opacity-100">Clear</button>
         </div>
       )}
-      {toast && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-card shadow-lg md:bottom-8">✓ {toast}</p>}
+      {toast && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-card shadow-lg md:bottom-8">{toast}</p>}
     </>
   );
 }
@@ -215,9 +215,9 @@ function Editor({ edit, jobs, onDone, onCancel }: { edit: Edit; jobs: Job[]; onD
         </label>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <button disabled={!choice || pending} aria-busy={pending} className="rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-50">{pending ? "Saving…" : many ? `Save all ${edit.targets.length}` : "Save"}</button>
-          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
-          {(set || many) && <button type="button" disabled={pending} onClick={() => submit(new FormData(), true)} className="ml-auto rounded-full px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">{many ? "Clear all" : "Clear day"}</button>}
+          <button disabled={!choice || pending} aria-busy={pending} className="rounded-md bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-50">{pending ? "Saving…" : many ? `Save all ${edit.targets.length}` : "Save"}</button>
+          <button type="button" onClick={onCancel} className="rounded-md px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+          {(set || many) && <button type="button" disabled={pending} onClick={() => submit(new FormData(), true)} className="ml-auto rounded-md px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">{many ? "Clear all" : "Clear day"}</button>}
         </div>
       </form>
     </div>

@@ -44,7 +44,7 @@ export function usePinMenu(scope: string) {
       <button aria-label="Close" className="absolute inset-0 cursor-default" onClick={() => setOpen(null)} />
       <div
         role="menu"
-        className="absolute w-60 rounded-xl border border-slate-200 bg-card p-1.5 shadow-lg"
+        className="absolute w-60 rounded-lg border border-slate-200 bg-card p-1.5 shadow-lg"
         style={{ left: Math.max(8, Math.min(open.x, window.innerWidth - 248)), top: Math.max(8, Math.min(open.y, window.innerHeight - 64)) }}
       >
         <button

@@ -8,9 +8,9 @@ import { X } from "lucide-react";
 // shortcut: "finished" is remembered per person per firm in this browser; move to the database if people complain it reappears on a new device.
 
 const STEPS = [
-  { href: "/dashboard", title: "Welcome to Worksbridge", body: "This is your dashboard: money in and out, overdue invoices, and anything that needs you today. It fills in as you add things. This quick tour shows you where everything is." },
+  { href: "/dashboard", title: "Welcome to Worksbridge", body: "This is your dashboard: money in and out, overdue invoices, and anything that needs you today. It fills in as you add things. This tour shows you where everything is." },
   { href: "/customers", title: "1. Add your customers", body: "Click Add customer, or use Import to bring them across from a spreadsheet. Each customer's page then shows their jobs and invoices." },
-  { href: "/employees", title: "2. Add your crew and subbies", body: "Add each person with their pay rate and, for subbies, their CIS status and UTR. Open a person to add their CSCS or CPCS cards (you'll be warned before they run out) and to invite them to log in on their phone." },
+  { href: "/employees", title: "2. Add your crew and subcontractors", body: "Add each person with their pay rate and, for subcontractors, their CIS status and UTR. Open a person to add their CSCS or CPCS cards (you'll be warned before they run out) and to invite them to log in on their phone." },
   { href: "/jobs", title: "3. Create a job", body: "Click Add job, pick the customer and dates. On the job you can put people, vans and hired plant on it, log costs, add documents like RAMS, and see what it's made." },
   { href: "/calendar", title: "4. See who's where", body: "Every job, hired machine and approved holiday on one calendar. Switch between month, week and one row per person." },
   { href: "/machinery", title: "5. Plant hire", body: "Log each machine you hire with its rate and due-back date. It costs the job every day it's out, and reminds you before it's due back." },
@@ -54,7 +54,7 @@ export function WelcomeTour({ scope, auto, pages }: { scope: string; auto: boole
   if (!s) return null;
 
   return (
-    <aside aria-label="Getting started tour" className="fixed bottom-24 right-4 z-40 w-[min(92vw,24rem)] rounded-2xl border border-slate-200 bg-card p-5 shadow-xl lg:bottom-20">
+    <aside aria-label="Getting started tour" className="fixed bottom-24 right-4 z-40 w-[min(92vw,24rem)] rounded-lg border border-slate-200 bg-card p-5 shadow-xl lg:bottom-20">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs font-semibold text-brand-600">Getting started: {step! + 1} of {steps.length}</p>
         <button onClick={close} aria-label="Close the tour" className="-m-1 rounded-full p-1 text-slate-500 hover:bg-slate-100"><X className="h-4 w-4" /></button>
@@ -63,10 +63,10 @@ export function WelcomeTour({ scope, auto, pages }: { scope: string; auto: boole
       <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.body}</p>
       {path !== s.href && <button onClick={() => router.push(s.href)} className="mt-2 text-sm font-semibold text-brand-600 underline">Show me this page</button>}
       <div className="mt-4 flex items-center justify-between gap-2">
-        <button onClick={() => go(step! - 1)} disabled={step === 0} className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:invisible">Back</button>
+        <button onClick={() => go(step! - 1)} disabled={step === 0} className="rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:invisible">Back</button>
         <div className="flex items-center gap-2">
-          {step! + 1 < steps.length && <button onClick={close} className="rounded-full px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100">Skip tour</button>}
-          <button onClick={() => go(step! + 1)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">{step! + 1 < steps.length ? "Next" : "Finish"}</button>
+          {step! + 1 < steps.length && <button onClick={close} className="rounded-md px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100">Skip tour</button>}
+          <button onClick={() => go(step! + 1)} className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">{step! + 1 < steps.length ? "Next" : "Finish"}</button>
         </div>
       </div>
     </aside>

@@ -16,7 +16,7 @@ export async function EmployeeHome({ name }: { name: string }) {
   ]);
   const jobs = (jobsQ.data ?? []) as { id: string; name: string; site_address: string | null; start_date: string | null; due_date: string | null; status: string }[];
   const owed = ((expQ.data ?? []) as { amount: string }[]).reduce((s, e) => s + Number(e.amount), 0);
-  const btn = "inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50";
+  const btn = "inline-flex items-center gap-2 rounded-md border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50";
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">

@@ -21,8 +21,8 @@ export function TrialNudge({ daysLeft, initiallyHidden }: { daysLeft: number; in
       <h2 id="trial-nudge-title" className="mt-3 text-lg font-bold text-slate-900">{daysLeft} day{daysLeft === 1 ? "" : "s"} left of your free trial</h2>
       <p className="mt-1 text-sm text-slate-600">Happy with Worksbridge? Pick a plan now so nothing stops when the trial ends. No contract, cancel any time. There&apos;s no need to decide today.</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href="/billing" className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose a plan</Link>
-        <button onClick={later} className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Maybe later</button>
+        <Link href="/billing" className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose a plan</Link>
+        <button onClick={later} className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Maybe later</button>
       </div>
     </div>
   );

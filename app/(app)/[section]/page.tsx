@@ -9,6 +9,8 @@ import { display } from "@/components/records/display";
 import { MyExpenses } from "../expenses-mine/MyExpenses";
 import { PayBackPanel } from "../expenses-mine/PayBackPanel";
 import { UploadCertificateButton } from "./[id]/PlantUpload";
+import { AddForm, SCAN } from "./new/AddForm";
+import { ScanUpload } from "@/components/ScanUpload";
 import { certificateMailto } from "./[id]/plantActions";
 import { CertificateButton, type Cert } from "@/components/CertificateViewer";
 import { formatDate } from "@/lib/dates";
@@ -77,19 +79,24 @@ export default async function SectionPage({
         {canEdit && (
           <div className="flex flex-wrap gap-2">
             {section === "machinery" && (
-              <Link href="/hire-returns" className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
+              <Link href="/hire-returns" className="inline-flex items-center gap-2 rounded-md border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
                 <Undo2 className="h-4 w-4" aria-hidden /> Return plant
               </Link>
             )}
             {section === "plant" && !showArchived && (
               <UploadCertificateButton kind="inspection" machines={rows.map((m) => ({ id: String(m.id), name: String(m.name) }))} />
             )}
+            {SCAN[section] && !showArchived && (
+              <ScanUpload label={SCAN[section] === "receipt" ? "Scan receipt" : SCAN[section] === "hire" ? "Scan hire agreement" : "Scan certificate"} title={`New ${r.singular} from a document`}>
+                <AddForm section={section} r={r} />
+              </ScanUpload>
+            )}
             {IMPORTABLE.includes(section as never) && (
-              <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={`/import?section=${section}`} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-card px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 <Upload className="h-4 w-4" aria-hidden /> Import
               </Link>
             )}
-            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
+            <Link href={`/${section}/new`} className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
               <Plus className="h-4 w-4" aria-hidden /> Add {r.singular}
             </Link>
           </div>
@@ -115,7 +122,7 @@ export default async function SectionPage({
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Couldn&apos;t load {r.title.toLowerCase()}. Please refresh the page.</p>}
 
       {rows.length === 0 && !error ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-card p-10 text-center">
+        <div className="rounded-lg border border-dashed border-slate-300 bg-card p-10 text-center">
           <p className="font-medium text-slate-900">{term ? "Nothing matches your search." : `No ${r.title.toLowerCase()} yet.`}</p>
           {canEdit && !term && (
             <Link href={`/${section}/new`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
@@ -132,8 +139,8 @@ export default async function SectionPage({
         <div className="space-y-6">
           {groups.map(([heading, group]) => (
             <section key={heading ?? "all"} aria-label={heading ?? undefined}>
-              {heading && <h2 className={`mb-2 flex items-center gap-2 text-sm font-semibold ${heading.startsWith("Do not use") ? "text-red-700" : "text-slate-900"}`}>{heading} <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{group.length}</span></h2>}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-card">
+              {heading && <h2 className={`mb-2 flex items-center gap-2 text-sm font-semibold ${heading.startsWith("Do not use") ? "text-red-700" : "text-slate-900"}`}>{heading} <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{group.length}</span></h2>}
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-card">
           {/* Phones: stacked cards */}
           <ul className="divide-y divide-slate-100 md:hidden">
             {group.map((row) => (
@@ -191,13 +198,13 @@ function ComingSoon({ section }: { section: string }) {
   if (!phase) notFound();
   const label = NAV.find((n) => n.href === `/${section}`)?.label ?? section;
   return (
-    <div className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-card p-8 text-center shadow-sm">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-brand-600">
+    <div className="mx-auto mt-10 max-w-lg rounded-lg border border-slate-200 bg-card p-8 text-center shadow-sm">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-brand-600">
         <Hammer className="h-6 w-6" aria-hidden />
       </span>
       <h1 className="mt-4 text-xl font-semibold text-slate-900">{label}</h1>
       <p className="mt-2 text-sm text-slate-500">This section is being built and arrives in {phase} of the Worksbridge roadmap.</p>
-      <Link href="/dashboard" className="mt-6 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
+      <Link href="/dashboard" className="mt-6 inline-block rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
         Back to dashboard
       </Link>
     </div>

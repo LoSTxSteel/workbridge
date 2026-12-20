@@ -16,7 +16,7 @@ import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
-const smallButton = "inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
+const smallButton = "inline-flex items-center gap-1 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500";
 const field = "rounded-lg border border-slate-300 bg-card px-3 py-2 text-base text-slate-900 sm:text-sm";
 
 
@@ -99,7 +99,7 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
         </p>
       )}
       {money_ && (<>
-        <section aria-label="Job money summary" className="rounded-2xl border border-slate-200 bg-card p-5 lg:col-span-3">
+        <section aria-label="Job money summary" className="rounded-lg border border-slate-200 bg-card p-5 lg:col-span-3">
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Figure label="Agreed value" value={formatMoney(value)} sub={value ? undefined : "Add it on the Details tab"} />
             <Figure label="Costs so far" value={formatMoney(costs)} sub={value ? `${pct(costs)} of the value` : undefined} />
@@ -504,11 +504,11 @@ const optionsOf = (section: SectionKey, name: string) => (RESOURCES[section] as 
 /** Everything you add to a job, from the job page. Each form saves into its own section. */
 function JobAddPanel({ jobId, customerId, role, locked, employees }: { jobId: string; customerId: string; role: Role; locked: boolean; employees: { id: string; full_name: string }[] }) {
   const add = (section: string) => addToJob.bind(null, jobId, section);
-  const item = "group rounded-xl border border-slate-200 px-3 py-2.5 open:border-brand-500 open:bg-mint/40";
+  const item = "group rounded-lg border border-slate-200 px-3 py-2.5 open:border-brand-500 open:bg-mint/40";
   const summary = "flex cursor-pointer list-none items-center gap-3 text-sm font-semibold text-slate-900 [&::-webkit-details-marker]:hidden";
   const icon = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full";
   return (
-    <Card title="Add to this job" subtitle="Tap one, fill it in, save. It goes in the right place and links to this job.">
+    <Card title="Add to this job" subtitle="Choose an item, complete it and save. It is filed in the right place and linked to this job.">
       <div className="space-y-2">
         {isAdmin(role) && !locked && (
           <details name="job-add" className={item}>

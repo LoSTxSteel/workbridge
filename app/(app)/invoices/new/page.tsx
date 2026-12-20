@@ -26,9 +26,9 @@ export default async function NewDocumentPage({ searchParams }: { searchParams: 
         <p className="text-sm text-slate-500">It&apos;s saved as a draft. The number is given automatically.</p>
       </div>
       {customers.length === 0 ? (
-        <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Add a customer first. <Link href="/customers/new" className="font-medium underline">Add customer</Link></p>
+        <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">Add a customer first. <Link href="/customers/new" className="font-medium underline">Add customer</Link></p>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
+        <div className="rounded-lg border border-slate-200 bg-card p-5 shadow-sm sm:p-6">
           <DocumentForm
             action={createDocument.bind(null, kind)}
             kind={kind}

@@ -13,7 +13,7 @@ export function ReturnsForm({ hires, today }: { hires: Hire[]; today: string }) 
     <form action={action} className="space-y-5">
       <fieldset>
         <legend className="text-sm font-semibold text-slate-900">1. Tick the machines going back</legend>
-        <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-card">
+        <ul className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-card">
           {hires.map((h) => (
             <li key={h.id}>
               <label className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-slate-50 has-[:checked]:bg-mint">
@@ -46,7 +46,7 @@ export function ReturnsForm({ hires, today }: { hires: Hire[]; today: string }) 
         3. Date
         <input type="date" name="date" required defaultValue={today} className={`${field} mt-1 block w-full sm:w-56`} />
       </label>
-      <SubmitButton className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save returns</SubmitButton>
+      <SubmitButton className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save returns</SubmitButton>
       {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
       {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
     </form>

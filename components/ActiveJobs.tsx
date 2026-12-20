@@ -35,7 +35,7 @@ export function ActiveJobs({ jobs }: { jobs: Job[] }) {
       <ul className="space-y-3 md:hidden">
         {jobs.map((j) => (
           <li key={j.id}>
-            <Link href={`/jobs/${j.id}`} className="block rounded-xl border border-slate-200 p-4 hover:bg-slate-50">
+            <Link href={`/jobs/${j.id}`} className="block rounded-lg border border-slate-200 p-4 hover:bg-slate-50">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium text-slate-900">{j.name}</p>

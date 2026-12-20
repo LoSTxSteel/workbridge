@@ -168,10 +168,10 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
     if (camera) el.setAttribute("capture", "environment"); else el.removeAttribute("capture");
     el.click();
   };
-  const btn = "inline-flex items-center gap-1.5 rounded-full border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60";
+  const btn = "inline-flex items-center gap-1.5 rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60";
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
       <p className="text-sm font-medium text-slate-800">{WHAT[kind].title} to fill this in and save it</p>
       <p className="mt-0.5 text-xs text-amber-800">Still being worked on, so it may misread some documents. Check the saved record afterwards.</p>
       <input ref={input} type="file" accept="image/*,application/pdf" className="sr-only" aria-label={`${WHAT[kind].thing} to scan`} tabIndex={-1}

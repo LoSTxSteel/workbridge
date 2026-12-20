@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 
 // The chart library is big; load it after the rest of the dashboard so older phones get a usable page sooner.
 const FinanceOverview = dynamic(() => import("@/components/FinanceOverview").then((m) => m.FinanceOverview), {
-  loading: () => <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-card" aria-label="Loading finances" />,
+  loading: () => <div className="h-96 animate-pulse rounded-lg border border-slate-200 bg-card" aria-label="Loading finances" />,
 });
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
       {role && me?.member?.business && <Shortcuts role={role} scope={`${me.userId}:${me.member.business.id}`} />}
 
       {brandNew && (
-        <section className="rounded-xl border border-slate-200 border-l-4 border-l-hivis bg-card p-5">
+        <section className="rounded-lg border border-slate-200 border-l-4 border-l-hivis bg-card p-5">
           <h2 className="font-semibold text-slate-900">Welcome to Worksbridge</h2>
           <p className="mt-1 text-sm text-slate-600">Add a few records and this dashboard fills itself in. A good order to start:</p>
           <ol className="mt-3 flex flex-wrap gap-2 text-sm">

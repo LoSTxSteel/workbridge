@@ -10,7 +10,7 @@ type Opt = { value: string; label: string; customer?: string | null };
 type Row = { description: string; quantity: string; unit_price: string; vat_rate: number; is_labour?: boolean };
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 sm:text-sm";
 const blank: Row = { description: "", quantity: "1", unit_price: "", vat_rate: 20, is_labour: false };
-const section = "rounded-xl border border-slate-200 bg-card p-4 sm:p-5";
+const section = "rounded-lg border border-slate-200 bg-card p-4 sm:p-5";
 const heading = "text-sm font-semibold text-slate-900";
 
 export function DocumentForm({
@@ -171,7 +171,7 @@ export function DocumentForm({
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={pending} className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : submitLabel}</button>
+        <button disabled={pending} className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : submitLabel}</button>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-emerald-600">{state.ok}</p>}
       </div>
@@ -188,7 +188,7 @@ export function PaymentForm({ action, balance }: { action: (s: DocState, fd: For
       <label className="block text-sm font-medium text-slate-700">Amount (£)<input name="amount" defaultValue={balance.toFixed(2)} inputMode="decimal" className={field} /></label>
       <label className="block text-sm font-medium text-slate-700">Received on<input name="paid_on" type="date" defaultValue={iso} className={field} /></label>
       <label className="block text-sm font-medium text-slate-700">Method<select name="method" className={field}><option>Bank transfer</option><option>Card</option><option>Cash</option><option>Cheque</option><option>Other</option></select></label>
-      <button disabled={pending} className="rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60">{pending ? "Saving…" : "Record payment"}</button>
+      <button disabled={pending} className="rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60">{pending ? "Saving…" : "Record payment"}</button>
       {state?.error && <p role="alert" className="text-sm text-red-600 sm:col-span-4">{state.error}</p>}
       {state?.ok && <p role="status" className="text-sm text-emerald-600 sm:col-span-4">{state.ok}</p>}
     </form>

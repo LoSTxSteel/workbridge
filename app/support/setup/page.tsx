@@ -21,12 +21,12 @@ export default async function SupportSetupPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-card p-8 shadow-sm">
+      <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-card p-8 shadow-sm">
         <Logo />
         <h1 className="mt-6 flex items-center gap-2 text-xl font-semibold text-slate-900"><ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden /> Welcome to Worksbridge support</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Support can see every customer&apos;s account, so it needs 2-step verification. Turn it on below, then you&apos;re in.</p>
         <TwoFactor factorId={factorId} />
-        {factorId && <Link href="/support" className="mt-6 inline-block rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Go to support</Link>}
+        {factorId && <Link href="/support" className="mt-6 inline-block rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Go to support</Link>}
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
   const chart = buckets(transactions, range);
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-card">
+    <section className="rounded-lg border border-slate-200 bg-card">
       <div className="flex flex-col gap-3 px-5 pt-5 2xl:flex-row 2xl:items-start 2xl:justify-between">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Financial overview</h2>
@@ -45,7 +45,7 @@ export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
               key={p.id}
               onClick={() => setPeriod(p.id)}
               aria-pressed={period === p.id}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+              className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold ${
                 period === p.id ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -98,7 +98,7 @@ export function FinanceOverview({ rows }: { rows: MoneyRow[] }) {
         />
       </div>
 
-      <div className="mx-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+      <div className="mx-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
         <span className="text-slate-600">
           Income recorded: <strong className="text-slate-900">{formatMoney(s.invoiced)}</strong>
         </span>
@@ -156,7 +156,7 @@ function Kpi({
 }) {
   const colour = tone === "green" ? "text-emerald-600" : tone === "red" ? "text-red-600" : "text-slate-900";
   return (
-    <div className="rounded-xl border border-slate-200 px-4 py-3" title={hint}>
+    <div className="rounded-lg border border-slate-200 px-4 py-3" title={hint}>
       <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
         {icon === "in" && <ArrowDownRight className="h-3.5 w-3.5 text-emerald-600" aria-hidden />}
         {icon === "out" && <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" aria-hidden />}

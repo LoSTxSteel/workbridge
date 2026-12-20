@@ -49,7 +49,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
                       href={href}
                       {...handlers(href, label)}
                       aria-current={active ? "page" : undefined}
-                      className={`no-callout flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-semibold ${
+                      className={`no-callout flex items-center gap-3 rounded-md px-3.5 py-2 text-sm font-semibold ${
                         active ? "bg-mint text-brand-600" : "hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
@@ -121,7 +121,7 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
           >
             <Bell className="h-5 w-5" />
             {alertCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-md bg-red-600 px-1 text-[11px] font-semibold text-white">
                 {alertCount}
               </span>
             )}
@@ -131,10 +131,10 @@ export function AppShell({ alertCount, user, children }: { alertCount: number; u
 
       <main className="mx-auto max-w-[1400px] p-4 pb-28 sm:p-6 sm:pb-28 lg:pb-6">
         {user.demo && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0f172a] px-4 py-3 text-sm text-white">
-            <p><strong>You&apos;re looking around a demo firm.</strong> Click anywhere you like. Nothing can be changed or saved.</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#0f172a] px-4 py-3 text-sm text-white">
+            <p><strong>You&apos;re viewing a demo business.</strong> You can explore everything, but changes can&apos;t be saved.</p>
             <DemoMode />
-            <a href="/demo/exit" className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500">Start your free trial</a>
+            <a href="/demo/exit" className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500">Start your free trial</a>
           </div>
         )}
         {children}

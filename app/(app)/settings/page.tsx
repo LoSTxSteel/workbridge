@@ -29,7 +29,7 @@ export default async function SettingsPage() {
       <Card title="Import data" subtitle="Moving from spreadsheets, Sage, Xero or QuickBooks? Bring your records in.">
         <div>
           <p className="text-sm text-slate-600">Customers, employees, jobs, vehicles, plant, renewals and money in/out. Upload an Excel or CSV file, or paste from Excel. You&apos;ll see a preview before anything is saved.</p>
-          <Link href="/import" className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
+          <Link href="/import" className="mt-3 inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
             <Upload className="h-4 w-4" aria-hidden /> Import data
           </Link>
         </div>
@@ -41,7 +41,7 @@ export default async function SettingsPage() {
           </p>
           <form action={setSupportAccess}>
             <input type="hidden" name="days" value={open ? 0 : 7} />
-            <SubmitButton className={open ? "rounded-full border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50" : "rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500"}>
+            <SubmitButton className={open ? "rounded-md border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50" : "rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-500"}>
               {open ? "Switch support access off now" : "Let support in for 7 days"}
             </SubmitButton>
           </form>

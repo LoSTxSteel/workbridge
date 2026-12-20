@@ -23,7 +23,7 @@ export function MyExpenseForm({ categories, paidWith, jobs, today }: { categorie
       </label>
       <label className="text-sm font-medium text-slate-700">Paid with<select name="paid_with" defaultValue="own" required className={field}>{paidWith.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
       <div className="sm:col-span-2">
-        <SubmitButton className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save expense</SubmitButton>
+        <SubmitButton className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Save expense</SubmitButton>
         <p className="mt-2 text-xs text-slate-500">Keep the receipt. If you paid with your own money, your manager is told you need paying back.</p>
         {state?.error && <p role="alert" className="mt-2 text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="mt-2 text-sm text-emerald-700">{state.ok}</p>}

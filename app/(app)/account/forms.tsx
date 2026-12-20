@@ -16,7 +16,7 @@ export function PasswordForm() {
       <label className="block text-sm font-medium text-slate-700">Type it again<input name="confirm" type="password" autoComplete="new-password" required className={field} /></label>
       <p className="text-xs text-slate-500 sm:col-span-2">{PASSWORD_HINT}</p>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button disabled={pending} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : "Change password"}</button>
+        <button disabled={pending} className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">{pending ? "Saving…" : "Change password"}</button>
         <Msg s={state} />
       </div>
     </form>

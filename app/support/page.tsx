@@ -73,14 +73,14 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       <SupportHeader access={access} tab="firms" />
       <p className="mb-4 text-sm text-slate-500">{rows.length} businesses · {pending} waiting for review</p>
       {quietRows.length > 0 && show !== "quiet" && (
-        <a href="/support?show=quiet&sort=quietest" className="mb-4 block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
+        <a href="/support?show=quiet&sort=quietest" className="mb-4 block rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100">
           <strong>{quietRows.length} active {quietRows.length === 1 ? "business hasn't" : "businesses haven't"} been seen for 14 days or more.</strong> Worth a friendly email. Show them
         </a>
       )}
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Filter businesses">
         {FILTERS.map(([key, label, f]) => (
           <a key={key} href={`/support?show=${key}`} aria-current={show === key ? "page" : undefined}
-             className={`rounded-full px-3 py-1.5 font-medium ${show === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+             className={`rounded-md px-3 py-1.5 font-medium ${show === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
             {label} ({count(f)})
           </a>
         ))}
@@ -91,11 +91,11 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         <select id="sort" name="sort" defaultValue={sort} className="rounded-lg border border-slate-300 bg-card px-2 py-1.5">
           {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
         </select>
-        <button className="rounded-full border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Apply</button>
+        <button className="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Apply</button>
       </form>
       <ul className="space-y-3">
         {shown.map((r) => (
-          <li key={r.id} className="rounded-xl border border-slate-200 bg-card p-4 shadow-sm">
+          <li key={r.id} className="rounded-lg border border-slate-200 bg-card p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -121,12 +121,12 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             {access.billing && <form action={reviewBusiness} className="flex gap-2">
               <input type="hidden" name="id" value={r.id} />
               {r.status !== "active" && (
-                <button name="status" value="active" className="rounded-full bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
+                <button name="status" value="active" className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500">
                   Approve
                 </button>
               )}
               {r.status === "pending" && (
-                <button name="status" value="rejected" className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <button name="status" value="rejected" className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                   Reject
                 </button>
               )}
@@ -139,7 +139,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             {access.billing && <form action={setComplimentary}>
               <input type="hidden" name="id" value={r.id} />
               <input type="hidden" name="comped" value={r.billing_status === "comped" ? "0" : "1"} />
-              <button className="rounded-full border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              <button className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
                 {r.billing_status === "comped" ? "Remove free access" : "Give free access"}
               </button>
             </form>}
@@ -153,8 +153,8 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           </details>}
           </li>
         ))}
-        {shown.length === 0 && rows.length > 0 && <li className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
-        {rows.length === 0 && <li className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
+        {shown.length === 0 && rows.length > 0 && <li className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses in this list.</li>}
+        {rows.length === 0 && <li className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No businesses have signed up yet.</li>}
       </ul>
     </div>
   );

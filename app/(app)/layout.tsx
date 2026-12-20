@@ -61,7 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={{ name: me.member!.full_name || me.email, role: me.member!.role, businessName: business.name, pro: billing.hasDocuments, demo: business.is_demo, pinScope: `${me.userId}:${business.id}`, newFirm: Boolean(business.setup_completed_at && Date.now() - Date.parse(business.setup_completed_at) < 14 * 86_400_000) }}
     >
       {billing.inTrial && billing.trialLeft <= 7 && (role === "owner" || role === "admin") && (
-        <p className="mb-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-slate-700">
+        <p className="mb-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-slate-700">
           {billing.trialLeft} day{billing.trialLeft === 1 ? "" : "s"} left in your free trial.{" "}
           <Link href="/billing" className="font-semibold text-brand-600 hover:text-brand-500">Choose a plan</Link>
         </p>
@@ -71,7 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <TrialNudge daysLeft={billing.trialLeft} initiallyHidden={(await cookies()).has("wb_trial_nudge")} />
       )}
       {billing.pastDue && (role === "owner" || role === "admin") && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Your last payment failed. <Link href="/billing" className="font-semibold underline">Update payment details</Link> to keep access.
         </p>
       )}
@@ -83,11 +83,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="max-w-md rounded-xl border border-slate-200 bg-card p-8 text-center shadow-sm">
+      <div className="max-w-md rounded-lg border border-slate-200 bg-card p-8 text-center shadow-sm">
         <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">{children}</p>
         <form action={signOut} className="mt-6">
-          <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</SubmitButton>
+          <SubmitButton className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">Log out</SubmitButton>
         </form>
       </div>
     </div>

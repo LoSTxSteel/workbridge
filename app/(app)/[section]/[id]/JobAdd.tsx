@@ -12,7 +12,7 @@ export function JobAddForm({ action, submitLabel, children }: { action: (s: Logi
     <form action={formAction} className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-1">
       {children}
       <div className="sm:col-span-2 lg:col-span-1">
-        <SubmitButton className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 sm:w-auto lg:w-full">{submitLabel}</SubmitButton>
+        <SubmitButton className="inline-flex w-full items-center justify-center gap-1 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 sm:w-auto lg:w-full">{submitLabel}</SubmitButton>
         {state?.error && <p role="alert" className="mt-2 text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="mt-2 text-sm text-emerald-700">{state.ok}</p>}
       </div>
@@ -26,10 +26,10 @@ export function UploadDocument({ jobId }: { jobId: string }) {
     <form action={action} className="space-y-3">
       <label className="block text-sm font-medium text-slate-700">
         Add a document
-        <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.xls,.xlsx,.txt" className="mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600" />
+        <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.xls,.xlsx,.txt" className="mt-1 block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-600" />
         <span className="mt-1 block text-xs font-normal text-slate-500">PDF, photo, Word or Excel, up to 4 MB.</span>
       </label>
-      <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Upload</SubmitButton>
+      <SubmitButton className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Upload</SubmitButton>
       {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
       {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
     </form>
@@ -60,7 +60,7 @@ export function TakePhoto({ jobId }: { jobId: string }) {
   return (
     <div>
       <input ref={pick} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo" onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
-      <button type="button" disabled={working || pending} onClick={() => pick.current?.click()} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">
+      <button type="button" disabled={working || pending} onClick={() => pick.current?.click()} className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">
         <Camera className="h-4 w-4" aria-hidden />{working || pending ? "Uploading…" : "Take a photo"}
       </button>
       {state?.error && <p role="alert" className="mt-2 text-sm text-red-600">{state.error}</p>}

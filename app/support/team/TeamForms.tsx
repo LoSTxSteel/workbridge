@@ -36,7 +36,7 @@ export function LevelForm({ level, myRank, mine }: { level?: Level; myRank: numb
             </label>
           ))}
         </fieldset>
-        <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">{level ? "Save level" : "Create level"}</SubmitButton>
+        <SubmitButton className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">{level ? "Save level" : "Create level"}</SubmitButton>
         <Result s={state} />
       </form>
       {level && level.people === 0 && (
@@ -62,7 +62,7 @@ export function AddPersonForm({ levels }: { levels: Level[] }) {
         </select>
       </label>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
-        <SubmitButton className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Send invite</SubmitButton>
+        <SubmitButton className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Send invite</SubmitButton>
         <span className="text-xs text-slate-500">They choose a password, then must turn on 2-step verification before they can see anything.</span>
       </div>
       <div className="sm:col-span-3"><Result s={state} /></div>
@@ -80,9 +80,9 @@ export function PersonControls({ userId, levelId, levels }: { userId: string; le
           <select name="level" defaultValue={levelId} aria-label="Level" className="rounded-lg border border-slate-300 bg-card px-2 py-1.5 text-sm">
             {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
-          <SubmitButton className="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Change</SubmitButton>
+          <SubmitButton className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Change</SubmitButton>
         </form>
-        <form action={remove}><SubmitButton className="rounded-full px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Remove from team</SubmitButton></form>
+        <form action={remove}><SubmitButton className="rounded-md px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Remove from team</SubmitButton></form>
       </div>
       <Result s={moved} /><Result s={gone} />
     </div>

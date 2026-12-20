@@ -13,7 +13,7 @@ export async function SetupScreen({ business, email }: { business: { id: string;
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Welcome to Worksbridge, {business.name}</h1>
-        <p className="mt-1 text-slate-600">One quick step before you start. These details go on your quotes and invoices, so customers know who they&apos;re dealing with. You can change them later in Settings.</p>
+        <p className="mt-1 text-slate-600">Before you start, please add your business details. These details go on your quotes and invoices, so customers know who they&apos;re dealing with. You can change them later in Settings.</p>
       </div>
       <Card title="Your business details">
         <div><SetupForm v={v} /></div>

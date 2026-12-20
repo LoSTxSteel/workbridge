@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <Link href="/forgot-password" className="font-medium text-brand-600 hover:text-brand-500">Forgot password?</Link>
         <Link href="/signup" className="font-medium text-brand-600 hover:text-brand-500">Create an account</Link>
       </div>
-      <div className="mt-6 flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+      <div className="mt-6 flex gap-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
         <HardHat className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden />
         <p>
           <strong className="text-slate-900">Working for a business on Worksbridge?</strong> Log in here with the email your employer used. First time? Open the invite email they sent and click the link to choose your password.

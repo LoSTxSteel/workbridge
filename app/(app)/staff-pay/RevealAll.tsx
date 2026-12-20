@@ -8,7 +8,7 @@ import { revealAllBank, type AllBankState } from "../pay/actions";
 export function RevealAll({ names }: { names: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const [state, action] = useActionState<AllBankState, FormData>(revealAllBank, undefined);
-  const btn = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold";
+  const btn = "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold";
   if (open && state?.rows) {
     const rows = [...state.rows].sort((a, b) => (names[a.employee_id] ?? "").localeCompare(names[b.employee_id] ?? ""));
     return (

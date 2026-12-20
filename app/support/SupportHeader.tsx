@@ -23,7 +23,7 @@ export async function supportAccess(next: string): Promise<Access> {
 export function SupportHeader({ access, tab }: { access: Access; tab: "firms" | "team" }) {
   const link = (href: string, label: string, on: boolean) => (
     <Link href={href} aria-current={on ? "page" : undefined}
-      className={`rounded-full px-4 py-1.5 text-sm font-medium ${on ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
+      className={`rounded-md px-4 py-1.5 text-sm font-medium ${on ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
   );
   return (
     <div className="mb-6 flex flex-wrap items-center gap-4">
@@ -37,7 +37,7 @@ export function SupportHeader({ access, tab }: { access: Access; tab: "firms" | 
         {access.team && link("/support/team", "Team", tab === "team")}
       </nav>
       <form action={signOut}>
-        <SubmitButton className="rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
+        <SubmitButton className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" aria-hidden /> Log out</SubmitButton>
       </form>
     </div>
   );

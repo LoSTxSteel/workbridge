@@ -31,11 +31,11 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </p>
       </div>
 
-      {sp.success && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">Thank you! Your payment is being confirmed — this page updates within a minute.</p>}
-      {sp.error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">Online payment isn&apos;t available just yet. Please contact Worksbridge to subscribe.</p>}
-      {s.pastDue && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Your last payment didn&apos;t go through. Stripe will try again — please update your payment details to avoid losing access.</p>}
+      {sp.success && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">Thank you. Your payment is being confirmed — this page updates within a minute.</p>}
+      {sp.error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Online payment isn&apos;t available just yet. Please contact Worksbridge to subscribe.</p>}
+      {s.pastDue && <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">Your last payment didn&apos;t go through. Stripe will try again — please update your payment details to avoid losing access.</p>}
       <p className="text-sm text-slate-500">Changed your mind? You have 14 days after paying to cancel for a full refund. See our <a href="/refunds" className="font-medium text-brand-600 underline">refund policy</a>.</p>
-      {!ready && !s.comped && <p className="rounded-xl bg-blue-50 p-4 text-sm text-slate-700">Online payment is being set up. Your {TRIAL_DAYS}-day trial gives full access in the meantime.</p>}
+      {!ready && !s.comped && <p className="rounded-lg bg-blue-50 p-4 text-sm text-slate-700">Online payment is being set up. Your {TRIAL_DAYS}-day trial gives full access in the meantime.</p>}
 
       {!s.comped && (
         <>
@@ -65,7 +65,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                       <Badge tone="green">Your plan</Badge>
                     ) : isOwner && ready && !current ? (
                       <form action={startCheckout.bind(null, key, interval)}>
-                        <SubmitButton className="w-full rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose {p.name}</SubmitButton>
+                        <SubmitButton className="w-full rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Choose {p.name}</SubmitButton>
                       </form>
                     ) : !isOwner ? (
                       <p className="text-xs text-slate-500">Only the business owner can change the plan.</p>
@@ -81,7 +81,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       {isOwner && b.stripe_customer_id && ready && (
         <Card title="Manage subscription" subtitle="Change plan, update payment details, download receipts or cancel">
-          <form action={openPortal}><SubmitButton className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Open billing portal</SubmitButton></form>
+          <form action={openPortal}><SubmitButton className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Open billing portal</SubmitButton></form>
         </Card>
       )}
     </div>

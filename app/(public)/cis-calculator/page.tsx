@@ -27,12 +27,12 @@ export default function CisCalculatorPage() {
       <h2>Check a subcontractor first</h2>
       <p>Before you pay someone new, verify them with HMRC to get the right rate. Until you do, the 30% rate may apply. This calculator doesn&apos;t replace that check or your accountant&apos;s advice.</p>
 
-      <div className="mt-6 rounded-xl bg-mint p-5">
-        <p className="font-semibold text-slate-900">Doing this every month for several subbies?</p>
+      <div className="mt-6 rounded-lg bg-mint p-5">
+        <p className="font-semibold text-slate-900">Doing this every month for several subcontractors?</p>
         <p className="mt-1">Worksbridge works out every CIS deduction as you log payments, groups them into the right tax month and gives you a spreadsheet for the return.</p>
         <p className="mt-3 flex flex-wrap gap-3">
-          <Link href="/signup" className="rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</Link>
-          <Link href="/guides/cis" className="rounded-full border-2 border-slate-900 px-5 py-2 font-semibold text-slate-900 no-underline hover:bg-slate-100">How CIS works in Worksbridge</Link>
+          <Link href="/signup" className="rounded-md bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-500">Start your free trial</Link>
+          <Link href="/guides/cis" className="rounded-md border-2 border-slate-900 px-5 py-2 font-semibold text-slate-900 no-underline hover:bg-slate-100">How CIS works in Worksbridge</Link>
         </p>
       </div>
     </>

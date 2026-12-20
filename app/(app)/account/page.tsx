@@ -28,14 +28,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         {logout === "failed" && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">Couldn&apos;t log the team out. Only the owner or an admin can do this.</p>}
         <div className="flex flex-wrap gap-3">
           <form action={logOutEverywhere}>
-            <SubmitButton className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Log me out on all devices</SubmitButton>
+            <SubmitButton className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Log me out on all devices</SubmitButton>
           </form>
           {(role === "owner" || role === "admin") && (
             <details className="text-sm">
-              <summary className="inline-flex cursor-pointer list-none items-center rounded-full border border-red-300 px-4 py-2 font-medium text-red-600 hover:bg-red-50">Log out the whole team</summary>
+              <summary className="inline-flex cursor-pointer list-none items-center rounded-md border border-red-300 px-4 py-2 font-medium text-red-600 hover:bg-red-50">Log out the whole team</summary>
               <form action={logOutTeam} className="mt-2 flex flex-wrap items-center gap-3">
                 <span className="text-slate-600">Everyone, including you, must log in again.</span>
-                <SubmitButton className="rounded-full bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-500">Yes, log everyone out</SubmitButton>
+                <SubmitButton className="rounded-md bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-500">Yes, log everyone out</SubmitButton>
               </form>
             </details>
           )}
@@ -44,7 +44,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </Card>
       {(role === "owner" || role === "admin") && (
         <Card title="Download your data" subtitle="Everything stored for your business, in one Excel file (a sheet for each kind of record)">
-          <a href="/account/export" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <a href="/account/export" className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden /> Download all data
           </a>
           <p className="mt-2 text-xs text-slate-500">For spreadsheets, use the Excel downloads on the Reports page.</p>

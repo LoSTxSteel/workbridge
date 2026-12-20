@@ -20,7 +20,7 @@ export default async function MyPayPage({ searchParams }: { searchParams: Promis
       {emp ? (
         <PayPanel employeeId={emp.id} isStaff={false} year={Number.isInteger(y) && y > 2000 ? y : undefined} basePath="/my-pay" />
       ) : (
-        <p className="rounded-xl border border-slate-200 bg-card p-5 text-sm text-slate-600">Your login isn&apos;t linked to a staff record yet. Ask your employer to add your email on your employee page.</p>
+        <p className="rounded-lg border border-slate-200 bg-card p-5 text-sm text-slate-600">Your login isn&apos;t linked to a staff record yet. Ask your employer to add your email on your employee page.</p>
       )}
     </div>
   );

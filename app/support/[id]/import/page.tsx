@@ -37,20 +37,20 @@ export default async function SupportImportPage({ params, searchParams }: { para
         <p className="mt-1 text-sm text-slate-600">Everything goes into {name}&apos;s account and is logged in their support log. Import customers first, then employees, then jobs, so they link up.</p>
       </div>
       {allowed !== true ? (
-        <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           {name} hasn&apos;t let support in, or it has run out. Ask the owner to go to Settings → Support access and allow it, then refresh this page.
         </p>
       ) : !chosen || !r ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {IMPORTABLE.map((s) => (
-            <Link key={s} href={`/support/${id}/import?section=${s}`} className="rounded-xl border border-slate-200 bg-card p-4 font-semibold text-slate-900 shadow-sm hover:border-brand-500">
+            <Link key={s} href={`/support/${id}/import?section=${s}`} className="rounded-lg border border-slate-200 bg-card p-4 font-semibold text-slate-900 shadow-sm hover:border-brand-500">
               {RESOURCES[s].title}
             </Link>
           ))}
         </div>
       ) : (
         <>
-          <a href={`/import/template/${chosen}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <a href={`/import/template/${chosen}`} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             <Download className="h-4 w-4" aria-hidden /> Download the template
           </a>
           <ImportForm section={chosen} title={r.title} singular={r.singular} supportFor={id} />

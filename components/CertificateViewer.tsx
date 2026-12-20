@@ -34,7 +34,7 @@ export function CertificateViewer({ certs, canEdit, removeAction, mailAction }: 
             </button>
             {canEdit && (
               <span className="flex shrink-0 items-center gap-1">
-              <button onClick={() => email(c)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-mint"><Mail className="h-4 w-4" aria-hidden />Email</button>
+              <button onClick={() => email(c)} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-mint"><Mail className="h-4 w-4" aria-hidden />Email</button>
               <form action={removeAction.bind(null, c.id)}>
                 <SubmitButton aria-label={`Remove ${c.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-600"><X className="h-4 w-4" /></SubmitButton>
               </form>
@@ -55,7 +55,7 @@ export function CertificateButton({ cert, canEmail, mailAction }: { cert: Cert; 
   const [mailError, setMailError] = useState("");
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${cert.overdue ? "border-red-200 text-red-700 hover:bg-red-50" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold ${cert.overdue ? "border-red-200 text-red-700 hover:bg-red-50" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
         <FileText className="h-3.5 w-3.5" aria-hidden />{cert.overdue ? "Certificate expired" : "View certificate"}
       </button>
       {mailError && <span role="alert" className="ml-2 text-xs text-red-600">{mailError}</span>}
@@ -75,7 +75,7 @@ function Viewer({ cert, canEdit, onEmail, onClose }: { cert: Cert; canEdit: bool
     return () => window.removeEventListener("keydown", esc);
   }, [onClose]);
 
-  const btn = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold";
+  const btn = "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold";
   return (
     <div role="dialog" aria-modal="true" aria-label={cert.name} className="fixed inset-0 z-50 flex flex-col bg-black/80 p-2 sm:p-6">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-2 rounded-t-xl bg-card px-4 py-3">

@@ -27,7 +27,7 @@ export function UploadPlantCertificate({ plantId, kitId, machines, kind = "inspe
       <input ref={file} type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.heic,.webp" className="sr-only" tabIndex={-1} aria-label={`Upload ${KIND_LABEL[kind]}`}
         onChange={(e) => { if (e.target.files?.length) e.currentTarget.form?.requestSubmit(); }} />
       <button type="button" disabled={pending} onClick={() => { const f = file.current?.form; if (f && !f.checkValidity()) f.reportValidity(); else file.current?.click(); }}
-        className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">
+        className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60">
         <FileUp className="h-4 w-4" aria-hidden />{pending ? "Uploading…" : "Upload certificate"}
       </button>
       <p className="text-xs text-slate-500">PDF or photo, up to 4 MB.</p>
@@ -42,12 +42,12 @@ export function UploadCertificateButton({ machines, kind }: { machines: { id: st
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
+      <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-md border border-brand-600 bg-card px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-mint">
         <FileUp className="h-4 w-4" aria-hidden /> Upload {KIND_LABEL[kind]}
       </button>
       {open && (
         <div role="dialog" aria-modal="true" aria-label={`Upload ${KIND_LABEL[kind]}`} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-20">
-          <div className="relative w-full max-w-md rounded-xl bg-card p-5 shadow-xl">
+          <div className="relative w-full max-w-md rounded-lg bg-card p-5 shadow-xl">
             <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-3 top-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             <h2 className="mb-4 text-lg font-semibold text-slate-900">Upload {kind === "inspection" ? "an" : "a"} {KIND_LABEL[kind]}</h2>
             {machines.length ? (

@@ -60,39 +60,39 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         {section === "jobs" && (role === "owner" || role === "admin") && (
           <Link
             href={`/finances/new?${new URLSearchParams({ job_id: id, ...(row.customer_id ? { customer_id: String(row.customer_id) } : {}), direction: "in", category: "Customer payment", status: "paid", description: `Payment for ${title}` })}`}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <PoundSterling className="h-4 w-4" aria-hidden />Add payment received
           </Link>
         )}
         {section === "jobs" && r.editRoles.includes(role) && (row.customer_paid_on ? (
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><BadgeCheck className="h-4 w-4" aria-hidden />Customer paid</span>
+          <span className="inline-flex items-center gap-2 rounded-md bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><BadgeCheck className="h-4 w-4" aria-hidden />Customer paid</span>
         ) : (
           <form action={markJobPaid.bind(null, id)}>
-            <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-brand-600 px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-mint">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-md border border-brand-600 px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-mint">
               <BadgeCheck className="h-4 w-4" aria-hidden />Mark customer paid
             </SubmitButton>
           </form>
         ))}
         {section === "jobs" && r.editRoles.includes(role) && (locked ? (
           <>
-            <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><CheckCircle2 className="h-4 w-4" aria-hidden />Completed</span>
+            <span className="inline-flex items-center gap-2 rounded-md bg-mint px-3 py-2 text-sm font-semibold text-brand-600"><CheckCircle2 className="h-4 w-4" aria-hidden />Completed</span>
             {role === "owner" && (
               <form action={reopenJob.bind(null, id)}>
-                <SubmitButton className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 underline hover:text-slate-900">Reopen</SubmitButton>
+                <SubmitButton className="rounded-md px-3 py-2 text-sm font-medium text-slate-600 underline hover:text-slate-900">Reopen</SubmitButton>
               </form>
             )}
           </>
         ) : (
           <form action={completeJob.bind(null, id)}>
-            <SubmitButton className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-500">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-500">
               <CheckCircle2 className="h-4 w-4" aria-hidden />Mark as completed
             </SubmitButton>
           </form>
         ))}
         {r.editRoles.includes(role) && r.archivable && (
           <form action={archiveRecord.bind(null, section, id, row.archived !== true)}>
-            <SubmitButton className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <SubmitButton className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               {row.archived === true ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
               {row.archived === true ? "Restore" : "Archive"}
             </SubmitButton>
@@ -105,7 +105,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         <nav aria-label="Job sections" className="flex gap-1 overflow-x-auto rounded-full bg-slate-100 p-1">
           {JOB_TABS.map(([t, label]) => (
             <Link key={t} href={`/jobs/${id}${t === "details" ? "" : `?tab=${t}`}`} aria-current={t === tab ? "page" : undefined}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${t === tab ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
+              className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium ${t === tab ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
           ))}
         </nav>
       )}

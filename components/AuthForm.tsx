@@ -17,7 +17,7 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, undefined);
 
   if (state?.message) {
-    return <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-600/20">{state.message}</p>;
+    return <p role="status" className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-600/20">{state.message}</p>;
   }
 
   return (
@@ -56,7 +56,7 @@ export function AuthForm({
       )}
       <button
         disabled={pending}
-        className="w-full rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60"
+        className="w-full rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60"
       >
         {pending ? "Please wait…" : submitLabel}
       </button>

@@ -39,7 +39,7 @@ const PAINS = [
 
 const FAQ = [
   ["Do I need a card to try it?", `No. You get ${TRIAL_DAYS} days with everything switched on. Choose a plan when you're ready, or simply stop.`],
-  ["Can my lads see what jobs are worth?", "No. Employees only see the jobs they're on: site, dates and what's involved. Prices, invoices and money are for owners and admins only, and that's enforced by the database, not just hidden on screen."],
+  ["Can my employees see what jobs are worth?", "No. Employees only see the jobs they're on: site, dates and what's involved. Prices, invoices and money are for owners and admins only, and that's enforced by the database, not just hidden on screen."],
   ["We use Sage or Xero for the books. Does this replace it?", "No. Worksbridge runs the jobs, people, plant and paperwork. Your accountant still does the books, and you can download everything as spreadsheets for them, including your monthly CIS figures."],
   ["How do I get my existing customers and staff in?", "Copy them out of Excel and paste them in, or upload an export from Sage, Xero or QuickBooks. You see a preview first, and running the same file twice won't make duplicates."],
   ["Is my data safe?", "Every business's records are kept apart and checked on every request. Logins can use a code from your phone as a second step, and every change is recorded behind the scenes."],
@@ -56,15 +56,15 @@ export default function HomePage() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-sm font-semibold text-brand-600">Built for small firms of 1 to 20 people</p>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-md bg-mint px-3 py-1 text-sm font-semibold text-brand-600">Built for small firms of 1 to 20 people</p>
             <h1 className="max-w-[16ch] text-[2.6rem] font-extrabold leading-[1.04] tracking-tight text-slate-900 sm:text-6xl">Know what every job made. Before the accountant does.</h1>
             <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-slate-600">
               Jobs, plant hire, staff tickets, invoices and CIS in one simple app for small UK groundworks and trade firms. One price for the whole business, not per person.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="rounded-full bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
+              <Link href="/signup" className="rounded-md bg-brand-600 px-6 py-3.5 font-bold text-white hover:bg-brand-500">Start your {TRIAL_DAYS}-day free trial</Link>
               <form action="/demo" method="post" id="demo">
-                <button className="rounded-full border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">Look around a demo</button>
+                <button className="rounded-md border-2 border-slate-900 px-6 py-3 font-bold text-slate-900 hover:bg-slate-100">Look around a demo</button>
               </form>
             </div>
             <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
@@ -123,10 +123,10 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
           <Link href="/cis-calculator" className="flex flex-col gap-4 rounded-3xl border-2 border-brand-600 p-6 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <span>
-              <span className="block text-2xl font-extrabold tracking-tight text-slate-900">Paying a subbie this week?</span>
+              <span className="block text-2xl font-extrabold tracking-tight text-slate-900">Paying a subcontractor this week?</span>
               <span className="mt-1.5 block leading-relaxed text-slate-600">Our free CIS calculator shows what to hold back for HMRC, what to pay them and when the return is due. No sign-up needed.</span>
             </span>
-            <span className="shrink-0 self-start rounded-full bg-brand-600 px-5 py-2.5 font-semibold text-white sm:self-center">Open the CIS calculator</span>
+            <span className="shrink-0 self-start rounded-md bg-brand-600 px-5 py-2.5 font-semibold text-white sm:self-center">Open the CIS calculator</span>
           </Link>
         </section>
 
@@ -160,7 +160,7 @@ export default function HomePage() {
                 <div key={k} className={`rounded-3xl border bg-card p-7 ${k === "professional" ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"}`}>
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold text-slate-900">{PLANS[k].name}</h3>
-                    {k === "professional" && <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-bold text-brand-600">Most popular</span>}
+                    {k === "professional" && <span className="rounded-md bg-mint px-2.5 py-0.5 text-xs font-bold text-brand-600">Most popular</span>}
                   </div>
                   <p className="mt-3 text-4xl font-semibold tabular-nums text-slate-900">£{money(PLANS[k].monthly)}<span className="text-base font-normal text-slate-500"> a month</span></p>
                   <p className="text-sm text-slate-500">+VAT, or £{money(PLANS[k].yearly)} a year</p>
@@ -189,12 +189,12 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
-          <div className="flex flex-col gap-5 rounded-2xl bg-hivis px-5 py-7 sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:px-12 sm:py-12">
+          <div className="flex flex-col gap-5 rounded-lg bg-hivis px-5 py-7 sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:px-12 sm:py-12">
             <div className="sm:flex-1">
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Try it on your next job</h2>
               <p className="mt-2 max-w-[60ch] text-sm text-slate-900 sm:text-base">{TRIAL_DAYS} days free with everything included. Your records are private to your business and protected by two-step login.</p>
             </div>
-            <Link href="/signup" className="self-start whitespace-nowrap rounded-full bg-slate-950 px-6 py-3 font-bold text-white hover:opacity-90 sm:self-auto sm:px-7 sm:py-3.5">Start free trial</Link>
+            <Link href="/signup" className="self-start whitespace-nowrap rounded-md bg-slate-950 px-6 py-3 font-bold text-white hover:opacity-90 sm:self-auto sm:px-7 sm:py-3.5">Start free trial</Link>
           </div>
         </section>
       </main>

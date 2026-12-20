@@ -48,13 +48,13 @@ export default async function SupportFirmPage({ params }: { params: Promise<{ id
         {b.phone && ` · ${b.phone}`}
       </p>
 
-      <div className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${open ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-card text-slate-700"}`}>
+      <div className={`flex items-start gap-3 rounded-lg border p-4 text-sm ${open ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-card text-slate-700"}`}>
         {open ? <Unlock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> : <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />}
         <div className="flex-1">
           {open ? <><strong>They&apos;ve let support in</strong> until {when(b.support_access_until)}. You can import data for them.</>
             : <><strong>Support access is off.</strong> To import data for them, ask the owner to go to Settings → Support access and allow it. You can still see account details and fix logins.</>}
         </div>
-        {open && access.import && <Link href={`/support/${id}/import`} className="shrink-0 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Import data</Link>}
+        {open && access.import && <Link href={`/support/${id}/import`} className="shrink-0 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Import data</Link>}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -21,7 +21,7 @@ export function CisCalculator() {
   const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2.5 text-base text-slate-900 shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30";
 
   return (
-    <div className="not-prose grid gap-6 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-6 md:grid-cols-2">
+    <div className="not-prose grid gap-6 rounded-lg border border-slate-200 bg-slate-50 p-5 sm:p-6 md:grid-cols-2">
       <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
         <label className="block text-sm font-medium text-slate-700">
           Subcontractor&apos;s invoice, before VAT
@@ -50,7 +50,7 @@ export function CisCalculator() {
         </label>
       </form>
 
-      <div aria-live="polite" className="space-y-3 rounded-xl bg-card p-5 shadow-sm ring-1 ring-slate-200">
+      <div aria-live="polite" className="space-y-3 rounded-lg bg-card p-5 shadow-sm ring-1 ring-slate-200">
         <p className="text-sm text-slate-500">Labour (what the deduction is worked out on)</p>
         <p className="text-lg font-semibold text-slate-900">{gbp(labour)}</p>
         <div className="border-t border-slate-200 pt-3">

@@ -26,12 +26,12 @@ export function PriceCompare() {
       </label>
       <input id="team" type="range" min={1} max={30} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-4 w-full accent-[var(--color-brand-600)]" aria-describedby="team-note" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl bg-slate-100 p-5">
+        <div className="rounded-lg bg-slate-100 p-5">
           <p className="text-sm font-medium text-slate-600">Typical per-person job app</p>
           <p className="mt-1 text-3xl font-bold tabular-nums text-slate-500 line-through decoration-2">£{low}–£{high}</p>
           <p className="text-sm text-slate-500">a month, £{PER_USER_LOW}–£{PER_USER_HIGH} for each person</p>
         </div>
-        <div className="rounded-2xl bg-mint p-5 ring-2 ring-brand-600">
+        <div className="rounded-lg bg-mint p-5 ring-2 ring-brand-600">
           <p className="text-sm font-medium text-brand-600">Worksbridge {PLANS[plan].name}</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-slate-900">£{money(ours)}</p>
           <p className="text-sm text-slate-700">a month for the whole business</p>
@@ -39,7 +39,7 @@ export function PriceCompare() {
       </div>
       {saving > 0 && <p className="mt-5 text-lg text-slate-900">That&apos;s at least <strong className="text-brand-600">£{Math.round(saving).toLocaleString("en-GB")} a year</strong> back in your pocket.</p>}
       <p id="team-note" className="mt-2 text-xs text-slate-500">Per-person prices are typical of popular UK job management apps on review sites, December 2026. All prices exclude VAT.</p>
-      <Link href="/signup" className="mt-5 inline-block rounded-full bg-brand-600 px-6 py-3 font-bold text-white hover:bg-brand-500">Try it free for 14 days</Link>
+      <Link href="/signup" className="mt-5 inline-block rounded-md bg-brand-600 px-6 py-3 font-bold text-white hover:bg-brand-500">Try it free for 14 days</Link>
     </div>
   );
 }

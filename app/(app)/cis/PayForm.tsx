@@ -38,14 +38,14 @@ export function PayForm({ subs, jobs, today }: { subs: { id: string; name: strin
       <label className="block text-sm font-medium text-slate-700">Their invoice number (optional)<input name="reference" maxLength={100} className={field} /></label>
 
       {c && (
-        <dl className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-4 text-center text-sm sm:col-span-2">
+        <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-4 text-center text-sm sm:col-span-2">
           <div><dt className="text-slate-500">Labour</dt><dd className="font-semibold text-slate-900">{gbp(c.labour)}</dd></div>
           <div><dt className="text-slate-500">Hold back for HMRC ({sub!.rate}%)</dt><dd className="font-semibold text-amber-700">{gbp(c.deduction)}</dd></div>
           <div><dt className="text-slate-500">Pay the subcontractor</dt><dd className="text-lg font-bold text-emerald-700">{gbp(c.payable)}</dd></div>
         </dl>
       )}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <SubmitButton className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Record payment</SubmitButton>
+        <SubmitButton className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">Record payment</SubmitButton>
         {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
         {state?.ok && <p role="status" className="text-sm text-emerald-600">{state.ok}</p>}
       </div>

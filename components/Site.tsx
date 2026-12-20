@@ -15,18 +15,18 @@ export async function SiteHeader() {
         {/* Narrow phones: logo only, so Demo, Log in and Free trial fit on one line. */}
         <Link href="/" aria-label="Worksbridge home" className="flex shrink-0 items-center gap-2.5"><Logo /><span className="hidden text-xl font-extrabold tracking-tight text-slate-900 min-[440px]:inline">worksbridge</span></Link>
         <nav className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2" aria-label="Website">
-          <Link href="/pricing" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">Prices</Link>
-          <Link href="/guides" className="hidden rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 md:block">Guides</Link>
-          <Link href="/cis-calculator" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-slate-700 hover:bg-slate-100 lg:block">CIS calculator</Link>
+          <Link href="/pricing" className="hidden rounded-md px-3 py-2 text-slate-700 hover:bg-slate-100 sm:block">Prices</Link>
+          <Link href="/guides" className="hidden rounded-md px-3 py-2 text-slate-700 hover:bg-slate-100 md:block">Guides</Link>
+          <Link href="/cis-calculator" className="hidden whitespace-nowrap rounded-md px-3 py-2 text-slate-700 hover:bg-slate-100 lg:block">CIS calculator</Link>
           {loggedIn ? (
-            <Link href="/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Go to dashboard</Link>
+            <Link href="/dashboard" className="rounded-md bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Go to dashboard</Link>
           ) : (
             <>
               <form action="/demo" method="post">
-                <button className="whitespace-nowrap rounded-full px-2.5 py-2 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3">Demo</button>
+                <button className="whitespace-nowrap rounded-md px-2.5 py-2 font-semibold text-slate-700 hover:bg-slate-100 sm:px-3">Demo</button>
               </form>
-              <Link href="/login" className="whitespace-nowrap rounded-full px-2.5 py-2 text-slate-700 hover:bg-slate-100 sm:px-3">Log in</Link>
-              <Link href="/signup" className="whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-white hover:bg-brand-500"><span className="sm:hidden">Free trial</span><span className="hidden sm:inline">Start free trial</span></Link>
+              <Link href="/login" className="whitespace-nowrap rounded-md px-2.5 py-2 text-slate-700 hover:bg-slate-100 sm:px-3">Log in</Link>
+              <Link href="/signup" className="whitespace-nowrap rounded-md bg-brand-600 px-4 py-2 text-white hover:bg-brand-500"><span className="sm:hidden">Free trial</span><span className="hidden sm:inline">Start free trial</span></Link>
             </>
           )}
         </nav>
@@ -55,7 +55,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener noreferrer"
             title="Check our entry on the ICO's public register"
-            className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-card py-2 pl-2 pr-4 shadow-sm hover:border-brand-600"
+            className="inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-card py-2 pl-2 pr-4 shadow-sm hover:border-brand-600"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white">
               <ShieldCheck className="h-5 w-5" aria-hidden />

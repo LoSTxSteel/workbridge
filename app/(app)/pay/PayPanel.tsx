@@ -47,13 +47,13 @@ export async function PayPanel({ employeeId, isStaff, year, basePath }: { employ
 
       <Card title={`Pay, tax year ${range.label}`} subtitle={`${d(range.start)} to ${d(range.end)}`} className="lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <Link href={yearLink(y - 1)} className="rounded-full px-3 py-1.5 font-medium text-brand-600 hover:bg-slate-100">← {taxYearRange(y - 1).label}</Link>
-          {y < taxYearOf(todayIso) && <Link href={yearLink(y + 1)} className="rounded-full px-3 py-1.5 font-medium text-brand-600 hover:bg-slate-100">{taxYearRange(y + 1).label} →</Link>}
-          <a href={`/pay/export?employee=${employeeId}&year=${y}`} className="ml-auto inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden />Excel</a>
+          <Link href={yearLink(y - 1)} className="rounded-md px-3 py-1.5 font-medium text-brand-600 hover:bg-slate-100">← {taxYearRange(y - 1).label}</Link>
+          {y < taxYearOf(todayIso) && <Link href={yearLink(y + 1)} className="rounded-md px-3 py-1.5 font-medium text-brand-600 hover:bg-slate-100">{taxYearRange(y + 1).label} →</Link>}
+          <a href={`/pay/export?employee=${employeeId}&year=${y}`} className="ml-auto inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden />Excel</a>
         </div>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[["Gross pay", t.gross], ["Tax", t.tax], ["National Insurance", t.ni], ["Take-home (net)", t.net]].map(([k, v]) => (
-            <div key={k as string} className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">{k}</dt><dd className="text-lg font-semibold text-slate-900">{formatMoney(v as number)}</dd></div>
+            <div key={k as string} className="rounded-lg bg-slate-50 p-3"><dt className="text-xs text-slate-500">{k}</dt><dd className="text-lg font-semibold text-slate-900">{formatMoney(v as number)}</dd></div>
           ))}
         </dl>
         <div className="mt-4 overflow-x-auto">

@@ -46,14 +46,14 @@ export function SearchBox() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Search" className="flex items-center gap-2 rounded-full p-2 text-slate-600 hover:bg-slate-100 sm:border sm:border-slate-200 sm:px-3 sm:py-1.5">
+      <button onClick={() => setOpen(true)} aria-label="Search" className="flex items-center gap-2 rounded-md p-2 text-slate-600 hover:bg-slate-100 sm:border sm:border-slate-200 sm:px-3 sm:py-1.5">
         <Search className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden />
         <span className="hidden text-sm text-slate-500 sm:inline">Search</span>
         <kbd className="hidden rounded border border-slate-200 px-1.5 text-[11px] text-slate-400 lg:inline">Ctrl K</kbd>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-3 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-card shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl overflow-hidden rounded-lg border border-slate-200 bg-card shadow-2xl">
             <div className="flex items-center gap-2 border-b border-slate-200 px-4">
               <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
               <input

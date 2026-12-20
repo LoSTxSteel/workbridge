@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo />
         <span className="text-xl font-semibold text-slate-900">Worksbridge</span>
       </a>
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-card p-6 shadow-sm sm:p-8">{children}</div>
+      <div className="w-full max-w-md rounded-lg border border-slate-200 bg-card p-6 shadow-sm sm:p-8">{children}</div>
       <p className="mt-6 text-sm text-slate-500">Everything your business needs. All in one place.</p>
       <p className="mt-2 text-xs text-slate-400">
         <a href="/privacy" className="hover:text-slate-600">Privacy</a> · <a href="/terms" className="hover:text-slate-600">Terms</a> · <a href="/refunds" className="hover:text-slate-600">Refunds</a> · {process.env.NEXT_PUBLIC_APP_VERSION}

@@ -6,7 +6,7 @@ import { addPayRecord, removeBank, revealBank, saveBank, type BankState, type Pa
 
 const input = "mt-1 block w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900";
 const label = "block text-sm font-medium text-slate-700";
-const btn = "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold";
+const btn = "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold";
 
 function CodeField() {
   return (
@@ -29,7 +29,7 @@ export function BankBox({ employeeId, summary, canChange }: { employeeId: string
   return (
     <div className="space-y-4 text-sm">
       {summary ? (
-        <dl className="grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-4">
+        <dl className="grid grid-cols-3 gap-3 rounded-lg bg-slate-50 p-4">
           <div><dt className="text-xs text-slate-500">Name on account</dt><dd className="font-medium text-slate-900">{full?.account_name ?? summary.account_name}</dd></div>
           <div><dt className="text-xs text-slate-500">Sort code</dt><dd className="font-mono text-slate-900">{full ? full.sort_code.replace(/(\d\d)(\d\d)(\d\d)/, "$1-$2-$3") : `••-••-${summary.sort_last2}`}</dd></div>
           <div><dt className="text-xs text-slate-500">Account number</dt><dd className="font-mono text-slate-900">{full?.account_number ?? `••••${summary.last4}`}</dd></div>
@@ -46,14 +46,14 @@ export function BankBox({ employeeId, summary, canChange }: { employeeId: string
       </div>
 
       {mode === "show" && !full && (
-        <form action={reveal} className="space-y-3 rounded-xl border border-slate-200 p-4">
+        <form action={reveal} className="space-y-3 rounded-lg border border-slate-200 p-4">
           <CodeField />
           <SubmitButton className={`${btn} bg-brand-600 text-white hover:bg-brand-500`}>Show bank details</SubmitButton>
           {shown?.error && <p role="alert" className="text-red-600">{shown.error}</p>}
         </form>
       )}
       {mode === "edit" && (
-        <form action={save} className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
+        <form action={save} className="grid gap-3 rounded-lg border border-slate-200 p-4 sm:grid-cols-3">
           <label className={`${label} sm:col-span-3`}>Name on the account<input name="account_name" required maxLength={70} autoComplete="off" className={input} /></label>
           <label className={label}>Sort code<input name="sort" required inputMode="numeric" placeholder="12-34-56" autoComplete="off" className={input} /></label>
           <label className={label}>Account number<input name="number" required inputMode="numeric" placeholder="12345678" autoComplete="off" className={input} /></label>
@@ -65,7 +65,7 @@ export function BankBox({ employeeId, summary, canChange }: { employeeId: string
         </form>
       )}
       {mode === "remove" && (
-        <form action={remove} className="space-y-3 rounded-xl border border-red-200 p-4">
+        <form action={remove} className="space-y-3 rounded-lg border border-red-200 p-4">
           <p className="text-slate-700">This deletes the bank details. It can&apos;t be undone.</p>
           <CodeField />
           <SubmitButton className={`${btn} bg-red-600 text-white hover:bg-red-500`}>Remove bank details</SubmitButton>

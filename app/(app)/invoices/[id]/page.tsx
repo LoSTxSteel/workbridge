@@ -77,7 +77,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             <tbody className="divide-y divide-slate-100">
               {lines.map((l, i) => (
                 <tr key={i}>
-                  <td className="py-2 pr-2 text-slate-900">{l.description}{cisRate !== null && l.is_labour && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Labour</span>}</td>
+                  <td className="py-2 pr-2 text-slate-900">{l.description}{cisRate !== null && l.is_labour && <span className="ml-2 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Labour</span>}</td>
                   <td className="py-2 text-right text-slate-600">{l.quantity}</td>
                   <td className="py-2 text-right text-slate-600">{formatPence(l.unit_price)}</td>
                   <td className="hidden py-2 text-right text-slate-600 sm:table-cell">{l.vat_rate}%</td>

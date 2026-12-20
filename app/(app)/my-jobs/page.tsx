@@ -16,7 +16,7 @@ export default async function MyJobsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold text-slate-900">My jobs</h1>
-      {jobs.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">You&apos;re not on any jobs yet. Your manager adds you to a job&apos;s team.</p>}
+      {jobs.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">You&apos;re not on any jobs yet. Your manager adds you to a job&apos;s team.</p>}
       {jobs.map((j) => (
         <Card key={j.id} title={j.name} subtitle={`${STATUS[j.status] ?? j.status}${j.customer_name ? ` · ${j.customer_name}` : ""}`}>
           <dl className="grid gap-2 text-sm sm:grid-cols-3">

@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Worksbridge — Everything your business needs. All in one place.",
@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light d
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const dark = (await cookies()).get("theme")?.value === "dark"; // light unless the user chose dark
   return (
-    <html lang="en-GB" className={`${jakarta.variable} ${dark ? "dark" : ""}`}>
+    <html lang="en-GB" className={`${plex.variable} ${dark ? "dark" : ""}`}>
       <body>
         {children}
       </body>

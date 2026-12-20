@@ -67,8 +67,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const step = view === "month" ? (n: number) => { const d = new Date(`${month}-01T00:00:00`); d.setMonth(d.getMonth() + n); return isoDay(d); } : (n: number) => shift(weeks[0], 7 * n);
   const title = view === "month" ? fmt(anchor, { month: "long", year: "numeric" }) : `${fmt(from, { day: "numeric", month: "short" })} – ${fmt(to, { day: "numeric", month: "short", year: "numeric" })}`;
   const href = (v: View, d: string) => `/calendar?view=${v}&date=${d}`;
-  const pill = "rounded-full px-3 py-1.5 text-sm font-medium";
-  const btn = "inline-flex h-9 items-center justify-center rounded-full border border-slate-300 bg-card px-3 text-sm font-medium text-slate-700 hover:bg-slate-50";
+  const pill = "rounded-md px-3 py-1.5 text-sm font-medium";
+  const btn = "inline-flex h-9 items-center justify-center rounded-md border border-slate-300 bg-card px-3 text-sm font-medium text-slate-700 hover:bg-slate-50";
 
   return (
     <div className="space-y-4">
@@ -102,7 +102,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       {view === "team" ? (
         <TeamGrid days={Array.from({ length: 7 }, (_, i) => shift(from, i))} people={people} jobs={jobs} leave={leave} today={today} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-card">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-card">
           <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
             {DAYS.map((d) => <div key={d} className="px-2 py-2">{d}</div>)}
           </div>
@@ -122,7 +122,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     return (
                       <div key={day} className={`border-r border-slate-100 px-1.5 pb-1 pt-1.5 last:border-r-0 ${outside ? "bg-slate-50/70" : ""} ${view === "week" ? "min-h-64" : "min-h-28"}`}>
                         <div className="flex items-center justify-between gap-1">
-                          <Link href={href("week", day)} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold ${day === today ? "bg-brand-600 text-white" : outside ? "text-slate-400" : "text-slate-700 hover:bg-slate-100"}`}>
+                          <Link href={href("week", day)} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1 text-xs font-semibold ${day === today ? "bg-brand-600 text-white" : outside ? "text-slate-400" : "text-slate-700 hover:bg-slate-100"}`}>
                             {view === "week" ? fmt(day, { day: "numeric", month: "short" }) : Number(day.slice(8))}
                           </Link>
                         </div>
@@ -178,9 +178,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
 function TeamGrid({ days, people, jobs, leave, today }: { days: string[]; people: Person[]; jobs: Job[]; leave: Leave[]; today: string }) {
   const byId = new Map(jobs.map((j) => [j.id, j]));
-  if (people.length === 0) return <p className="rounded-2xl border border-slate-200 bg-card p-6 text-sm text-slate-600">Add employees and put them on jobs to see who&apos;s where.</p>;
+  if (people.length === 0) return <p className="rounded-lg border border-slate-200 bg-card p-6 text-sm text-slate-600">Add employees and put them on jobs to see who&apos;s where.</p>;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-card">
+    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-card">
       <table className="w-full min-w-[720px] table-fixed text-left text-xs">
         <thead className="bg-slate-50 text-slate-500">
           <tr>
