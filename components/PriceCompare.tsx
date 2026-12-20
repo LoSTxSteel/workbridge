@@ -19,10 +19,10 @@ export function PriceCompare() {
   const high = n * PER_USER_HIGH;
   const saving = Math.max(0, (low - ours) * 12);
   return (
-    <div className="rounded-3xl border border-slate-200 bg-card p-6 sm:p-8">
+    <div className="rounded-2xl border border-slate-200 bg-card p-6 sm:p-8">
       <label htmlFor="team" className="flex items-baseline justify-between gap-4 text-lg font-semibold text-slate-900">
         How many people need a login?
-        <output htmlFor="team" className="text-3xl font-extrabold tabular-nums text-brand-600">{n}</output>
+        <output htmlFor="team" className="font-display text-4xl font-extrabold tabular-nums text-brand-600">{n}</output>
       </label>
       <input id="team" type="range" min={1} max={30} value={n} onChange={(e) => setN(Number(e.target.value))} className="mt-4 w-full accent-[var(--color-brand-600)]" aria-describedby="team-note" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -31,7 +31,7 @@ export function PriceCompare() {
           <p className="mt-1 text-3xl font-bold tabular-nums text-slate-500 line-through decoration-2">£{low}–£{high}</p>
           <p className="text-sm text-slate-500">a month, £{PER_USER_LOW}–£{PER_USER_HIGH} for each person</p>
         </div>
-        <div className="rounded-lg bg-mint p-5 ring-2 ring-brand-600">
+        <div className="rounded-lg bg-forest-900 p-5 [&_p]:!text-white">
           <p className="text-sm font-medium text-brand-600">Worksbridge {PLANS[plan].name}</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-slate-900">£{money(ours)}</p>
           <p className="text-sm text-slate-700">a month for the whole business</p>

@@ -15,6 +15,13 @@
   --color-mint: #e7f8ef;    /* soft green behind the active menu item */
   --color-slate-100: #f4f5f4;
   --color-card: #ffffff; /* card and panel backgrounds */
+  /* Website: deep forest for the strong sections, a warm hi-vis amber used sparingly for warnings. */
+  --font-display: var(--font-archivo), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --color-forest-950: #04201a;
+  --color-forest-900: #0a2e22;
+  --color-forest-800: #10402f;
+  --color-forest-700: #1b5a42;
+  --color-paper: #f5f6f2;
 }
 
 body {
@@ -80,3 +87,21 @@ button:active:not(:disabled), a.rounded-full:active { transform: scale(.97); }
 /* Unlayered, so it wins over the button's own display utility. */
 .phone-only { display: none; }
 @media (pointer: coarse) { .phone-only { display: inline-flex; } .desktop-only { display: none; } }
+
+/* ---------- Public website ---------- */
+.font-display { font-family: var(--font-display); font-stretch: 115%; letter-spacing: -0.015em; }
+
+/* Contour lines drift very slowly behind dark sections. */
+@keyframes contour-drift { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(-30px, 12px, 0) rotate(1.5deg); } }
+.contour-drift { transform-origin: 60% 40%; animation: contour-drift 40s ease-in-out infinite alternate; }
+
+/* Hero: the week's flags arrive one by one, once. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.rise > *:nth-child(2) { animation-delay: .5s; } .rise > *:nth-child(3) { animation-delay: .65s; }
+.rise > *:nth-child(4) { animation-delay: .8s; } .rise > *:nth-child(5) { animation-delay: .95s; } .rise > *:nth-child(1) { animation-delay: .35s; }
+
+/* Job hub: the selected link draws itself; the rest stay faint. */
+.hub-line { stroke: var(--color-slate-300); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.hub-line-on { stroke: var(--color-brand-600); stroke-width: 2.5; stroke-dasharray: 8 6; animation: dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -28; } }
