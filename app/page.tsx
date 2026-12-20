@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, FileText, HardHat, Landmark, Tractor, Upload } from "lucide-react";
 import { PriceCompare } from "@/components/PriceCompare";
-import { SiteFooter, SiteHeader, siteDark } from "@/components/Site";
+import { SiteFooter, SiteHeader } from "@/components/Site";
 import { Contours } from "@/components/Contours";
 import { JobHub } from "@/components/JobHub";
 import { money, PLANS, QUOTE_NOTE, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
@@ -51,10 +51,10 @@ const FAQ = [
   ["Is it just me if I get stuck?", "No. Email support@worksbridge.co.uk. If moving your spreadsheets over is a pain, send them to us and we'll help."],
 ];
 
-export default async function HomePage() {
+export default function HomePage() {
   const [lead, second, ...rest] = FEATURES;
   return (
-    <div data-site className={`bg-card ${(await siteDark()) ? "dark" : ""}`}>
+    <div data-site className={`bg-card dark`}>
       <SiteHeader />
       <main>
         {/* Hero: deep forest, survey contours, and the week Worksbridge would flag for you. */}

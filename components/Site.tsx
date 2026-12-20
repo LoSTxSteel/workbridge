@@ -4,13 +4,7 @@ import { Menu, ShieldCheck } from "lucide-react";
 import { LEGAL, legalName } from "@/lib/legal";
 import { Logo } from "./AppShell";
 import { Contours } from "./Contours";
-import { ThemeToggle } from "./ThemeToggle";
-import { cookies } from "next/headers";
 
-/** The website starts dark; light only if the visitor picked it. */
-export async function siteDark() {
-  return (await cookies()).get("theme")?.value !== "light";
-}
 import { createClient } from "@/lib/supabase/server";
 
 const LINKS = [["/pricing", "Prices"], ["/guides", "Guides"], ["/cis-calculator", "CIS calculator"]] as const;
@@ -29,7 +23,6 @@ export async function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 text-sm font-semibold sm:gap-2">
-          <ThemeToggle />
           {loggedIn ? (
             <Link href="/dashboard" className="rounded-md bg-brand-600 px-4 py-2 text-white hover:bg-brand-500">Go to dashboard</Link>
           ) : (
