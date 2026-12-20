@@ -30,19 +30,39 @@ const loadPdf = () => (pdf ??= (new Function("u", "return import(u)") as (u: str
   return m;
 }).catch((e) => { pdf = undefined; throw e; }));
 
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file);
+/** A photo as a picture the reader can use, shrunk so it's quick. Falls back to an <img> for formats
+ *  createImageBitmap can't open (e.g. iPhone HEIC in Safari). Throws "format" if the browser can't open it at all. */
+async function picture(file: File): Promise<HTMLCanvasElement> {
+  let img: ImageBitmap | HTMLImageElement;
+  try {
+    img = await createImageBitmap(file);
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    } catch {
+      throw new Error("format");
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
   const scale = Math.min(1, 1800 / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = Math.round(img.width * scale);
   c.height = Math.round(img.height * scale);
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((r) => c.toBlob((b) => r(b ?? file), "image/jpeg", 0.9));
+  return c;
+}
+
+/** Loads a reader, naming the failure so the message can say what to do. */
+async function need<T>(load: () => Promise<T>): Promise<T> {
+  try { return await load(); } catch { throw new Error("load"); }
 }
 
 /** A PDF's own text if it has any (most are made on a computer), else page 1 read as a picture. */
 async function pdfText(file: File): Promise<string> {
-  const doc = await (await loadPdf()).getDocument({ data: await file.arrayBuffer() }).promise;
+  let doc;
+  try { doc = await (await need(loadPdf)).getDocument({ data: await file.arrayBuffer() }).promise; } catch (e) { throw e instanceof Error && e.message === "load" ? e : new Error("pdf"); }
   let text = "";
   for (let n = 1; n <= Math.min(doc.numPages, 3); n++) {
     const content = await (await doc.getPage(n)).getTextContent();
@@ -55,7 +75,7 @@ async function pdfText(file: File): Promise<string> {
   c.width = viewport.width;
   c.height = viewport.height;
   await page.render({ canvasContext: c.getContext("2d")!, viewport }).promise;
-  return (await (await loadTesseract()).recognize(c, "eng")).data.text;
+  return (await (await need(loadTesseract)).recognize(c, "eng")).data.text;
 }
 
 export type ScanKind = "receipt" | "hire" | "kit";
@@ -87,7 +107,7 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
     setMsg({ text: `Reading the ${WHAT[kind].thing}… this can take 10 to 20 seconds the first time.` });
     try {
       const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-      const text = isPdf ? await pdfText(file) : (await (await loadTesseract()).recognize(await shrink(file), "eng")).data.text;
+      const text = isPdf ? await pdfText(file) : (await (await need(loadTesseract)).recognize(await picture(file), "eng")).data.text;
       const values: Record<string, string | undefined> =
         kind === "receipt" ? { ...readReceipt(text, today) }
         : kind === "hire" ? { ...readHire(text) }
@@ -128,8 +148,14 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
       }
       setMsg({ text: `Filled in: ${filled.join(", ")}. Saving now…` });
       form.requestSubmit();
-    } catch {
-      setMsg({ text: "Couldn't start the reader. Check your signal and try again, or fill in the form.", bad: true });
+    } catch (e) {
+      const why = e instanceof Error ? e.message : "";
+      console.error("Scan failed", e);
+      setMsg({ bad: true, text:
+        why === "format" ? "This photo's format can't be opened in this browser (often an iPhone HEIC photo). Take the photo with the Take photo button, or upload a PDF, JPG or PNG."
+        : why === "pdf" ? "That PDF couldn't be opened. It may be password-protected or damaged. Try a photo of it instead."
+        : why === "load" ? "The document reader couldn't download. An ad blocker or a work or mobile network may be blocking cdn.jsdelivr.net. Try again on another connection, or fill in the form."
+        : "Something went wrong reading that file. Try again, or fill in the form." });
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";
