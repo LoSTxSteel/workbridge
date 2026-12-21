@@ -23,7 +23,7 @@ export async function accountantPack(businessName: string, month: string) {
   const cisTax = cisMonth(`${month}-15`);
   const supabase = await createClient();
   const [inv, docs, customers, bills, expenses, pay, staff, received, billsPaid, owedToYou, youOwe, cisRows] = await Promise.all([
-    supabase.from("document_totals").select("id, number, issue_date, due_date, customer_id, net, vat, total, labour, cis_deduction, amount_due, paid, balance, status").eq("kind", "invoice").not("status", "in", "(draft,void)").gte("issue_date", start).lte("issue_date", end).order("issue_date"),
+    supabase.from("document_totals").select("id, number, issue_date, due_date, customer_id, net, vat, total, labour, cis_deduction, retention, amount_due, paid, balance, status").eq("kind", "invoice").not("status", "in", "(draft,void)").gte("issue_date", start).lte("issue_date", end).order("issue_date"),
     supabase.from("documents").select("id, number, reverse_charge, cis_rate, customer_id").eq("kind", "invoice"),
     supabase.from("customers").select("id, company_name"),
     supabase.from("bills").select("supplier, invoice_number, invoice_date, due_date, category, amount, vat, status, paid_date, job:jobs(name)").eq("archived", false).gte("invoice_date", start).lte("invoice_date", end).order("invoice_date"),
@@ -65,6 +65,7 @@ export async function accountantPack(businessName: string, month: string) {
         ["Net sales, domestic reverse charge", s.sales.reverseChargeNet, `${many(invoices.filter((i) => i.reverse_charge).length, "invoice")}. No VAT charged: the customer accounts for it`],
         ["VAT charged on sales", s.sales.vat, null],
         ["Total invoiced", s.sales.total, null],
+        ["Retention kept back by customers", r2(invoices.reduce((t, i) => t + num(i.retention), 0)), "Still yours: due back later, as the contract says"],
         ["CIS deducted from you by customers", s.sales.cisSuffered, "Claim back: Ltd via the EPS against PAYE; sole traders via Self Assessment. See 'CIS deducted from you'"],
         ["", null, null],
         ["PURCHASES (by invoice or receipt date)", null, null],
@@ -102,8 +103,8 @@ export async function accountantPack(businessName: string, month: string) {
     },
     {
       name: "Sales invoices", title: "Sales invoices", subtitle: period, totals: true,
-      columns: [{ header: "Invoice no." }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Customer" }, { header: "VAT treatment" }, { header: "Net", kind: "money" }, { header: "VAT", kind: "money" }, { header: "Total", kind: "money" }, { header: "CIS rate" }, { header: "Labour (for CIS)", kind: "money" }, { header: "CIS deducted", kind: "money" }, { header: "Amount due", kind: "money" }, { header: "Paid so far", kind: "money" }, { header: "Still owed", kind: "money" }, { header: "Status" }],
-      rows: invoices.map((i) => [i.number, i.issue_date, i.due_date, cust.get(i.customer_id) ?? "", i.reverse_charge ? "Domestic reverse charge" : "Standard", i.net, i.vat, i.total, i.cis_rate ? `${i.cis_rate}%` : "", num(i.labour) || null, num(i.cis_deduction) || null, i.amount_due, i.paid, i.balance, status(i.status)]),
+      columns: [{ header: "Invoice no." }, { header: "Date", kind: "date" }, { header: "Due", kind: "date" }, { header: "Customer" }, { header: "VAT treatment" }, { header: "Net", kind: "money" }, { header: "VAT", kind: "money" }, { header: "Total", kind: "money" }, { header: "CIS rate" }, { header: "Labour (for CIS)", kind: "money" }, { header: "CIS deducted", kind: "money" }, { header: "Retention held", kind: "money" }, { header: "Amount due", kind: "money" }, { header: "Paid so far", kind: "money" }, { header: "Still owed", kind: "money" }, { header: "Status" }],
+      rows: invoices.map((i) => [i.number, i.issue_date, i.due_date, cust.get(i.customer_id) ?? "", i.reverse_charge ? "Domestic reverse charge" : "Standard", i.net, i.vat, i.total, i.cis_rate ? `${i.cis_rate}%` : "", num(i.labour) || null, num(i.cis_deduction) || null, num(i.retention) || null, i.amount_due, i.paid, i.balance, status(i.status)]),
     },
     {
       name: "Payments received", title: "Payments received from customers", subtitle: period, totals: true,

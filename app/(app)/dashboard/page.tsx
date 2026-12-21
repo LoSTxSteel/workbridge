@@ -12,6 +12,7 @@ const FinanceOverview = dynamic(() => import("@/components/FinanceOverview").the
 });
 import { MachineryPanel } from "@/components/MachineryPanel";
 import { OffHireCard } from "@/components/OffHireCard";
+import { RetentionCard } from "@/components/RetentionCard";
 import { WorkforcePanel } from "@/components/WorkforcePanel";
 import { getDashboard } from "@/lib/dashboard";
 import { getCurrentMember } from "@/lib/supabase/server";
@@ -71,6 +72,7 @@ export default async function DashboardPage() {
       </div>
 
       <OffHireCard />
+      <RetentionCard />
     </div>
   );
 }

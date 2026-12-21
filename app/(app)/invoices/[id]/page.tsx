@@ -37,7 +37,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const lines = ((linesQ.data ?? []) as unknown as Line[]).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate) }));
   const payments = (payQ.data ?? []) as unknown as { id: string; amount: number; paid_on: string; method: string | null }[];
   const cisRate = doc.kind === "invoice" && doc.cis_rate != null ? Number(doc.cis_rate) : null;
-  const t = totals(lines, doc.reverse_charge === true, cisRate);
+  const retentionRate = doc.kind === "invoice" && doc.retention_rate != null ? Number(doc.retention_rate) : null;
+  const t = totals(lines, doc.reverse_charge === true, cisRate, retentionRate);
   const balance = Number(totalsQ.data?.balance ?? 0);
   const isQuote = doc.kind === "quote";
   const overdue = !isQuote && doc.status === "sent" && doc.due_date && toDate(doc.due_date) < new Date(new Date().toDateString());
@@ -90,12 +91,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{formatPence(t.net)}</dd></div>
             {t.vatByRate.map((v) => <div key={v.rate} className="flex justify-between text-slate-600"><dt>{doc.reverse_charge ? "Reverse charge VAT" : "VAT"} at {v.rate}%</dt><dd>{formatPence(v.amount)}</dd></div>)}
             <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
-            {cisRate !== null && (
-              <>
-                <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cisRate}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>
-                <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>
-              </>
-            )}
+            {cisRate !== null && <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cisRate}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>}
+            {retentionRate !== null && <div className="flex justify-between text-slate-600"><dt>Retention ({retentionRate}% of {formatPence(t.net)})</dt><dd>−{formatPence(t.retention)}</dd></div>}
+            {(cisRate !== null || retentionRate !== null) && <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>}
             {doc.reverse_charge && <p className="pt-1 text-xs text-slate-500">Reverse charge: customer to pay the VAT to HMRC.</p>}
             {!isQuote && payments.length > 0 && <div className="flex justify-between font-semibold text-slate-900"><dt>Balance due</dt><dd>{formatPence(balance)}</dd></div>}
           </dl>
@@ -114,7 +112,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 kind={doc.kind}
                 customers={customers}
                 jobs={jobs}
-                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, cis_rate: cisRate, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate, is_labour: !!l.is_labour })) }}
+                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, cis_rate: cisRate, retention_rate: retentionRate, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate, is_labour: !!l.is_labour })) }}
                 submitLabel="Save draft"
               />
             );

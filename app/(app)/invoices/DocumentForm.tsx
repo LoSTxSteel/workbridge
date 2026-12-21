@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { totals, VAT_RATES } from "@/lib/money";
+import { parseRetention, totals, VAT_RATES } from "@/lib/money";
+import { RetentionLaw } from "@/components/RetentionLaw";
 import { formatPence } from "@/lib/dates";
 import type { DocState } from "./actions";
 
@@ -25,19 +26,21 @@ export function DocumentForm({
   kind: "quote" | "invoice";
   customers: Opt[];
   jobs: Opt[];
-  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; cis_rate?: number | null; lines: Row[] };
+  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; cis_rate?: number | null; retention_rate?: number | null; lines: Row[] };
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [rows, setRows] = useState<Row[]>(initial.lines.length ? initial.lines : [blank]);
   const [rc, setRc] = useState(initial.reverse_charge ?? false);
   const [cis, setCis] = useState(initial.cis_rate == null ? "" : String(initial.cis_rate));
+  const [ret, setRet] = useState(initial.retention_rate == null ? "" : String(initial.retention_rate));
   const [customer, setCustomer] = useState(initial.customer_id ?? "");
   const customerJobs = customer ? jobs.filter((j) => j.customer === customer) : jobs; // only the chosen customer's jobs
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const num = (s: string) => Number(s.replace(/[£,\s]/g, "")) || 0;
   const onCis = kind === "invoice" && cis !== "";
-  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate, is_labour: onCis && !!r.is_labour })), rc, onCis ? Number(cis) : null);
+  const retRate = kind === "invoice" ? parseRetention(ret) : null;
+  const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate, is_labour: onCis && !!r.is_labour })), rc, onCis ? Number(cis) : null, retRate);
   const noLabour = onCis && Number(cis) > 0 && t.labour === 0;
 
   return (
@@ -94,6 +97,13 @@ export function DocumentForm({
                 </span>
               </span>
             </label>
+            <label className="block text-sm font-medium text-slate-700">
+              Retention kept back by the customer (%)
+              <input name="retention_rate" value={ret} onChange={(e) => setRet(e.target.value)} inputMode="decimal" placeholder="e.g. 5, or leave empty" className={field} />
+              <span className="mt-1 block text-xs font-normal text-slate-500">Taken from the value before VAT and shown on the invoice. Set the dates it&apos;s due back on the job page.</span>
+              {ret !== "" && retRate === null && <span role="alert" className="mt-1 block text-xs text-red-600">Enter a % above 0 and up to 20.</span>}
+            </label>
+            <div className="sm:self-center"><RetentionLaw /></div>
           </div>
         </section>
       )}
@@ -153,12 +163,9 @@ export function DocumentForm({
             <div key={v.rate} className="flex justify-between text-slate-600"><dt>VAT at {v.rate}%{rc ? " (reverse charge)" : ""}</dt><dd>{formatPence(v.amount)}</dd></div>
           ))}
           <div className="flex justify-between font-semibold text-slate-900"><dt>Total</dt><dd>{formatPence(t.total)}</dd></div>
-          {onCis && (
-            <>
-              <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cis}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>
-              <div className="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>
-            </>
-          )}
+          {onCis && <div className="flex justify-between text-slate-600"><dt>CIS deduction ({cis}% of {formatPence(t.labour)} labour)</dt><dd>−{formatPence(t.cisDeduction)}</dd></div>}
+          {retRate !== null && <div className="flex justify-between text-slate-600"><dt>Retention ({retRate}% of {formatPence(t.net)})</dt><dd>−{formatPence(t.retention)}</dd></div>}
+          {(onCis || retRate !== null) && <div className="flex justify-between border-t border-slate-200 pt-1.5 text-base font-semibold text-slate-900"><dt>Amount due</dt><dd>{formatPence(t.amountDue)}</dd></div>}
         </dl>
         {noLabour && <p role="alert" className="mt-2 text-right text-xs text-amber-700">No lines are ticked as labour, so nothing will be deducted.</p>}
       </section>

@@ -1,6 +1,6 @@
 // Self-check for quote/invoice totals. Run with:  npx tsx lib/money.check.ts
 import assert from "node:assert/strict";
-import { parseCisRate, parseLines, totals } from "./money";
+import { parseCisRate, parseLines, parseRetention, totals } from "./money";
 
 // Same example as the database test: must agree to the penny.
 const t = totals([
@@ -38,4 +38,13 @@ assert.equal(parseCisRate(""), null);
 assert.equal(parseCisRate("15"), null);
 const pl = parseLines(JSON.stringify([{ description: "Dig", quantity: "1", unit_price: "10", vat_rate: 20, is_labour: true }]));
 assert.ok("lines" in pl && pl.lines[0].is_labour === true);
+{
+  // 5% retention on £10,000 net with 20% VAT, plus 20% CIS on £4,000 labour
+  const r = totals([{ description: "Labour", quantity: 1, unit_price: 4000, vat_rate: 20, is_labour: true }, { description: "Materials", quantity: 1, unit_price: 6000, vat_rate: 20 }], false, 20, 5);
+  assert.equal(r.retention, 500);
+  assert.equal(r.amountDue, 12000 - 800 - 500);
+  assert.equal(totals([{ description: "x", quantity: 1, unit_price: 33.33, vat_rate: 0 }], false, null, 3).retention, 0.99); // rounded down
+  assert.equal(parseRetention("5"), 5); assert.equal(parseRetention("2.5%"), 2.5); assert.equal(parseRetention(""), null);
+  assert.equal(parseRetention("25"), null); assert.equal(parseRetention("0"), null); assert.equal(parseRetention("abc"), null);
+}
 console.log("money checks passed");

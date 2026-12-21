@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseCisRate, parseLines, totals } from "@/lib/money";
+import { parseCisRate, parseLines, parseRetention, totals } from "@/lib/money";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 
@@ -31,6 +31,7 @@ function fields(fd: FormData) {
     notes: String(fd.get("notes") ?? "").trim().slice(0, 2000) || null,
     reverse_charge: fd.get("reverse_charge") === "on",
     cis_rate: parseCisRate(fd.get("cis_rate")), // only the invoice form sends it; quotes stay null
+    retention_rate: parseRetention(fd.get("retention_rate")),
   };
 }
 

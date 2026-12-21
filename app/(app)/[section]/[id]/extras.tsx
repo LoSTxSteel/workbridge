@@ -13,6 +13,7 @@ import { CALCULATED } from "@/lib/reports";
 import { EXPENSE_CATEGORIES, LABOUR, RESOURCES, UNITS, type Resource, type SectionKey } from "@/lib/resources";
 import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 import { CertificateForm } from "@/components/CertificateForm";
+import { RetentionLaw } from "@/components/RetentionLaw";
 import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
@@ -33,7 +34,7 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
   const team_ = tab === "team";
   // Each tab only asks the database for what it shows.
   const none = Promise.resolve({ data: [] as unknown[] });
-  const [tx, hires, team, everyone, exp, onJob, fleet, onHire, bills] = await Promise.all([
+  const [tx, hires, team, everyone, exp, onJob, fleet, onHire, bills, ret] = await Promise.all([
     money_ && isAdmin(role) ? supabase.from("transactions").select("id, date, amount, direction, category, description, quantity, unit").eq("job_id", jobId).order("date", { ascending: false }) : none,
     money_ || team_ ? supabase.from("hires").select("id, machine, supplier, start_date, expected_return, actual_return, rate, rate_period").eq("job_id", jobId).order("start_date") : none,
     team_ ? supabase.from("job_assignments").select("employee:employees(id, full_name, job_title)").eq("job_id", jobId) : none,
@@ -43,7 +44,9 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
     team_ ? supabase.from("vehicles").select("id, registration, make_model").eq("archived", false).order("registration") : none,
     team_ ? supabase.from("hires").select("id, machine, supplier").is("actual_return", null).order("machine") : none,
     money_ && isAdmin(role) ? supabase.from("bills").select("id, supplier, invoice_number, amount, due_date").eq("job_id", jobId).eq("status", "unpaid").eq("archived", false) : none,
+    money_ && isAdmin(role) ? supabase.from("job_retentions").select("held, outstanding, retention_received, retention_first_due, retention_final_due").eq("job_id", jobId) : none,
   ]);
+  const retention = ((ret.data ?? []) as { held: string; outstanding: string; retention_received: string; retention_first_due: string | null; retention_final_due: string | null }[])[0];
   type JobVehicle = {
     id: string; on_job_from: string; off_job_on: string | null;
     vehicle: { registration: string; make_model: string | null } | null;
@@ -126,6 +129,25 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
             </p>
           )}
         </section>
+
+        {retention && (
+          <section aria-label="Retention" className="rounded-lg border border-slate-200 bg-card p-5 lg:col-span-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-slate-900">Retention</h2>
+                <p className="text-sm text-slate-500">Money the customer kept back from your invoices, until the job is finished and the defects period ends.</p>
+              </div>
+              <RetentionLaw />
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <Figure label="Kept back so far" value={formatMoney(Number(retention.held))} />
+              <Figure label="Received back" value={formatMoney(Number(retention.retention_received))} />
+              <Figure label="Still owed to you" value={formatMoney(Number(retention.outstanding))} tone={Number(retention.outstanding) > 0 ? "red" : "green"} />
+              <Figure label="Due back" value={retention.retention_first_due ? formatDate(toDate(retention.retention_first_due)) : "Not set"}
+                sub={retention.retention_final_due ? `Rest ${formatDate(toDate(retention.retention_final_due))}` : "Set the dates on the Details tab to get reminders"} />
+            </dl>
+          </section>
+        )}
 
         <Card title="Money in and out" subtitle={rows.length ? `${rows.length} item${rows.length === 1 ? "" : "s"}, newest first` : undefined} className="lg:col-span-2">
           {rows.length === 0 ? (

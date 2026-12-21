@@ -14,7 +14,8 @@ export function lineNet(l: Pick<Line, "quantity" | "unit_price">) {
 /** With the reverse charge the VAT is still shown, but the customer pays it to HMRC, so it isn't in the total.
  *  With a CIS rate, the contractor keeps that % of the labour lines (never materials or VAT, rounded down to the penny)
  *  and pays the rest, so amountDue = total - cisDeduction. Same sums as the database's document_totals view. */
-export function totals(lines: Line[], reverseCharge = false, cisRate: number | null = null) {
+/** retentionRate: the customer keeps back this % of the value before VAT (rounded down to the penny) until the job is finished. */
+export function totals(lines: Line[], reverseCharge = false, cisRate: number | null = null, retentionRate: number | null = null) {
   let net = 0;
   let vat = 0;
   let labour = 0;
@@ -29,13 +30,15 @@ export function totals(lines: Line[], reverseCharge = false, cisRate: number | n
   }
   const total = net + (reverseCharge ? 0 : vat);
   const cis = Math.floor((labour * (cisRate ?? 0)) / 100);
+  const retention = Math.floor((net * (retentionRate ?? 0)) / 100);
   return {
     net: net / 100,
     vat: vat / 100,
     total: total / 100,
     labour: labour / 100,
     cisDeduction: cis / 100,
-    amountDue: (total - cis) / 100,
+    retention: retention / 100,
+    amountDue: (total - cis - retention) / 100,
     vatByRate: [...byRate.entries()].filter(([, v]) => v > 0).map(([rate, v]) => ({ rate, amount: v / 100 })),
   };
 }
@@ -44,6 +47,14 @@ export function totals(lines: Line[], reverseCharge = false, cisRate: number | n
 export function parseCisRate(v: unknown): number | null {
   const n = Number(v);
   return v !== "" && v !== null && v !== undefined && (CIS_RATES as readonly number[]).includes(n) ? n : null;
+}
+
+/** Retention % from a form: above 0 and up to 20, at most 2 decimal places; empty means none. */
+export function parseRetention(v: unknown): number | null {
+  const s = String(v ?? "").trim().replace("%", "");
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return n > 0 && n <= 20 ? n : null;
 }
 
 const AMOUNT = /^\d{1,9}(\.\d{1,2})?$/;

@@ -7,7 +7,7 @@ const local = (v: string) => new Date(`${v.slice(0, 10)}T00:00:00`);
 /** Loads a quote/invoice and builds its PDF. RLS only returns it to owners/admins of the same business. */
 export async function documentPdf(supabase: SupabaseClient, id: string, businessId: string) {
   const [docQ, linesQ, totQ, bizQ] = await Promise.all([
-    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, reverse_charge, cis_rate, customer:customers(company_name, contact_name, address, email), job:jobs(name)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, reverse_charge, cis_rate, retention_rate, customer:customers(company_name, contact_name, address, email), job:jobs(name)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour").eq("document_id", id).order("position"),
     supabase.from("document_totals").select("paid, total, balance").eq("id", id).maybeSingle(),
     supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details").eq("id", businessId).maybeSingle(),
@@ -28,6 +28,7 @@ export async function documentPdf(supabase: SupabaseClient, id: string, business
     notes: doc.notes,
     reverseCharge: doc.reverse_charge === true,
     cisRate: doc.kind === "invoice" && doc.cis_rate != null ? Number(doc.cis_rate) : null,
+    retentionRate: doc.kind === "invoice" && doc.retention_rate != null ? Number(doc.retention_rate) : null,
   });
   return {
     bytes,

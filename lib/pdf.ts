@@ -16,6 +16,7 @@ export type PdfInput = {
   notes?: string | null;
   reverseCharge?: boolean;
   cisRate?: number | null; // subcontractor invoice under CIS: the contractor deducts this % of labour
+  retentionRate?: number | null; // the customer keeps back this % of the value before VAT until the job is finished
 };
 
 const A4 = { w: 595.28, h: 841.89 };
@@ -143,13 +144,15 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   }
 
   // Totals
-  const t = totals(d.lines, d.reverseCharge, d.cisRate ?? null);
+  const t = totals(d.lines, d.reverseCharge, d.cisRate ?? null, d.retentionRate ?? null);
   const rows: [string, string, boolean][] = [
     ["Subtotal (excl. VAT)", gbp(t.net), false],
     ...t.vatByRate.map((v) => [`${d.reverseCharge ? "Reverse charge " : ""}VAT at ${v.rate}%`, gbp(v.amount), false] as [string, string, boolean]),
     ["Total", gbp(t.total), true],
   ];
-  if (d.cisRate != null) rows.push([`CIS deduction (${d.cisRate}% of ${gbp(t.labour)} labour)`, `-${gbp(t.cisDeduction)}`, false], ["Amount due", gbp(t.amountDue), true]);
+  if (d.cisRate != null) rows.push([`CIS deduction (${d.cisRate}% of ${gbp(t.labour)} labour)`, `-${gbp(t.cisDeduction)}`, false]);
+  if (d.retentionRate != null) rows.push([`Retention (${d.retentionRate}% of ${gbp(t.net)})`, `-${gbp(t.retention)}`, false]);
+  if (d.cisRate != null || d.retentionRate != null) rows.push(["Amount due", gbp(t.amountDue), true]);
   if (d.kind === "invoice" && d.paid > 0) rows.push(["Paid", `-${gbp(d.paid)}`, false], ["Balance due", gbp(Math.max(0, Math.round((t.amountDue - d.paid) * 100) / 100)), true]);
   newPageIfNeeded(rows.length * 16 + 20);
   y -= 6;
@@ -163,6 +166,7 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   const footer: [string, string | null | undefined][] = [
     ["VAT", d.reverseCharge ? "Reverse charge: Customer to pay the VAT to HMRC. The VAT shown above is not included in the total." : null],
     ["CIS", d.cisRate != null ? `The contractor deducts ${d.cisRate}% CIS from the labour of ${gbp(t.labour)} (materials and VAT are not included) and pays this to HMRC. Please pay the amount due and send a CIS payment and deduction statement.` : null],
+    ["Retention", d.retentionRate != null ? `${d.retentionRate}% retention (${gbp(t.retention)}) is held back from this invoice, to be released as agreed in the contract.` : null],
     ["Notes", d.notes],
     [d.kind === "invoice" ? "How to pay" : "", d.kind === "invoice" ? d.business.bank_details : null],
   ];
