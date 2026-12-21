@@ -172,7 +172,7 @@ export function ScanDocument({ kind, today }: { kind: ScanKind; today: string })
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
-      <p className="text-sm font-medium text-slate-800"><span className="phone-only">Scan</span><span className="desktop-only">Upload</span> {WHAT[kind].title} to fill this in and save it</p>
+      <p className="text-sm font-medium text-slate-800"><span className="phone-only">Scan or upload</span><span className="desktop-only">Upload</span> {WHAT[kind].title} to fill this in and save it</p>
       <p className="mt-0.5 text-xs text-amber-800">Still being worked on, so it may misread some documents. Check the saved record afterwards.</p>
       <input ref={input} type="file" accept="image/*,application/pdf" className="sr-only" aria-label={`${WHAT[kind].thing} to scan`} tabIndex={-1}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) scan(f); }} />
