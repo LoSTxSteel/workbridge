@@ -7,7 +7,7 @@ const local = (v: string) => new Date(`${v.slice(0, 10)}T00:00:00`);
 /** Loads a quote/invoice and builds its PDF. RLS only returns it to owners/admins of the same business. */
 export async function documentPdf(supabase: SupabaseClient, id: string, businessId: string) {
   const [docQ, linesQ, totQ, bizQ] = await Promise.all([
-    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, reverse_charge, cis_rate, retention_rate, customer:customers(company_name, contact_name, address, email), job:jobs(name)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("kind, number, status, issue_date, due_date, notes, reverse_charge, cis_rate, retention_rate, customer:customers(company_name, contact_name, address, email), job:jobs(name, site_address)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour").eq("document_id", id).order("position"),
     supabase.from("document_totals").select("paid, total, balance").eq("id", id).maybeSingle(),
     supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details").eq("id", businessId).maybeSingle(),
@@ -23,6 +23,7 @@ export async function documentPdf(supabase: SupabaseClient, id: string, business
     business: bizQ.data as never,
     customer: doc.customer ?? { company_name: "—" },
     jobName: doc.job?.name,
+    siteAddress: doc.job?.site_address,
     lines: ((linesQ.data ?? []) as unknown as Record<string, unknown>[]).map((l) => ({ description: String(l.description), quantity: Number(l.quantity), unit_price: Number(l.unit_price), vat_rate: Number(l.vat_rate), is_labour: l.is_labour === true })),
     paid: Number(totQ.data?.paid ?? 0),
     notes: doc.notes,
