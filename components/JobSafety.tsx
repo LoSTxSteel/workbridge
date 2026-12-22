@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleAlert } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Badge, type Tone } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
-import { SAFETY_KINDS, type SafetyKind, type Section } from "@/lib/safety";
+import { docStatus, SAFETY_KINDS, type SafetyKind, type Section } from "@/lib/safety";
 import { SafetyDocForm, SignForm } from "@/app/(app)/safety/forms";
 
 type Doc = { id: string; kind: SafetyKind; title: string; sections: Section[]; document_id: string | null; version: number; updated_at: string };
@@ -38,56 +38,90 @@ export async function JobSafety({ jobId }: { jobId: string }) {
   const team = ((teamQ.data ?? []) as unknown as { employee: { id: string; full_name: string } | null }[]).flatMap((t) => (t.employee ? [t.employee] : []));
   const files = ((filesQ.data ?? []) as { id: string; name: string }[]);
   return (
-    <>
+    <div className="grid gap-5 lg:col-span-3 lg:grid-cols-2">
       {(Object.keys(SAFETY_KINDS) as SafetyKind[]).map((kind) => {
         const doc = docs.find((d) => d.kind === kind);
-        const signed = (empId: string) => signoffs.find((s) => doc && s.safety_doc_id === doc.id && s.version === doc.version && s.employee_id === empId);
-        const missing = doc ? team.filter((e) => !signed(e.id)).length : 0;
+        const s = docStatus(team.map((e) => e.id), doc, signoffs);
+        const signed = (empId: string) => signoffs.find((x) => doc && x.safety_doc_id === doc.id && x.version === doc.version && x.employee_id === empId);
+        const [tone, text]: [Tone, string] = s.state === "missing" ? ["red", "Not written yet"] : s.state === "no_team" ? ["grey", "Nobody on this job"] : s.state === "done" ? ["green", "Everyone has signed"] : ["amber", `${s.signed} of ${s.total} signed`];
         return (
-          <Card key={kind} title={SAFETY_KINDS[kind].label} subtitle={doc ? `Version ${doc.version}, updated ${when(doc.updated_at)}` : "Not written yet. Fill in the template or attach your own."} className="lg:col-span-3">
-            {doc && (
-              <div className="mb-5">
-                <p className={`mb-2 flex items-center gap-1.5 text-sm font-semibold ${missing ? "text-amber-700" : "text-emerald-700"}`}>
-                  {missing ? <CircleAlert className="h-4 w-4" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
-                  {team.length === 0 ? "Nobody on this job yet." : missing ? `${missing} of ${team.length} still to sign this version` : "Everyone on the job has signed this version"}
-                </p>
-                <ul className="grid gap-1 text-sm sm:grid-cols-2">
-                  {team.map((e) => {
-                    const s = signed(e.id);
-                    return <li key={e.id} className={s ? "text-slate-700" : "text-amber-700"}>{e.full_name}: {s ? `signed ${when(s.signed_at)}` : "not signed"}</li>;
-                  })}
-                </ul>
+          <section key={kind} className="rounded-lg border border-slate-200 bg-card">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+              <div>
+                <h2 className="text-[15px] font-semibold text-slate-900">{SAFETY_KINDS[kind].label}</h2>
+                <p className="mt-0.5 text-sm text-slate-500">{doc ? `${doc.title} · version ${doc.version}, updated ${when(doc.updated_at)}` : "Fill in the template, or attach your own document."}</p>
               </div>
-            )}
-            <details open={!doc}>
-              <summary className="cursor-pointer text-sm font-semibold text-brand-600">{doc ? "Edit (everyone will need to sign again)" : `Write the ${SAFETY_KINDS[kind].label}`}</summary>
-              <div className="mt-3"><SafetyDocForm jobId={jobId} kind={kind} title={doc?.title} sections={doc?.sections} documentId={doc?.document_id} docs={files} /></div>
-            </details>
-          </Card>
-        );
-      })}
-    </>
-  );
-}
-
-/** My jobs: read the RAMS and site induction for a job and sign them. */
-export async function MySafety({ jobId, employeeId, name }: { jobId: string; employeeId: string | null; name: string }) {
-  const { docs, signoffs } = await load(jobId);
-  if (docs.length === 0) return <p className="text-sm text-slate-500">No RAMS or site induction for this job yet.</p>;
-  return (
-    <div className="space-y-5">
-      {docs.map((doc) => {
-        const mine = signoffs.find((s) => s.safety_doc_id === doc.id && s.version === doc.version && s.employee_id === employeeId);
-        return (
-          <div key={doc.id} className="space-y-3">
-            <p className="font-semibold text-slate-900">{SAFETY_KINDS[doc.kind].label}: {doc.title}</p>
-            <DocBody doc={doc} />
-            {mine ? <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700"><CheckCircle2 className="h-4 w-4" aria-hidden />You signed this on {when(mine.signed_at)}.</p>
-              : employeeId ? <SignForm docId={doc.id} jobId={jobId} version={doc.version} name={name} />
-              : <p className="text-sm text-amber-700">Your login isn&apos;t linked to an employee record, so you can&apos;t sign. Ask your manager.</p>}
-          </div>
+              <Badge tone={tone}>{text}</Badge>
+            </div>
+            <div className="space-y-4 p-5">
+              {doc && s.total > 0 && (
+                <div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={s.total} aria-valuenow={s.signed} aria-label={`${s.signed} of ${s.total} signed`}>
+                    <div className={`h-full ${s.state === "done" ? "bg-emerald-500" : "bg-amber-500"}`} style={{ width: `${(100 * s.signed) / s.total}%` }} />
+                  </div>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {team.map((e) => {
+                      const x = signed(e.id);
+                      return (
+                        <li key={e.id} title={x ? `Signed ${when(x.signed_at)}` : "Not signed yet"}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${x ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                          {x ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <CircleAlert className="h-3.5 w-3.5" aria-hidden />}{e.full_name}<span className="sr-only">{x ? ", signed" : ", not signed"}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {doc && <details><summary className="cursor-pointer text-sm font-semibold text-slate-700">Read it</summary><div className="mt-3"><DocBody doc={doc} /></div></details>}
+              <details open={!doc}>
+                <summary className="cursor-pointer text-sm font-semibold text-brand-600">{doc ? "Edit (everyone will need to sign again)" : `Write the ${SAFETY_KINDS[kind].label}`}</summary>
+                <div className="mt-3"><SafetyDocForm jobId={jobId} kind={kind} title={doc?.title} sections={doc?.sections} documentId={doc?.document_id} docs={files} /></div>
+              </details>
+            </div>
+          </section>
         );
       })}
     </div>
+  );
+}
+
+/** My jobs: read the RAMS and site induction for a job and sign them. Opens by itself when something needs signing. */
+export async function MySafety({ jobId, employeeId, name }: { jobId: string; employeeId: string | null; name: string }) {
+  const { docs, signoffs } = await load(jobId);
+  const isSigned = (doc: Doc) => signoffs.some((s) => s.safety_doc_id === doc.id && s.version === doc.version && s.employee_id === employeeId);
+  const todo = docs.filter((d) => !isSigned(d)).length;
+  return (
+    <details open={todo > 0} className="mt-4 border-t border-slate-100 pt-3">
+      <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-600">
+        RAMS and site induction
+        {docs.length === 0 ? <Badge tone="grey">None yet</Badge> : todo ? <Badge tone="amber">{todo} to sign</Badge> : <Badge tone="green">Signed</Badge>}
+      </summary>
+      <div className="mt-3 space-y-5">
+        {docs.length === 0 && <p className="text-sm text-slate-500">Your manager hasn&apos;t added a RAMS or site induction for this job yet.</p>}
+        {docs.map((doc) => {
+          const mine = signoffs.find((s) => s.safety_doc_id === doc.id && s.version === doc.version && s.employee_id === employeeId);
+          return (
+            <div key={doc.id} className="space-y-3 rounded-lg border border-slate-200 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-slate-900">{SAFETY_KINDS[doc.kind].label}: {doc.title}</p>
+                {mine ? <Badge tone="green">Signed</Badge> : <Badge tone="amber">Please sign</Badge>}
+              </div>
+              {mine ? (
+                <>
+                  <p className="flex items-center gap-1.5 text-sm text-emerald-700"><CheckCircle2 className="h-4 w-4" aria-hidden />You signed this on {when(mine.signed_at)}.</p>
+                  <details><summary className="cursor-pointer text-sm font-medium text-slate-600">Read it again</summary><div className="mt-3"><DocBody doc={doc} /></div></details>
+                </>
+              ) : (
+                <>
+                  <DocBody doc={doc} />
+                  {employeeId ? <SignForm docId={doc.id} jobId={jobId} version={doc.version} name={name} />
+                    : <p className="text-sm text-amber-700">Your login isn&apos;t linked to an employee record, so you can&apos;t sign. Ask your manager.</p>}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </details>
   );
 }

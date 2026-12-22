@@ -36,10 +36,7 @@ export default async function MyJobsPage() {
               </div>
             )}
           </dl>
-          <details open className="mt-4 border-t border-slate-100 pt-3">
-            <summary className="cursor-pointer text-sm font-semibold text-brand-600">RAMS and site induction</summary>
-            <div className="mt-3"><MySafety jobId={j.id} employeeId={emp?.id ?? null} name={me?.member?.full_name ?? ""} /></div>
-          </details>
+          <MySafety jobId={j.id} employeeId={emp?.id ?? null} name={me?.member?.full_name ?? ""} />
           <details className="mt-4 border-t border-slate-100 pt-3">
             <summary className="cursor-pointer text-sm font-semibold text-brand-600">Site diary and photos</summary>
             <div className="mt-3"><SiteDiary jobId={j.id} canDelete={false} /></div>

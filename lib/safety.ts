@@ -69,3 +69,13 @@ export function londonToUtc(day: string, time: string): string {
   const utc = new Date(asUtc.toLocaleString("en-US", { timeZone: "UTC" }));
   return new Date(asUtc.getTime() - (london.getTime() - utc.getTime())).toISOString();
 }
+
+export type DocStatus = { state: "missing" | "no_team" | "partial" | "done"; signed: number; total: number };
+
+/** Where a job's RAMS or induction stands: not written, nobody on the job, some still to sign, or everyone signed the current version. */
+export function docStatus(team: string[], doc: { id: string; version: number } | undefined, signoffs: { safety_doc_id: string; version: number; employee_id: string }[]): DocStatus {
+  if (!doc) return { state: "missing", signed: 0, total: team.length };
+  if (team.length === 0) return { state: "no_team", signed: 0, total: 0 };
+  const signed = team.filter((e) => signoffs.some((s) => s.safety_doc_id === doc.id && s.version === doc.version && s.employee_id === e)).length;
+  return { state: signed === team.length ? "done" : "partial", signed, total: team.length };
+}

@@ -19,67 +19,106 @@ function Result({ state }: { state: SafetyState }) {
 }
 const today = () => new Date().toLocaleDateString("en-CA");
 
+/** A numbered section of a longer form, so it reads as a few small steps. */
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="rounded-lg border border-slate-200 p-4 sm:p-5">
+      <legend className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-900">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">{n}</span>{title}
+      </legend>
+      <div className="mt-2 grid gap-4 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
+
 export function AccidentForm({ jobs, showRiddor }: { jobs: Opt[]; showRiddor: boolean }) {
   const [state, action, pending] = useActionState(reportAccident, undefined);
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
-      <label className={label}>Date<input type="date" name="date" required defaultValue={today()} max={today()} className={field} /></label>
-      <label className={label}>Time (roughly)<input type="time" name="time" required defaultValue="12:00" className={field} /></label>
-      <label className={label}>Job or site
-        <select name="job_id" className={field} defaultValue="">
-          <option value="">Not on a job / other</option>
-          {jobs.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}
-        </select>
-      </label>
-      <label className={label}>Exactly where<input name="location" maxLength={300} placeholder="e.g. Plot 9 trench, near the gate" className={field} /></label>
-      <label className={label}>Name of the person hurt<input name="injured_name" required maxLength={120} className={field} /></label>
-      <label className={label}>They are
-        <select name="injured_is_worker" className={field}><option value="worker">A worker</option><option value="public">A member of the public / visitor</option></select>
-      </label>
-      <label className={`${label} sm:col-span-2`}>What happened<textarea name="what_happened" required rows={4} maxLength={4000} className={field} /></label>
-      <label className={label}>The injury<textarea name="injury" rows={2} maxLength={1000} placeholder="e.g. cut to left hand" className={field} /></label>
-      <label className={label}>First aid or treatment given<textarea name="first_aid" rows={2} maxLength={1000} className={field} /></label>
-      <label className={label}>Witnesses<input name="witnesses" maxLength={500} className={field} /></label>
-      {showRiddor ? (
-        <label className={label}>Reportable to the HSE (RIDDOR)?
-          <select name="riddor" defaultValue="unsure" className={field}>{Object.entries(RIDDOR).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
+    <form action={action} className="space-y-5">
+      <Step n={1} title="When and where">
+        <label className={label}>Date<input type="date" name="date" required defaultValue={today()} max={today()} className={field} /></label>
+        <label className={label}>Time (roughly)<input type="time" name="time" required defaultValue="12:00" className={field} /></label>
+        <label className={label}>Job or site
+          <select name="job_id" className={field} defaultValue="">
+            <option value="">Not on a job / somewhere else</option>
+            {jobs.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}
+          </select>
         </label>
-      ) : <input type="hidden" name="riddor" value="unsure" />}
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button disabled={pending} className={button}>{pending ? "Saving…" : "Report accident"}</button>
+        <label className={label}>Exactly where <span className="font-normal text-slate-400">(optional)</span><input name="location" maxLength={300} placeholder="e.g. Plot 9 trench, by the gate" className={field} /></label>
+      </Step>
+      <Step n={2} title="Who was hurt">
+        <label className={label}>Their name<input name="injured_name" required maxLength={120} className={field} /></label>
+        <label className={label}>They are
+          <select name="injured_is_worker" className={field}><option value="worker">A worker</option><option value="public">A visitor or member of the public</option></select>
+        </label>
+      </Step>
+      <Step n={3} title="What happened">
+        <label className={`${label} sm:col-span-2`}>Describe what happened<textarea name="what_happened" required rows={4} maxLength={4000} placeholder="What were they doing, and what went wrong?" className={field} /></label>
+        <label className={label}>The injury <span className="font-normal text-slate-400">(optional)</span><input name="injury" maxLength={1000} placeholder="e.g. cut to left hand" className={field} /></label>
+        <label className={label}>Witnesses <span className="font-normal text-slate-400">(optional)</span><input name="witnesses" maxLength={500} className={field} /></label>
+      </Step>
+      <Step n={4} title="Treatment">
+        <label className={`${label} sm:col-span-2`}>First aid or treatment given <span className="font-normal text-slate-400">(optional)</span><input name="first_aid" maxLength={1000} placeholder="e.g. cleaned and dressed on site, sent to A&E" className={field} /></label>
+        {showRiddor ? (
+          <label className={`${label} sm:col-span-2`}>Does it need reporting to the HSE (RIDDOR)?
+            <select name="riddor" defaultValue="unsure" className={field}>{Object.entries(RIDDOR).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
+          </label>
+        ) : <input type="hidden" name="riddor" value="unsure" />}
+      </Step>
+      <div className="flex flex-wrap items-center gap-3">
+        <button disabled={pending} className={button}>{pending ? "Saving…" : "Send report"}</button>
         <Result state={state} />
       </div>
     </form>
   );
 }
 
-export function ToolboxForm({ jobs, employees, by }: { jobs: Opt[]; employees: Opt[]; by: string }) {
+export function ToolboxForm({ jobs, employees, teams, by }: { jobs: Opt[]; employees: Opt[]; teams: Record<string, string[]>; by: string }) {
   const [state, action, pending] = useActionState(saveToolboxTalk, undefined);
-  const [notes, setNotes] = useState("");
   const [topic, setTopic] = useState("");
+  const [notes, setNotes] = useState("");
+  const [jobId, setJobId] = useState("");
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const pick = (t: { topic: string; notes: string }) => { setTopic(t.topic); setNotes(t.notes); };
+  const set = (ids: string[]) => setTicked(new Set(ids));
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
-      <label className={`${label} sm:col-span-2`}>Topic
-        <input name="topic" list="toolbox-topics" required maxLength={200} value={topic} placeholder="Pick a ready-made topic or type your own"
-          onChange={(e) => { setTopic(e.target.value); const t = TOOLBOX_TOPICS.find((x) => x.topic === e.target.value); if (t && !notes) setNotes(t.notes); }} className={field} />
-        <datalist id="toolbox-topics">{TOOLBOX_TOPICS.map((t) => <option key={t.topic} value={t.topic} />)}</datalist>
-      </label>
-      <label className={`${label} sm:col-span-2`}>Key points covered<textarea name="notes" rows={4} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} /></label>
-      <label className={label}>Date<input type="date" name="given_on" required defaultValue={today()} className={field} /></label>
-      <label className={label}>Given by<input name="given_by" maxLength={120} defaultValue={by} className={field} /></label>
-      <label className={label}>Job (optional)
-        <select name="job_id" className={field} defaultValue=""><option value="">No particular job</option>{jobs.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}</select>
-      </label>
-      <fieldset className="sm:col-span-2">
-        <legend className="text-sm font-medium text-slate-700">Who attended</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
+    <form action={action} className="space-y-5">
+      <Step n={1} title="Topic">
+        <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+          {TOOLBOX_TOPICS.map((t) => (
+            <button key={t.topic} type="button" onClick={() => pick(t)} aria-pressed={topic === t.topic}
+              className={`rounded-lg border px-3 py-2 text-left text-sm ${topic === t.topic ? "border-brand-600 bg-mint font-semibold text-brand-600" : "border-slate-200 text-slate-700 hover:border-slate-300"}`}>{t.topic}</button>
+          ))}
+        </div>
+        <label className={`${label} sm:col-span-2`}>Or type your own topic<input name="topic" required maxLength={200} value={topic} onChange={(e) => setTopic(e.target.value)} className={field} /></label>
+        <label className={`${label} sm:col-span-2`}>Key points covered<textarea name="notes" rows={4} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} /></label>
+      </Step>
+      <Step n={2} title="When and where">
+        <label className={label}>Date<input type="date" name="given_on" required defaultValue={today()} className={field} /></label>
+        <label className={label}>Given by<input name="given_by" maxLength={120} defaultValue={by} className={field} /></label>
+        <label className={`${label} sm:col-span-2`}>Job <span className="font-normal text-slate-400">(optional)</span>
+          <select name="job_id" value={jobId} onChange={(e) => { setJobId(e.target.value); if (e.target.value && ticked.size === 0) set(teams[e.target.value] ?? []); }} className={field}>
+            <option value="">No particular job</option>{jobs.map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}
+          </select>
+        </label>
+      </Step>
+      <Step n={3} title={`Who attended (${ticked.size})`}>
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          {jobId && <button type="button" onClick={() => set(teams[jobId] ?? [])} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Tick the job&apos;s team</button>}
+          <button type="button" onClick={() => set(employees.map((e) => e.id))} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Tick everyone</button>
+          <button type="button" onClick={() => set([])} className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Clear</button>
+        </div>
+        <div className="grid gap-2 sm:col-span-2 sm:grid-cols-3">
           {employees.map((e) => (
-            <label key={e.id} className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="attendee" value={e.id} className="h-4 w-4" />{e.name}</label>
+            <label key={e.id} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${ticked.has(e.id) ? "border-brand-600 bg-mint text-slate-900" : "border-slate-200 text-slate-700"}`}>
+              <input type="checkbox" name="attendee" value={e.id} checked={ticked.has(e.id)} className="h-4 w-4"
+                onChange={(ev) => { const n = new Set(ticked); if (ev.target.checked) n.add(e.id); else n.delete(e.id); setTicked(n); }} />{e.name}
+            </label>
           ))}
           {employees.length === 0 && <p className="text-sm text-slate-500">Add employees first.</p>}
         </div>
-      </fieldset>
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+      </Step>
+      <div className="flex flex-wrap items-center gap-3">
         <button disabled={pending} className={button}>{pending ? "Saving…" : "Save toolbox talk"}</button>
         <Result state={state} />
       </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { londonToUtc, RIDDOR, SAFETY_KINDS, type SafetyKind } from "@/lib/safety";
@@ -38,7 +39,7 @@ export async function reportAccident(_: SafetyState, fd: FormData): Promise<Safe
   const { error } = await (await createClient()).from("accidents").insert(row);
   if (error) return { error: "Couldn't save the report. Please try again." };
   revalidatePath("/safety");
-  return { ok: "Accident reported. Thank you. A manager will follow it up." };
+  redirect("/safety?done=accident");
 }
 
 /** Owners and admins: set whether it's reportable, and when it was reported to the HSE. */
@@ -75,7 +76,7 @@ export async function saveToolboxTalk(_: SafetyState, fd: FormData): Promise<Saf
     return { error: "Couldn't save who attended. Please try again." };
   }
   revalidatePath("/safety");
-  return { ok: `Toolbox talk saved with ${people.length} ${people.length === 1 ? "person" : "people"}.` };
+  redirect("/safety?tab=talks&done=talk");
 }
 
 export async function deleteToolboxTalk(id: string) {
