@@ -70,7 +70,7 @@ export function TakePhoto({ jobId }: { jobId: string }) {
 }
 
 /** Longest side 2000px, JPEG at 80%: usually 300 KB to 1 MB. Falls back to the original if the browser can't read it. */
-async function shrink(file: File): Promise<Blob> {
+export async function shrink(file: File): Promise<Blob> {
   try {
     const img = await createImageBitmap(file, { imageOrientation: "from-image" });
     const scale = Math.min(1, 2000 / Math.max(img.width, img.height));

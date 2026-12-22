@@ -15,6 +15,7 @@ import { InviteButton, ResetTwoFactorButton } from "./LoginButtons";
 import { CertificateForm } from "@/components/CertificateForm";
 import { RetentionLaw } from "@/components/RetentionLaw";
 import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
+import { SiteDiary } from "@/components/SiteDiary";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -291,6 +292,7 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
         </Card>
       )}
       </>)}
+      {tab === "diary" && <SiteDiary jobId={jobId} canDelete={isStaff(role)} />}
       {tab === "documents" && <JobDocuments jobId={jobId} role={role} locked={locked} />}
     </div>
   );

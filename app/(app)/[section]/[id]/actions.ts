@@ -246,7 +246,8 @@ export async function uploadJobDocument(jobId: string, _: LoginState, fd: FormDa
   if (!admin) return { error: "Uploads aren't set up on the server yet." };
   const supabase = await createClient();
   const path = `${business.id}/${jobId}/${crypto.randomUUID()}-${name}`;
-  const { data: row, error } = await supabase.from("job_documents").insert({ business_id: business.id, job_id: jobId, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null }).select("id").single();
+  const diaryId = String(fd.get("diary_id") ?? "");
+  const { data: row, error } = await supabase.from("job_documents").insert({ business_id: business.id, job_id: jobId, diary_id: isUuid(diaryId) ? diaryId : null, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null }).select("id").single();
   if (error || !row) return { error: error?.code === "P0001" ? error.message : "You can't add documents to this job." };
   const up = await admin.storage.from("job-documents").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
   if (up.error) {
@@ -254,7 +255,35 @@ export async function uploadJobDocument(jobId: string, _: LoginState, fd: FormDa
     return { error: "The upload failed. Please try again." };
   }
   revalidatePath(`/jobs/${jobId}`);
+  revalidatePath("/my-jobs");
   return { ok: `${file.name} uploaded.` };
+}
+
+/** Adds a site diary entry. Staff, or anyone on the job's team (the database checks); the author comes from the login. */
+export async function addDiaryEntry(jobId: string, note: string, day: string): Promise<{ id?: string; error?: string }> {
+  const me = await getCurrentMember();
+  const business = me?.member?.business;
+  const text = note.trim();
+  if (!isUuid(jobId) || !business) return { error: "Not found." };
+  if (!text) return { error: "Write what happened on site." };
+  if (text.length > 4000) return { error: "That's too long. Keep it under 4,000 characters." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" })) return { error: "Choose today or an earlier date." };
+  const { data, error } = await (await createClient()).from("job_diary").insert({ business_id: business.id, job_id: jobId, note: text, day }).select("id").single();
+  if (error || !data) return { error: error?.code === "P0001" ? error.message : "You can't add to this job's diary." };
+  revalidatePath(`/jobs/${jobId}`);
+  revalidatePath("/my-jobs");
+  return { id: data.id };
+}
+
+/** Removes a diary entry and its photos (staff only; the database checks). */
+export async function deleteDiaryEntry(jobId: string, entryId: string) {
+  if (!isUuid(jobId) || !isUuid(entryId)) return;
+  const supabase = await createClient();
+  const { data: photos } = await supabase.from("job_documents").select("path").eq("diary_id", entryId);
+  const { data } = await supabase.from("job_diary").delete().eq("id", entryId).select("id"); // photo rows go with it
+  const admin = adminClient();
+  if (data?.length && photos?.length && admin) await admin.storage.from("job-documents").remove(photos.map((p) => p.path));
+  revalidatePath(`/jobs/${jobId}`);
 }
 
 export async function deleteJobDocument(jobId: string, docId: string) {

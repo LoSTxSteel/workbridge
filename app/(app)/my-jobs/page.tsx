@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui";
+import { SiteDiary } from "@/components/SiteDiary";
 import { formatDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +12,7 @@ export default async function MyJobsPage() {
   const { data } = await (await createClient()).from("my_assigned_jobs").select("*").order("start_date", { nullsFirst: false });
   const jobs = (data ?? []) as MyJob[];
   // Only documents for jobs they're on come back (the database checks).
-  const { data: docData } = await (await createClient()).from("job_documents").select("id, job_id, name").in("job_id", jobs.map((j) => j.id)).order("created_at");
+  const { data: docData } = await (await createClient()).from("job_documents").select("id, job_id, name").in("job_id", jobs.map((j) => j.id)).is("diary_id", null).order("created_at"); // diary photos show in the diary
   const docs = (docData ?? []) as { id: string; job_id: string; name: string }[];
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -30,6 +31,10 @@ export default async function MyJobsPage() {
               </div>
             )}
           </dl>
+          <details className="mt-4 border-t border-slate-100 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-brand-600">Site diary and photos</summary>
+            <div className="mt-3"><SiteDiary jobId={j.id} canDelete={false} /></div>
+          </details>
         </Card>
       ))}
     </div>
