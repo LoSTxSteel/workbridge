@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { passwordProblem } from "@/lib/password";
+import { isPwned, passwordProblem, PWNED_MESSAGE } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { DEVICE_COOKIE, TRUST_COOKIE } from "@/lib/trust";
 import { createClient, inDemo, DEMO_REFUSAL } from "@/lib/supabase/server";
@@ -14,6 +14,7 @@ export async function changePassword(_: AccountState, fd: FormData): Promise<Acc
   const weak = passwordProblem(pw);
   if (weak) return { error: weak };
   if (pw !== String(fd.get("confirm") ?? "")) return { error: "The two passwords don't match." };
+  if (await isPwned(pw)) return { error: PWNED_MESSAGE };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: pw });
   return error ? { error: "Couldn't change your password. Please log out and in again, then retry." } : { ok: "Password changed." };

@@ -7,7 +7,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { isUuid, validate } from "@/lib/validate";
 import { inviteWait } from "@/lib/backupCodes";
 import { getResource } from "@/lib/resources";
-import { MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
+import { docType, MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
 import { CERT_BUCKET } from "@/lib/plantCerts";
 
 // The database decides who may do these (staff for job teams, owners/admins for certificates).
@@ -61,7 +61,7 @@ export async function addCertificate(employeeId: string | null, _prev: CertState
   if (error || !row) return { error: "You can't add this here." };
   if (photo && path) {
     const admin = adminClient();
-    const up = admin ? await admin.storage.from(CERT_BUCKET).upload(path, photo, { contentType: photo.type || "application/octet-stream", upsert: false }) : { error: true };
+    const up = admin ? await admin.storage.from(CERT_BUCKET).upload(path, photo, { contentType: docType(path), upsert: false }) : { error: true };
     if (up.error) {
       await (admin ?? supabase).from("employee_certificates").delete().eq("id", row.id); // employees can't delete, so tidy up as the server
       return { error: "The upload failed. Please try again." };
@@ -249,7 +249,7 @@ export async function uploadJobDocument(jobId: string, _: LoginState, fd: FormDa
   const diaryId = String(fd.get("diary_id") ?? "");
   const { data: row, error } = await supabase.from("job_documents").insert({ business_id: business.id, job_id: jobId, diary_id: isUuid(diaryId) ? diaryId : null, name: file.name.slice(0, 200), path, size_bytes: file.size, content_type: file.type.slice(0, 100) || null }).select("id").single();
   if (error || !row) return { error: error?.code === "P0001" ? error.message : "You can't add documents to this job." };
-  const up = await admin.storage.from("job-documents").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+  const up = await admin.storage.from("job-documents").upload(path, file, { contentType: docType(path), upsert: false });
   if (up.error) {
     await supabase.from("job_documents").delete().eq("id", row.id);
     return { error: "The upload failed. Please try again." };

@@ -7,7 +7,7 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }, // browsers only ever use https for 2 years
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" }, // safe subset: no framing, no injected <base>/plugins
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; upgrade-insecure-requests" }, // safe subset: no framing, no injected <base>/plugins, forms only post to us (or on to Stripe), never plain http
 ];
 
 // Version shown bottom-right: build date + commit, so it changes every deploy.

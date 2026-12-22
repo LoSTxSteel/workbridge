@@ -1,6 +1,6 @@
 import { adminClient } from "@/lib/supabase/admin";
 import type { createClient } from "@/lib/supabase/server";
-import { MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
+import { docType, MAX_DOC_BYTES, safeDocName } from "@/lib/docs";
 
 export const CERT_BUCKET = "job-documents"; // the same private bucket as job documents, under <business>/plant/<machine>/ or <business>/kit/<item>/
 
@@ -29,7 +29,7 @@ export async function addPlantCertificate(
     .select("id")
     .single();
   if (error || !row) return "You can't add certificates here.";
-  const up = await admin.storage.from(CERT_BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+  const up = await admin.storage.from(CERT_BUCKET).upload(path, file, { contentType: docType(path), upsert: false });
   if (up.error) {
     await supabase.from("plant_certificates").delete().eq("id", row.id);
     return "The upload failed. Please try again.";

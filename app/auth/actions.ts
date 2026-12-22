@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { sendAlert } from "@/lib/alert";
-import { passwordProblem } from "@/lib/password";
+import { isPwned, passwordProblem, PWNED_MESSAGE } from "@/lib/password";
 import { normaliseCompanyNumber } from "@/lib/companyNumber";
 
 export type FormState = { error?: string; message?: string; values?: Record<string, string> } | undefined;
@@ -35,6 +35,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     fd.get("terms") !== "on" ? "Please tick the box to agree to the terms of service." :
     passwordProblem(pw, [values.email, values.full_name, values.business_name]);
   if (error) return { error, values };
+  if (await isPwned(pw)) return { error: PWNED_MESSAGE, values };
 
   const supabase = await createClient();
   const { data: taken } = await supabase.rpc("business_name_taken", { p_name: values.business_name });
@@ -67,6 +68,7 @@ export async function joinTeam(_: FormState, fd: FormData): Promise<FormState> {
     !EMAIL.test(values.email) ? "Please enter a valid email address." :
     passwordProblem(pw, [values.email, values.full_name]);
   if (error) return { error, values };
+  if (await isPwned(pw)) return { error: PWNED_MESSAGE, values };
   const supabase = await createClient();
   const { data, error: err } = await supabase.auth.signUp({
     email: values.email,
@@ -126,6 +128,7 @@ export async function updatePassword(_: FormState, fd: FormData): Promise<FormSt
   const pw = password(fd, "password");
   const error = passwordProblem(pw) ?? (pw !== password(fd, "confirm") ? "The two passwords don't match." : undefined);
   if (error) return { error };
+  if (await isPwned(pw)) return { error: PWNED_MESSAGE };
   const supabase = await createClient();
   const { error: err } = await supabase.auth.updateUser({ password: pw });
   if (err) return { error: "Your reset link has expired. Please request a new one from the login page." };
