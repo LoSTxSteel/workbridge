@@ -73,8 +73,8 @@ export async function JobSafety({ jobId }: { jobId: string }) {
                 </div>
               )}
               {doc && <details><summary className="cursor-pointer text-sm font-semibold text-slate-700">Read it</summary><div className="mt-3"><DocBody doc={doc} /></div></details>}
-              <details open={!doc}>
-                <summary className="cursor-pointer text-sm font-semibold text-brand-600">{doc ? "Edit (everyone will need to sign again)" : `Write the ${SAFETY_KINDS[kind].label}`}</summary>
+              <details>
+                <summary className={doc ? "cursor-pointer text-sm font-semibold text-brand-600" : "inline-flex cursor-pointer list-none items-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500"}>{doc ? "Edit (everyone will need to sign again)" : `Write the ${SAFETY_KINDS[kind].label}`}</summary>
                 <div className="mt-3"><SafetyDocForm jobId={jobId} kind={kind} title={doc?.title} sections={doc?.sections} documentId={doc?.document_id} docs={files} /></div>
               </details>
             </div>

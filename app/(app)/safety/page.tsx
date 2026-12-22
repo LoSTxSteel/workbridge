@@ -107,12 +107,15 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
                   <span className="flex items-center gap-2"><Badge tone={due! < today ? "red" : "amber"}>Due {day(due!)}</Badge><ChevronRight className="h-4 w-4 text-slate-400" aria-hidden /></span>
                 </Link></li>
               ))}
-              {jobRows.flatMap((j) => KINDS.filter((k) => j.status[k].state === "missing" || j.status[k].state === "partial").map((k) => (
-                <li key={`${j.id}-${k}`}><Link href={`/jobs/${j.id}?tab=safety`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brand-600">
-                  <span><span className="font-semibold text-slate-900">{j.name}</span><span className="text-slate-500"> · {SAFETY_KINDS[k].label}</span></span>
-                  <span className="flex items-center gap-2"><StatusBadge s={j.status[k]} /><ChevronRight className="h-4 w-4 text-slate-400" aria-hidden /></span>
+              {jobRows.filter((j) => KINDS.some((k) => j.status[k].state === "missing" || j.status[k].state === "partial")).map((j) => (
+                <li key={j.id}><Link href={`/jobs/${j.id}?tab=safety`} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm hover:text-brand-600">
+                  <span className="font-semibold text-slate-900">{j.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    {KINDS.map((k) => <span key={k} className="inline-flex items-center gap-1 text-xs text-slate-500">{SAFETY_KINDS[k].label}<StatusBadge s={j.status[k]} /></span>)}
+                    <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
+                  </span>
                 </Link></li>
-              )))}
+              ))}
               {riddorOpen.length === 0 && jobRows.every((j) => KINDS.every((k) => j.status[k].state === "done" || j.status[k].state === "no_team")) && (
                 <li className="flex items-center gap-2 py-3 text-sm text-emerald-700"><CheckCircle2 className="h-4 w-4" aria-hidden />Everything is up to date.</li>
               )}
