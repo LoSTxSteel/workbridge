@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Upload } from "lucide-react";
 import { Card } from "@/components/ui";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
-import { BusinessForm } from "./BusinessForm";
+import { BusinessForm, LogoForm } from "./BusinessForm";
+import { adminClient } from "@/lib/supabase/admin";
 import { setSupportAccess } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -14,9 +15,10 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const bid = me!.member!.business!.id;
   const [{ data }, { data: log }] = await Promise.all([
-    supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days, support_access_until").eq("id", bid).maybeSingle(),
+    supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days, support_access_until, logo_path").eq("id", bid).maybeSingle(),
     supabase.from("support_actions").select("at, action, detail, by_support").eq("business_id", bid).order("at", { ascending: false }).limit(10),
   ]);
+  const logoUrl = data?.logo_path ? (await adminClient()?.storage.from("job-documents").createSignedUrl(data.logo_path, 600))?.data?.signedUrl ?? null : null;
   const until = data?.support_access_until ? new Date(data.support_access_until) : null;
   const open = !!until && until > new Date();
   const when = (d: string | Date) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -25,6 +27,9 @@ export default async function SettingsPage() {
       <h1 className="text-2xl font-semibold text-slate-900">Settings</h1>
       <Card title="Business details" subtitle="Shown on your quotes and invoices">
         <BusinessForm values={(data ?? {}) as Record<string, string | number | null>} />
+      </Card>
+      <Card title="Logo" subtitle="Printed at the top of your quotes and invoices">
+        <LogoForm logoUrl={logoUrl} />
       </Card>
       <Card title="Import data" subtitle="Moving from spreadsheets, Sage, Xero or QuickBooks? Bring your records in.">
         <div>

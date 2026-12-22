@@ -12,6 +12,8 @@ export type PdfInput = {
   customer: { company_name: string; contact_name?: string | null; address?: string | null; email?: string | null };
   jobName?: string | null;
   siteAddress?: string | null;
+  poNumber?: string | null;
+  logo?: { bytes: Uint8Array; png: boolean } | null;
   lines: Line[];
   paid: number;
   notes?: string | null;
@@ -79,26 +81,36 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
     }
   };
 
-  // Header: business on the left, document title on the right
-  text(d.business.name, M, y, { size: 18, f: bold });
-  text(d.kind === "quote" ? "QUOTE" : "INVOICE", A4.w - M, y, { size: 18, f: bold, color: BRAND, right: true });
-  y -= 18;
-  const businessLines = [d.business.address, d.business.phone, d.business.email].filter(Boolean).flatMap((s) => wrap(String(s), font, 9, 240));
+  // Header: logo (or business name) on the left, document title and details on the right
+  const top = y;
+  text(d.kind === "quote" ? "QUOTE" : "INVOICE", A4.w - M, top, { size: 18, f: bold, color: BRAND, right: true });
+  let ly = top - 18;
+  const logo = d.logo ? await (d.logo.png ? pdf.embedPng(d.logo.bytes) : pdf.embedJpg(d.logo.bytes)).catch(() => null) : null; // a broken image just drops the logo
+  if (logo) {
+    const s = Math.min(170 / logo.width, 56 / logo.height);
+    page.drawImage(logo, { x: M, y: top + 14 - logo.height * s, width: logo.width * s, height: logo.height * s });
+    ly = top + 14 - logo.height * s - 16;
+    text(d.business.name, M, ly, { size: 10, f: bold });
+    ly -= 13;
+  } else text(d.business.name, M, top, { size: 18, f: bold });
+  for (const l of [d.business.address, d.business.phone, d.business.email].filter(Boolean).flatMap((s) => wrap(String(s), font, 9, 240))) {
+    text(l, M, ly, { size: 9, color: GREY });
+    ly -= 13;
+  }
   const meta: [string, string][] = [
     [d.kind === "quote" ? "Quote number" : "Invoice number", d.number],
+    ...(d.poNumber ? [["Your PO number", d.poNumber] as [string, string]] : []),
     ["Date", d.issueDate],
     ...(d.dueDate ? [[d.kind === "quote" ? "Valid until" : "Payment due", d.dueDate] as [string, string]] : []),
     ...(d.business.vat_number ? [["VAT number", d.business.vat_number] as [string, string]] : []),
   ];
-  const headerRows = Math.max(businessLines.length, meta.length);
-  for (let i = 0; i < headerRows; i++) {
-    if (businessLines[i]) text(businessLines[i], M, y, { size: 9, color: GREY });
-    if (meta[i]) {
-      text(meta[i][0], A4.w - M - 110, y, { size: 9, color: GREY, right: true });
-      text(meta[i][1], A4.w - M, y, { size: 9, f: bold, right: true });
-    }
-    y -= 13;
+  let my = top - 18;
+  for (const [k, v] of meta) {
+    text(k, A4.w - M - 110, my, { size: 9, color: GREY, right: true });
+    text(v, A4.w - M, my, { size: 9, f: bold, right: true });
+    my -= 13;
   }
+  y = Math.min(ly, my);
 
   // Totals are worked out early so the amount due can lead the page.
   const t = totals(d.lines, d.reverseCharge, d.cisRate ?? null, d.retentionRate ?? null);
@@ -184,7 +196,7 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   // Notes, then how to pay, then the tax wording as small print
   const para = (title: string, body: string, size: number) => {
     const lines = wrap(body, font, size, A4.w - 2 * M);
-    newPageIfNeeded(lines.length * (size + 3) + 30);
+    newPageIfNeeded(lines.length * (size + 3) + (title ? 27 : 14));
     y -= 14;
     if (title) { text(title, M, y, { size: 8, f: bold, color: GREY }); y -= 13; }
     for (const l of lines) { text(l, M, y, { size, color: title ? NAVY : GREY }); y -= size + 3; }

@@ -26,7 +26,7 @@ export function DocumentForm({
   kind: "quote" | "invoice";
   customers: Opt[];
   jobs: Opt[];
-  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; reverse_charge?: boolean; cis_rate?: number | null; retention_rate?: number | null; lines: Row[] };
+  initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; po_number?: string; reverse_charge?: boolean; cis_rate?: number | null; retention_rate?: number | null; lines: Row[] };
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
@@ -171,6 +171,10 @@ export function DocumentForm({
       </section>
 
       <section className={section}>
+        <label className="mb-4 block text-sm font-semibold text-slate-900">
+          Customer PO / order number <span className="font-normal text-slate-500">(optional)</span>
+          <input name="po_number" defaultValue={initial.po_number ?? ""} maxLength={50} placeholder="e.g. PO-88213" className={field} />
+        </label>
         <label className="block text-sm font-semibold text-slate-900">
           Notes shown on the {kind}
           <textarea name="notes" defaultValue={initial.notes ?? ""} rows={2} maxLength={2000} placeholder="e.g. Payment terms, bank details or a thank you." className={field} />

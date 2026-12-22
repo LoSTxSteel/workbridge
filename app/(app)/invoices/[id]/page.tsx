@@ -97,6 +97,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             {doc.reverse_charge && <p className="pt-1 text-xs text-slate-500">Reverse charge: customer to pay the VAT to HMRC.</p>}
             {!isQuote && payments.length > 0 && <div className="flex justify-between font-semibold text-slate-900"><dt>Balance due</dt><dd>{formatPence(balance)}</dd></div>}
           </dl>
+          {doc.po_number && <p className="mt-4 text-sm text-slate-600">Customer PO: <span className="font-medium text-slate-900">{doc.po_number}</span></p>}
           {doc.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{doc.notes}</p>}
         </Card>
       )}
@@ -112,7 +113,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
                 kind={doc.kind}
                 customers={customers}
                 jobs={jobs}
-                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, reverse_charge: doc.reverse_charge === true, cis_rate: cisRate, retention_rate: retentionRate, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate, is_labour: !!l.is_labour })) }}
+                initial={{ customer_id: doc.customer_id, job_id: doc.job_id ?? undefined, issue_date: doc.issue_date, due_date: doc.due_date ?? undefined, notes: doc.notes ?? undefined, po_number: doc.po_number ?? undefined, reverse_charge: doc.reverse_charge === true, cis_rate: cisRate, retention_rate: retentionRate, lines: lines.map((l) => ({ description: l.description, quantity: String(l.quantity), unit_price: l.unit_price.toFixed(2), vat_rate: l.vat_rate, is_labour: !!l.is_labour })) }}
                 submitLabel="Save draft"
               />
             );
