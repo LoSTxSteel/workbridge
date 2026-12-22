@@ -17,7 +17,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 import { completeJob, markJobPaid, reopenJob } from "./actions";
 
-const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["diary", "Site diary"], ["documents", "Documents"]];
+const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["diary", "Site diary"], ["safety", "Safety"], ["documents", "Documents"]];
 
 export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string; upload?: string; year?: string }> }) {
   const { section, id } = await params;

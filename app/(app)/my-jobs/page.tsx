@@ -1,7 +1,8 @@
 import { Card } from "@/components/ui";
 import { SiteDiary } from "@/components/SiteDiary";
 import { formatDate } from "@/lib/dates";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentMember } from "@/lib/supabase/server";
+import { MySafety } from "@/components/JobSafety";
 
 type MyJob = { id: string; name: string; site_address: string | null; description: string | null; start_date: string | null; due_date: string | null; status: string; customer_name: string | null };
 const STATUS: Record<string, string> = { planned: "Planned", in_progress: "In progress", on_hold: "On hold", completed: "Completed", cancelled: "Cancelled" };
@@ -14,6 +15,10 @@ export default async function MyJobsPage() {
   // Only documents for jobs they're on come back (the database checks).
   const { data: docData } = await (await createClient()).from("job_documents").select("id, job_id, name").in("job_id", jobs.map((j) => j.id)).is("diary_id", null).order("created_at"); // diary photos show in the diary
   const docs = (docData ?? []) as { id: string; job_id: string; name: string }[];
+  const me = await getCurrentMember();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: emp } = await supabase.from("employees").select("id").eq("business_id", me?.member?.business?.id ?? "").eq("user_id", user?.id ?? "").maybeSingle();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold text-slate-900">My jobs</h1>
@@ -31,6 +36,10 @@ export default async function MyJobsPage() {
               </div>
             )}
           </dl>
+          <details open className="mt-4 border-t border-slate-100 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold text-brand-600">RAMS and site induction</summary>
+            <div className="mt-3"><MySafety jobId={j.id} employeeId={emp?.id ?? null} name={me?.member?.full_name ?? ""} /></div>
+          </details>
           <details className="mt-4 border-t border-slate-100 pt-3">
             <summary className="cursor-pointer text-sm font-semibold text-brand-600">Site diary and photos</summary>
             <div className="mt-3"><SiteDiary jobId={j.id} canDelete={false} /></div>
