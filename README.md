@@ -93,7 +93,7 @@ Done:
 - [ ] Supabase: connect a proper email service (e.g. Resend) so sign-up and reset emails aren't limited to a few per hour, and brand the email templates.
 - [ ] Supabase: switch on leaked-password protection (Authentication settings).
 - [ ] Supabase Pro (about $25/month) for daily backups before real customers rely on it.
-- [ ] Approve the database change that stops sent invoices being deleted (prepared, waiting for your OK).
+- [x] Sent invoices can no longer be deleted or put back to draft (applied 22 Dec 2026).
 - [ ] Complete the privacy notice and terms; register with the ICO if required.
 - [ ] Stripe: see **Subscriptions** below.
 - [ ] Netlify Pro (about $19/month) and ask Netlify to move functions to **Frankfurt** (next to the database). This is the biggest speed improvement left.
