@@ -2,14 +2,17 @@ import Link from "next/link";
 import { PASSWORD_HINT } from "@/lib/password";
 import { AuthForm } from "@/components/AuthForm";
 import { signUp } from "@/app/auth/actions";
+import { REF_CODE } from "@/lib/referrals";
 
-export default function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
+  const ref = REF_CODE.test((await searchParams).ref ?? "") ? (await searchParams).ref! : null;
   return (
     <>
       <h1 className="text-xl font-semibold text-slate-900">Create your Worksbridge account</h1>
       <p className="mb-6 mt-1 text-sm text-slate-500">Free for 14 days once your account is approved — no card needed. You&apos;ll be the owner and can invite your team later. <a href="/pricing" className="font-medium text-brand-600 hover:text-brand-500">See prices</a></p>
+      {ref && <p className="mb-5 rounded-lg bg-mint px-4 py-3 text-sm font-medium text-slate-800">You were invited by another firm. When you subscribe after your trial, you both get a month&apos;s subscription off.</p>}
       <AuthForm
-        action={signUp}
+        action={signUp.bind(null, ref)}
         submitLabel="Create account"
         fields={[
           { name: "full_name", label: "Your name", autoComplete: "name" },

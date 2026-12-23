@@ -16,7 +16,9 @@ export function reminderStep(daysOverdue: number): number {
 
 export const looksLikeEmail = (s: string) => /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(s) && s.length <= 254;
 const gbp = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const firmFooter = (f: Firm) => [f.name, f.phone, f.email].filter(Boolean).join("\n");
+// Every customer email ends with a short line about Worksbridge: free advertising to other trade firms.
+const MADE_WITH = "\n\n--\nSent with Worksbridge, job, invoice and CIS software for trade firms. Free trial: https://worksbridge.co.uk/?ref=email";
+const firmFooter = (f: Firm) => [f.name, f.phone, f.email].filter(Boolean).join("\n") + MADE_WITH;
 export type Firm = { name: string; email: string | null; phone: string | null; bank_details: string | null };
 
 export function documentEmail(o: { firm: Firm; kind: "quote" | "invoice" | "credit_note"; number: string; amount: number; dueDate: string | null; contact: string | null; message: string }) {

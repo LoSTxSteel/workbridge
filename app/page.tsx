@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/Site";
 import { Contours } from "@/components/Contours";
 import { JobHub } from "@/components/JobHub";
 import { money, PLANS, QUOTE_NOTE, TRIAL_DAYS, type PlanKey } from "@/lib/plans";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata = {
   title: "Worksbridge: job, plant and money software for small groundworks and trade firms",
@@ -77,7 +78,7 @@ export default function HomePage() {
                 </form>
               </div>
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-white/65">
-                {["No card needed", "No contract", "Cancel any time", `From £${money(PLANS.starter.monthly)} a month`].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-hivis" aria-hidden />{t}</li>)}
+                {["No card needed", "No contract", "We move your data for free", `From £${money(PLANS.starter.monthly)} a month`].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-hivis" aria-hidden />{t}</li>)}
               </ul>
             </div>
 
@@ -153,14 +154,27 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Link href="/cis-calculator" className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-ink p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <Link href="/tools" className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-ink p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
             <Contours className="text-azure/20" />
             <span className="relative">
-              <span className="font-display block text-2xl font-extrabold sm:text-3xl">Paying a subcontractor this week?</span>
-              <span className="mt-2 block max-w-[56ch] leading-relaxed text-white/70">Our free CIS calculator shows what to hold back for HMRC, what to pay them and when the return is due. No sign-up needed.</span>
+              <span className="font-display block text-2xl font-extrabold sm:text-3xl">Free tools for the questions that come up every week</span>
+              <span className="mt-2 block max-w-[60ch] leading-relaxed text-white/70">CIS calculator, retention calculator, VAT reverse charge checker and RIDDOR deadline checker. No sign-up needed.</span>
             </span>
-            <span className="relative inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-sun px-5 py-3 font-bold text-ink sm:self-center">Open the CIS calculator<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+            <span className="relative inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-sun px-5 py-3 font-bold text-ink sm:self-center">Open the free tools<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
           </Link>
+        </section>
+
+        <section className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col gap-5 rounded-2xl border-2 border-brand-600 bg-mint p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div>
+              <p className="font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">We&apos;ll move your data for you. Free.</p>
+              <p className="mt-2 max-w-[62ch] leading-relaxed text-slate-700">Switching from spreadsheets, Sage, Xero, QuickBooks or another app? Start your trial, then email us your files. We&apos;ll bring your customers, staff, vans, plant and jobs across for you.</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link href="/signup" className="rounded-md bg-brand-600 px-5 py-3 font-bold text-white hover:bg-brand-500">Start free trial</Link>
+              <a href={`mailto:${LEGAL.email}?subject=${encodeURIComponent("Please move my data to Worksbridge")}`} className="rounded-md border-2 border-slate-900 px-5 py-2.5 font-bold text-slate-900 hover:bg-white">Email us your files</a>
+            </div>
+          </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
@@ -169,7 +183,7 @@ export default function HomePage() {
             <span className="absolute left-0 right-0 top-5 hidden h-px bg-slate-200 md:block" aria-hidden />
             {[
               ["Sign up", "Tell us your business name. We check every new account before it goes live, to keep out fake businesses."],
-              ["Bring your lists across", "Paste your customers, staff, vans and plant from Excel, or upload an export from your accounts software. Stuck? Send it to us and we'll help."],
+              ["Bring your lists across", "Paste your customers, staff, vans and plant from Excel, or upload an export from your accounts software. Or send us your files and we'll move everything across for you, free."],
               ["Invite your team", "Each person gets an email, picks their own password and sees only what you allow."],
             ].map(([t, d], i) => (
               <li key={t} className="relative">

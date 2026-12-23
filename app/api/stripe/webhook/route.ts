@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { sendAlert } from "@/lib/alert";
 import { isFullRefund, stripe, subscriptionUpdate, verifyStripeSignature, type Sub } from "@/lib/stripe";
+import { rewardReferral } from "@/lib/referrals";
 
 // Stripe tells us here when someone subscribes, changes plan, fails a payment or cancels.
 // Every message is checked against the webhook secret before anything changes.
@@ -45,9 +46,14 @@ export async function POST(request: Request) {
       if (s.subscription && s.client_reference_id) await apply(await stripe<Sub>("GET", `subscriptions/${s.subscription}`), s.client_reference_id);
     } else if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
       // Invoices name their subscription (newer API: under parent.subscription_details); the subscription carries our business id.
-      const inv = event.data.object as { subscription?: string; parent?: { subscription_details?: { subscription?: string } } };
+      const inv = event.data.object as { subscription?: string; amount_paid?: number; parent?: { subscription_details?: { subscription?: string } } };
       const subId = inv.parent?.subscription_details?.subscription ?? inv.subscription;
-      if (subId) await apply(await stripe<Sub>("GET", `subscriptions/${subId}`));
+      if (subId) {
+        const sub = await stripe<Sub>("GET", `subscriptions/${subId}`);
+        await apply(sub);
+        // First real payment by a referred firm: a month off for both (once). A failure here mustn't block the payment update.
+        if (event.type === "invoice.paid" && (inv.amount_paid ?? 0) > 0 && sub.metadata?.business_id) await rewardReferral(db, sub.metadata.business_id).catch((e) => log("referral reward failed", event.type, String(e)));
+      }
     } else if (event.type === "charge.refunded") {
       // Refund policy: a full refund ends the paid plan straight away, monthly or yearly. The account goes read-only
       // (data kept, downloadable). Cancelling in Stripe also stops any further charge.

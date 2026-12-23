@@ -32,6 +32,9 @@ const LINE = rgb(0.85, 0.87, 0.9);
 const BRAND = rgb(0.03, 0.48, 0.27); // Workbridge green, #087a45
 const TINT = rgb(0.93, 0.97, 0.95);
 const SOFT = rgb(0.96, 0.97, 0.98);
+const LINE_TEXT = rgb(0.62, 0.66, 0.72);
+/** Quiet credit at the foot of every PDF: each invoice a firm sends tells its customer where it was made. */
+export const MADE_WITH = "Sent with Worksbridge: jobs, invoices and CIS for trade firms · worksbridge.co.uk";
 
 const gbp = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 // The built-in PDF fonts only cover Western European characters; swap anything else for "?" rather than failing.
@@ -240,10 +243,11 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
     p.drawText(safe(legal), { x: M, y: 28, size: 7.5, font, color: GREY });
     const pg = `Page ${i + 1} of ${all.length}`;
     p.drawText(pg, { x: A4.w - M - font.widthOfTextAtSize(pg, 7.5), y: 28, size: 7.5, font, color: GREY });
+    p.drawText(MADE_WITH, { x: A4.w / 2 - font.widthOfTextAtSize(MADE_WITH, 7) / 2, y: 15, size: 7, font, color: LINE_TEXT });
   });
 
   return pdf.save();
 }
 
 // Shared with the statement PDF so both look the same.
-export { A4, M, NAVY, GREY, LINE, BRAND, TINT, SOFT, gbp, safe, wrap };
+export { A4, M, NAVY, GREY, LINE, LINE_TEXT, BRAND, TINT, SOFT, gbp, safe, wrap };

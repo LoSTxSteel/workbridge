@@ -7,7 +7,7 @@ import { Contours } from "./Contours";
 
 import { createClient } from "@/lib/supabase/server";
 
-const LINKS = [["/pricing", "Prices"], ["/guides", "Guides"], ["/cis-calculator", "CIS calculator"]] as const;
+const LINKS = [["/pricing", "Prices"], ["/guides", "Guides"], ["/tools", "Free tools"]] as const;
 
 // Header and footer for the public website (front page, prices, legal pages).
 export async function SiteHeader() {
@@ -56,7 +56,7 @@ export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden bg-forest-950 pb-20 text-white/70 sm:pb-0">
       <Contours className="text-white/[0.07]" />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1.2fr_1fr_1fr]">
         <div>
           <span className="flex items-center gap-2.5"><Logo /><span className="font-display text-xl font-extrabold text-white">Worksbridge</span></span>
           <p className="mt-3 max-w-[34ch] text-sm leading-relaxed">Jobs, plant, people and money for small UK groundworks and trade firms. Made in Newton Aycliffe.</p>
@@ -69,7 +69,8 @@ export function SiteFooter() {
           )}
         </div>
         {[
-          ["Product", [["/pricing", "Prices"], ["/guides", "Guides"], ["/cis-calculator", "CIS calculator"], ["/signup", "Start free trial"]]],
+          ["Product", [["/pricing", "Prices"], ["/guides", "Guides"], ["/signup", "Start free trial"]]],
+          ["Free tools", [["/cis-calculator", "CIS calculator"], ["/retention-calculator", "Retention calculator"], ["/reverse-charge-checker", "VAT reverse charge checker"], ["/riddor-checker", "RIDDOR deadline checker"]]],
           ["Legal", [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refunds", "Refunds"]]],
           ["Contact", [[`mailto:${LEGAL.email}`, LEGAL.email], [`mailto:${LEGAL.dataEmail}`, LEGAL.dataEmail]]],
         ].map(([title, links]) => (

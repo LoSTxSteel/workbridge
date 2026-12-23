@@ -6,17 +6,27 @@ import { billingState, money, PLANS, TRIAL_DAYS, type Interval, type PlanKey } f
 import { stripeReady } from "@/lib/stripe";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { openPortal, startCheckout } from "./actions";
+import { ReferralCard } from "@/components/ReferralCard";
+import { adminClient } from "@/lib/supabase/admin";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ interval?: string; success?: string; error?: string }> }) {
   const me = await getCurrentMember();
   const sp = await searchParams;
   const interval: Interval = sp.interval === "year" ? "year" : "month";
   const supabase = await createClient();
-  const { data } = await supabase.from("businesses").select("plan, billing_status, trial_ends_at, current_period_end, billing_interval, stripe_customer_id").eq("id", me!.member!.business!.id).maybeSingle();
+  const { data } = await supabase.from("businesses").select("plan, billing_status, trial_ends_at, current_period_end, billing_interval, stripe_customer_id, referral_code").eq("id", me!.member!.business!.id).maybeSingle();
   const b = (data ?? { plan: "trial", billing_status: "trialing", trial_ends_at: null }) as { plan: string; billing_status: string; trial_ends_at: string | null; current_period_end: string | null; billing_interval: string | null; stripe_customer_id: string | null };
   const s = billingState(b);
   const isOwner = me!.member!.role === "owner";
   const ready = stripeReady();
+  // Other firms' rows are hidden from users, so count referrals with the server key (counts only).
+  const db = adminClient();
+  const bid = me!.member!.business!.id;
+  const [joinedQ, rewardedQ] = db ? await Promise.all([
+    db.from("businesses").select("id", { count: "exact", head: true }).eq("referred_by", bid),
+    db.from("referral_rewards").select("referred_business", { count: "exact", head: true }).eq("referrer", bid),
+  ]) : [{ count: 0 }, { count: 0 }];
+  const code = (data as { referral_code?: string } | null)?.referral_code;
   const current = b.billing_status === "active" || b.billing_status === "past_due" ? b.plan : null;
 
   return (
@@ -78,6 +88,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <p className="text-xs text-slate-500">Pay by card, Apple Pay, Google Pay or Direct Debit through Stripe. Worksbridge never sees your card details. Cancel any time.</p>
         </>
       )}
+
+      {code && (me!.member!.role === "owner" || me!.member!.role === "admin") && <ReferralCard link={`https://worksbridge.co.uk/signup?ref=${code}`} joined={joinedQ.count ?? 0} rewarded={rewardedQ.count ?? 0} />}
 
       {isOwner && b.stripe_customer_id && ready && (
         <Card title="Manage subscription" subtitle="Change plan, update payment details, download receipts or cancel">

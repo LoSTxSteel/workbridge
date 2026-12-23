@@ -2,7 +2,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 const RED = rgb(0.75, 0.15, 0.15);
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { A4, BRAND, GREY, LINE, M, NAVY, SOFT, TINT, gbp, safe, wrap } from "./pdf";
+import { A4, BRAND, GREY, LINE, LINE_TEXT, M, MADE_WITH, NAVY, SOFT, TINT, gbp, safe, wrap } from "./pdf";
 import { formatDate } from "./dates";
 import { adminClient } from "./supabase/admin";
 
@@ -96,6 +96,9 @@ export async function statementPdf(s: NonNullable<Awaited<ReturnType<typeof stat
     text("HOW TO PAY", M + 14, y - 4, { size: 8, f: bold, color: BRAND }); y -= 20;
     for (const l of lines) { text(l, M + 14, y, { size: 9.5 }); y -= 13; }
   }
-  pdf.getPages().forEach((p, i, all) => p.drawText(`Page ${i + 1} of ${all.length}`, { x: A4.w - M - 50, y: 28, size: 8, font, color: GREY }));
+  pdf.getPages().forEach((p, i, all) => {
+    p.drawText(`Page ${i + 1} of ${all.length}`, { x: A4.w - M - 50, y: 28, size: 8, font, color: GREY });
+    p.drawText(MADE_WITH, { x: A4.w / 2 - font.widthOfTextAtSize(MADE_WITH, 7) / 2, y: 15, size: 7, font, color: LINE_TEXT });
+  });
   return pdf.save();
 }
