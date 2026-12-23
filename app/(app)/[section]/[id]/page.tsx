@@ -17,7 +17,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 import { completeJob, markJobPaid, reopenJob } from "./actions";
 
-const JOB_TABS = [["details", "Details"], ["money", "Money"], ["team", "Team & vehicles"], ["diary", "Site diary"], ["safety", "Safety"], ["documents", "Documents"]];
+const JOB_TABS = [["details", "Details"], ["money", "Money"], ["valuations", "Valuations"], ["team", "Team & vehicles"], ["diary", "Site diary"], ["safety", "Safety"], ["documents", "Documents"]];
 
 export default async function RecordPage({ params, searchParams }: { params: Promise<{ section: string; id: string }>; searchParams: Promise<{ tab?: string; upload?: string; year?: string }> }) {
   const { section, id } = await params;
@@ -103,7 +103,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
 
       {section === "jobs" && (
         <nav aria-label="Job sections" className="flex gap-1 overflow-x-auto rounded-full bg-slate-100 p-1">
-          {JOB_TABS.map(([t, label]) => (
+          {JOB_TABS.filter(([t]) => t !== "valuations" || role === "owner" || role === "admin").map(([t, label]) => (
             <Link key={t} href={`/jobs/${id}${t === "details" ? "" : `?tab=${t}`}`} aria-current={t === tab ? "page" : undefined}
               className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium ${t === tab ? "bg-slate-900 text-card" : "text-slate-600 hover:text-slate-900"}`}>{label}</Link>
           ))}

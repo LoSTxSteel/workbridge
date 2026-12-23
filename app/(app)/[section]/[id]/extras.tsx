@@ -16,7 +16,10 @@ import { CertificateForm } from "@/components/CertificateForm";
 import { RetentionLaw } from "@/components/RetentionLaw";
 import { JobAddForm, TakePhoto, UploadDocument } from "./JobAdd";
 import { SiteDiary } from "@/components/SiteDiary";
+import { EmailForm } from "@/app/(app)/invoices/EmailForm";
+import { emailStatement } from "@/app/(app)/invoices/emailActions";
 import { JobSafety } from "@/components/JobSafety";
+import { JobValuations } from "@/components/JobValuations";
 
 const isAdmin = (role: Role) => role === "owner" || role === "admin";
 const isStaff = (role: Role) => role !== "employee";
@@ -294,6 +297,7 @@ export async function JobExtras({ job, role, tab }: { job: Record<string, unknow
       )}
       </>)}
       {tab === "safety" && <JobSafety jobId={jobId} />}
+      {tab === "valuations" && (isAdmin(role) ? <JobValuations jobId={jobId} contractSum={Number(job.value ?? 0)} /> : <p className="text-sm text-slate-500 lg:col-span-3">Only owners and admins can see valuations.</p>)}
       {tab === "diary" && <SiteDiary jobId={jobId} canDelete={isStaff(role)} />}
       {tab === "documents" && <JobDocuments jobId={jobId} role={role} locked={locked} />}
     </div>
@@ -313,8 +317,15 @@ export async function CustomerExtras({ customerId, role }: { customerId: string;
   const paid = payments.filter((p) => p.status === "paid").reduce((s, p) => s + Number(p.amount), 0);
   const owed = payments.filter((p) => p.status === "unpaid").reduce((s, p) => s + Number(p.amount), 0);
 
+  const { data: cust } = isAdmin(role) ? await supabase.from("customers").select("email").eq("id", customerId).maybeSingle() : { data: null };
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {isAdmin(role) && (
+        <Card title="Statement" subtitle="Every unpaid invoice for this customer, with the total owed" className="lg:col-span-2">
+          <a href={`/statements/${customerId}`} className="mb-4 inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Download statement (PDF)</a>
+          <EmailForm action={emailStatement.bind(null, customerId)} defaultTo={(cust as { email?: string | null } | null)?.email ?? ""} label="Email statement" />
+        </Card>
+      )}
       <Card title="Jobs" subtitle={`${jobList.length} for this customer`}>
         <ul className="divide-y divide-slate-100">
           {jobList.map((j) => (
