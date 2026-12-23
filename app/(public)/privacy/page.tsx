@@ -92,6 +92,7 @@ export default function PrivacyPage() {
         <li><strong>Remember this device cookies</strong> (strictly necessary): only set if you tick &ldquo;Remember this device&rdquo; at the two-step code. They let this device skip the code for 14 days.</li>
         <li><strong>Trial reminder cookie</strong> (strictly necessary): remembers that you closed the &ldquo;choose a plan&rdquo; reminder, for 20 hours.</li>
         <li><strong>Payment cookies</strong> (Stripe): set on Stripe&apos;s own payment pages to process payments and prevent fraud.</li>
+        <li><strong>Trustpilot review box</strong>: only on the Plan &amp; billing page inside Worksbridge, for owners and admins. It loads from Trustpilot, which receives your browser&apos;s details (such as your IP address) and may set its own cookies. See Trustpilot&apos;s privacy policy. Our public website only links to Trustpilot.</li>
       </ul>
       <p>We don&apos;t use advertising or tracking cookies. You can delete or block cookies in your browser settings, but you&apos;ll need login cookies to use Worksbridge.</p>
 

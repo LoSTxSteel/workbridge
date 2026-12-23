@@ -7,6 +7,7 @@ import { stripeReady } from "@/lib/stripe";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { openPortal, startCheckout } from "./actions";
 import { ReferralCard } from "@/components/ReferralCard";
+import { TrustpilotBox } from "@/components/TrustpilotBox";
 import { adminClient } from "@/lib/supabase/admin";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ interval?: string; success?: string; error?: string }> }) {
@@ -90,6 +91,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       )}
 
       {code && (me!.member!.role === "owner" || me!.member!.role === "admin") && <ReferralCard link={`https://worksbridge.co.uk/signup?ref=${code}`} joined={joinedQ.count ?? 0} rewarded={rewardedQ.count ?? 0} />}
+
+      {(me!.member!.role === "owner" || me!.member!.role === "admin") && (
+        <Card title="Enjoying Worksbridge?" subtitle="A quick review on Trustpilot helps other trade firms find us. Good or bad, we read every one.">
+          <TrustpilotBox />
+        </Card>
+      )}
 
       {isOwner && b.stripe_customer_id && ready && (
         <Card title="Manage subscription" subtitle="Change plan, update payment details, download receipts or cancel">

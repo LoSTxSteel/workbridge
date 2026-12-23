@@ -69,7 +69,7 @@ export function SiteFooter() {
           )}
         </div>
         {[
-          ["Product", [["/pricing", "Prices"], ["/guides", "Guides"], ["/signup", "Start free trial"]]],
+          ["Product", [["/pricing", "Prices"], ["/guides", "Guides"], ["/signup", "Start free trial"], ["https://uk.trustpilot.com/review/worksbridge.co.uk", "Our reviews on Trustpilot"]]],
           ["Free tools", [["/cis-calculator", "CIS calculator"], ["/retention-calculator", "Retention calculator"], ["/reverse-charge-checker", "VAT reverse charge checker"], ["/riddor-checker", "RIDDOR deadline checker"]]],
           ["Legal", [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refunds", "Refunds"]]],
           ["Contact", [[`mailto:${LEGAL.email}`, LEGAL.email], [`mailto:${LEGAL.dataEmail}`, LEGAL.dataEmail]]],
