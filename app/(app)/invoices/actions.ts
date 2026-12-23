@@ -7,7 +7,7 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 
 export type DocState = { error?: string; ok?: string } | undefined;
-type Kind = "quote" | "invoice";
+type Kind = "quote" | "invoice" | "credit_note";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const optDate = (v: FormDataEntryValue | null) => (DATE.test(String(v ?? "")) ? String(v) : null);
@@ -67,7 +67,10 @@ export async function updateDraft(id: string, _: DocState, fd: FormData): Promis
   const parsed = parseLines(String(fd.get("lines") ?? ""));
   if ("error" in parsed) return parsed;
   // Only drafts can be edited (the database also refuses line changes once sent).
-  const { data, error } = await a.supabase.from("documents").update(f).eq("id", id).eq("status", "draft").select("id");
+  // A credit note keeps its invoice's customer, job, CIS and VAT treatment: only the date, notes and lines change.
+  const { data: cur } = await a.supabase.from("documents").select("kind").eq("id", id).maybeSingle();
+  const patch = cur?.kind === "credit_note" ? { issue_date: f.issue_date, notes: f.notes, po_number: f.po_number } : f;
+  const { data, error } = await a.supabase.from("documents").update(patch).eq("id", id).eq("status", "draft").select("id");
   if (error || !data?.length) return { error: "Only drafts can be edited." };
   const del = await a.supabase.from("document_lines").delete().eq("document_id", id);
   const ins = await a.supabase.from("document_lines").insert(parsed.lines.map((l, i) => ({ ...l, position: i, business_id: a.businessId, document_id: id })));
@@ -79,6 +82,7 @@ export async function updateDraft(id: string, _: DocState, fd: FormData): Promis
 const ALLOWED: Record<Kind, Record<string, string[]>> = {
   quote: { draft: ["sent", "void"], sent: ["accepted", "declined", "void"], accepted: ["void"], declined: ["void"], void: [] },
   invoice: { draft: ["sent", "void"], sent: ["void"], paid: [], void: [] },
+  credit_note: { draft: ["sent"], sent: ["void"], void: [] },
 };
 
 export async function setStatus(id: string, to: string) {
@@ -86,9 +90,26 @@ export async function setStatus(id: string, to: string) {
   if (!a || !isUuid(id)) return;
   const { data } = await a.supabase.from("documents").select("kind, status").eq("id", id).maybeSingle();
   if (!data || !ALLOWED[data.kind as Kind]?.[data.status as string]?.includes(to)) return;
-  await a.supabase.from("documents").update({ status: to }).eq("id", id).eq("status", data.status);
+  const { error } = await a.supabase.from("documents").update({ status: to }).eq("id", id).eq("status", data.status);
+  if (error?.code === "P0001") redirect(`/invoices/${id}?error=${encodeURIComponent(error.message)}`); // e.g. crediting more than the invoice
   revalidatePath(`/invoices/${id}`);
   revalidatePath("/invoices");
+}
+
+/** Sent invoice → a draft credit note for it, with the invoice's lines copied in to trim down. */
+export async function createCreditNote(invoiceId: string) {
+  const a = await admin();
+  if (!a || !isUuid(invoiceId)) return;
+  const { data: inv } = await a.supabase.from("documents").select("id, kind, status, customer_id, job_id, reverse_charge, cis_rate, retention_rate, po_number").eq("id", invoiceId).maybeSingle();
+  if (!inv || inv.kind !== "invoice" || !["sent", "paid"].includes(inv.status)) return;
+  const { data: cn, error } = await a.supabase.from("documents")
+    .insert({ business_id: a.businessId, kind: "credit_note", credit_for: inv.id, customer_id: inv.customer_id, job_id: inv.job_id, reverse_charge: inv.reverse_charge, cis_rate: inv.cis_rate, retention_rate: inv.retention_rate, po_number: inv.po_number })
+    .select("id").single();
+  if (error || !cn) redirect(`/invoices/${invoiceId}?error=${encodeURIComponent("Couldn't create the credit note. Please try again.")}`);
+  const { data: lines } = await a.supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour, position").eq("document_id", inv.id);
+  await a.supabase.from("document_lines").insert((lines ?? []).map((l) => ({ ...l, business_id: a.businessId, document_id: cn.id })));
+  revalidatePath(`/invoices/${invoiceId}`);
+  redirect(`/invoices/${cn.id}`);
 }
 
 export async function deleteDraft(id: string) {

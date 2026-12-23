@@ -28,7 +28,7 @@ export async function loadReportData(range: Range) {
     supabase.from("transactions").select("date, direction, amount, category, status, job_id").not("job_id", "is", null).limit(20000),
     supabase.from("jobs").select("id, name, status, value, customer:customers(company_name)").eq("archived", false).limit(2000),
     supabase.from("hires").select("job_id, start_date, actual_return, rate, rate_period").not("job_id", "is", null).limit(5000),
-    supabase.from("document_totals").select("job_id, total, status").eq("kind", "invoice").not("job_id", "is", null).limit(5000),
+    supabase.from("document_totals").select("job_id, kind, total, status").in("kind", ["invoice", "credit_note"]).not("job_id", "is", null).limit(5000),
   ]);
   const num = (r: Any) => ({ ...r, amount: Number(r.amount) });
   return {
@@ -36,6 +36,6 @@ export async function loadReportData(range: Range) {
     jobTx: ((allTxQ.data ?? []) as unknown as Any[]).map(num) as Tx[],
     jobs: ((jobsQ.data ?? []) as unknown as Any[]).map((j) => ({ id: j.id, name: j.name, status: j.status, value: j.value === null ? null : Number(j.value), customer: j.customer?.company_name ?? null })) as JobRow[],
     hires: (hiresQ.data ?? []) as unknown as HireRow[],
-    invoices: ((invQ.data ?? []) as unknown as Any[]).map((d) => ({ job_id: d.job_id, total: Number(d.total), status: d.status })) as InvoiceRow[],
+    invoices: ((invQ.data ?? []) as unknown as Any[]).map((d) => ({ job_id: d.job_id, total: d.kind === "credit_note" ? -Number(d.total) : Number(d.total), status: d.status })) as InvoiceRow[], // credit notes take off
   };
 }

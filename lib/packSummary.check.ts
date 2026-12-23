@@ -18,3 +18,16 @@ assert.equal(s.pay.net, 1570);
 assert.equal(daysOverdue("2026-12-01", "2026-12-20"), 19);
 assert.equal(daysOverdue("2026-12-25", "2026-12-20"), 0);
 console.log("packSummary ok");
+
+// A credit note arrives as negative amounts and takes sales, VAT and CIS down.
+const withCredit = packSummary({
+  invoices: [
+    { net: 1000, vat: 200, total: 1200, labour: 800, cis_deduction: 160, reverse_charge: false },
+    { net: -250, vat: -50, total: -300, labour: -250, cis_deduction: -50, reverse_charge: false },
+  ],
+  bills: [], expenses: [], pay: [], cis: [], received: [], billsPaid: [],
+});
+assert.equal(withCredit.vat.box1, 150);
+assert.equal(withCredit.vat.box6, 750);
+assert.equal(withCredit.sales.cisSuffered, 110);
+console.log("credit note pack ok");

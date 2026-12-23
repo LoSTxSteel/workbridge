@@ -3,7 +3,9 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } 
 import { totals, type Line } from "./money";
 
 export type PdfInput = {
-  kind: "quote" | "invoice";
+  kind: "quote" | "invoice" | "credit_note";
+  creditFor?: string | null; // the invoice number a credit note is for
+  credited?: number; // issued credit notes against an invoice
   number: string;
   status: string;
   issueDate: string; // "12 Dec 2026"
@@ -61,7 +63,9 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
 
 export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`${d.kind === "quote" ? "Quote" : "Invoice"} ${d.number}`);
+  const NAME = { quote: "Quote", invoice: "Invoice", credit_note: "Credit note" }[d.kind];
+  const credit = d.kind === "credit_note";
+  pdf.setTitle(`${NAME} ${d.number}`);
   pdf.setCreator("Worksbridge");
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -83,7 +87,7 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
 
   // Header: logo (or business name) on the left, document title and details on the right
   const top = y;
-  text(d.kind === "quote" ? "QUOTE" : "INVOICE", A4.w - M, top, { size: 18, f: bold, color: BRAND, right: true });
+  text(NAME.toUpperCase(), A4.w - M, top, { size: 18, f: bold, color: BRAND, right: true });
   let ly = top - 18;
   const logo = d.logo ? await (d.logo.png ? pdf.embedPng(d.logo.bytes) : pdf.embedJpg(d.logo.bytes)).catch(() => null) : null; // a broken image just drops the logo
   if (logo) {
@@ -98,10 +102,11 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
     ly -= 13;
   }
   const meta: [string, string][] = [
-    [d.kind === "quote" ? "Quote number" : "Invoice number", d.number],
+    [`${NAME} number`, d.number],
+    ...(d.creditFor ? [["Credit for invoice", d.creditFor] as [string, string]] : []),
     ...(d.poNumber ? [["Your PO number", d.poNumber] as [string, string]] : []),
     ["Date", d.issueDate],
-    ...(d.dueDate ? [[d.kind === "quote" ? "Valid until" : "Payment due", d.dueDate] as [string, string]] : []),
+    ...(d.dueDate && !credit ? [[d.kind === "quote" ? "Valid until" : "Payment due", d.dueDate] as [string, string]] : []),
     ...(d.business.vat_number ? [["VAT number", d.business.vat_number] as [string, string]] : []),
   ];
   let my = top - 18;
@@ -114,14 +119,14 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
 
   // Totals are worked out early so the amount due can lead the page.
   const t = totals(d.lines, d.reverseCharge, d.cisRate ?? null, d.retentionRate ?? null);
-  const due = Math.max(0, Math.round((t.amountDue - (d.kind === "invoice" ? d.paid : 0)) * 100) / 100);
+  const due = Math.max(0, Math.round((t.amountDue - (d.kind === "invoice" ? d.paid + (d.credited ?? 0) : 0)) * 100) / 100);
 
   // Summary band: what's owed and by when
   y -= 14;
   page.drawRectangle({ x: M, y: y - 34, width: A4.w - 2 * M, height: 46, color: TINT });
-  text(d.kind === "quote" ? "QUOTE TOTAL" : d.status === "paid" ? "PAID IN FULL" : "AMOUNT DUE", M + 14, y - 4, { size: 8, f: bold, color: BRAND });
-  text(gbp(d.kind === "quote" ? t.amountDue : due), M + 14, y - 24, { size: 18, f: bold });
-  if (d.dueDate) {
+  text(d.kind === "quote" ? "QUOTE TOTAL" : credit ? "CREDIT TOTAL" : d.status === "paid" ? "PAID IN FULL" : "AMOUNT DUE", M + 14, y - 4, { size: 8, f: bold, color: BRAND });
+  text(gbp(d.kind === "invoice" ? due : t.amountDue), M + 14, y - 24, { size: 18, f: bold });
+  if (d.dueDate && !credit) {
     text(d.kind === "quote" ? "VALID UNTIL" : "DUE BY", A4.w - M - 14, y - 4, { size: 8, f: bold, color: BRAND, right: true });
     text(d.dueDate, A4.w - M - 14, y - 24, { size: 14, f: bold, right: true });
   }
@@ -137,7 +142,7 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
     for (const l of rest.filter(Boolean).flatMap((v) => wrap(String(v), font, 9, half - 20))) { text(l, x, yy, { size: 9, color: GREY }); yy -= 12; }
     return yy;
   };
-  const left = block(M, d.kind === "quote" ? "PREPARED FOR" : "BILL TO", d.customer.company_name, [d.customer.contact_name, d.customer.address, d.customer.email]);
+  const left = block(M, d.kind === "quote" ? "PREPARED FOR" : credit ? "CREDIT TO" : "BILL TO", d.customer.company_name, [d.customer.contact_name, d.customer.address, d.customer.email]);
   const right = d.jobName ? block(M + half, "JOB / SITE", d.jobName, [d.siteAddress]) : y;
   y = Math.min(left, right);
 
@@ -179,8 +184,9 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
   ];
   if (d.cisRate != null) rows.push([`CIS deduction (${d.cisRate}% of ${gbp(t.labour)} labour)`, `-${gbp(t.cisDeduction)}`, false]);
   if (d.retentionRate != null) rows.push([`Retention (${d.retentionRate}% of ${gbp(t.net)})`, `-${gbp(t.retention)}`, false]);
-  if (d.cisRate != null || d.retentionRate != null) rows.push(["Amount due", gbp(t.amountDue), true]);
-  if (d.kind === "invoice" && d.paid > 0) rows.push(["Paid", `-${gbp(d.paid)}`, false], ["Balance due", gbp(due), true]);
+  if (d.cisRate != null || d.retentionRate != null) rows.push([credit ? "Total credit" : "Amount due", gbp(t.amountDue), true]);
+  if (d.kind === "invoice" && (d.credited ?? 0) > 0) rows.push(["Credited", `-${gbp(d.credited!)}`, false]);
+  if (d.kind === "invoice" && (d.paid > 0 || (d.credited ?? 0) > 0)) rows.push(...(d.paid > 0 ? [["Paid", `-${gbp(d.paid)}`, false] as [string, string, boolean]] : []), ["Balance due", gbp(due), true]);
   newPageIfNeeded(rows.length * 16 + 20);
   y -= 6;
   const tx = A4.w - M - 250; // left edge of the totals block

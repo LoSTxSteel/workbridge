@@ -23,7 +23,7 @@ export function DocumentForm({
   submitLabel,
 }: {
   action: (s: DocState, fd: FormData) => Promise<DocState>;
-  kind: "quote" | "invoice";
+  kind: "quote" | "invoice" | "credit_note";
   customers: Opt[];
   jobs: Opt[];
   initial: { customer_id?: string; job_id?: string; issue_date: string; due_date?: string; notes?: string; po_number?: string; reverse_charge?: boolean; cis_rate?: number | null; retention_rate?: number | null; lines: Row[] };
@@ -38,8 +38,9 @@ export function DocumentForm({
   const customerJobs = customer ? jobs.filter((j) => j.customer === customer) : jobs; // only the chosen customer's jobs
   const set = (i: number, patch: Partial<Row>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const num = (s: string) => Number(s.replace(/[£,\s]/g, "")) || 0;
-  const onCis = kind === "invoice" && cis !== "";
-  const retRate = kind === "invoice" ? parseRetention(ret) : null;
+  const credit = kind === "credit_note"; // customer, job and CIS come from the invoice and can't change
+  const onCis = kind !== "quote" && cis !== "";
+  const retRate = kind !== "quote" ? parseRetention(ret) : null;
   const t = totals(rows.map((r) => ({ description: r.description, quantity: num(r.quantity), unit_price: num(r.unit_price), vat_rate: r.vat_rate, is_labour: onCis && !!r.is_labour })), rc, onCis ? Number(cis) : null, retRate);
   const noLabour = onCis && Number(cis) > 0 && t.labour === 0;
 
@@ -48,6 +49,13 @@ export function DocumentForm({
       <section className={section}>
         <h2 className={heading}>Details</h2>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {credit ? (
+            <label className="block text-sm font-medium text-slate-700">
+              Credit note date <span className="text-red-600">*</span>
+              <input type="date" name="issue_date" required defaultValue={initial.issue_date} className={field} />
+              <span className="mt-1 block text-xs font-normal text-slate-500">Lines are copied from the invoice. Change the amounts or delete lines so only what you&apos;re crediting is left.</span>
+            </label>
+          ) : (<>
           <label className="block text-sm font-medium text-slate-700">
             Customer <span className="text-red-600">*</span>
             <select name="customer_id" required value={customer} onChange={(e) => setCustomer(e.target.value)} className={field}>
@@ -70,6 +78,7 @@ export function DocumentForm({
             {kind === "quote" ? "Valid until" : "Payment due"}
             <input type="date" name="due_date" defaultValue={initial.due_date ?? ""} className={field} />
           </label>
+          </>)}
         </div>
       </section>
 
@@ -176,7 +185,7 @@ export function DocumentForm({
           <input name="po_number" defaultValue={initial.po_number ?? ""} maxLength={50} placeholder="e.g. PO-88213" className={field} />
         </label>
         <label className="block text-sm font-semibold text-slate-900">
-          Notes shown on the {kind}
+          Notes shown on the {credit ? "credit note" : kind}
           <textarea name="notes" defaultValue={initial.notes ?? ""} rows={2} maxLength={2000} placeholder="e.g. Payment terms, bank details or a thank you." className={field} />
         </label>
       </section>

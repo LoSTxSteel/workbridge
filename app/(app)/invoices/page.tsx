@@ -14,7 +14,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const me = await getCurrentMember();
   const role = me?.member?.role;
   if (role !== "owner" && role !== "admin") notFound();
-  const kind = (await searchParams).kind === "quote" ? "quote" : "invoice";
+  const k = (await searchParams).kind;
+  const kind = k === "quote" || k === "credit_note" ? k : "invoice";
   const supabase = await createClient();
   const { data } = await supabase
     .from("document_totals")
@@ -34,16 +35,16 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Quotes &amp; invoices</h1>
           <nav className="mt-2 flex gap-1 rounded-lg bg-slate-100 p-1 text-sm font-medium" aria-label="Quotes or invoices">
-            {(["invoice", "quote"] as const).map((k) => (
+            {(["invoice", "quote", "credit_note"] as const).map((k) => (
               <Link key={k} href={`/invoices?kind=${k}`} aria-current={kind === k ? "page" : undefined} className={`rounded-md px-3 py-1.5 ${kind === k ? "bg-card text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
-                {k === "invoice" ? "Invoices" : "Quotes"}
+                {k === "invoice" ? "Invoices" : k === "quote" ? "Quotes" : "Credit notes"}
               </Link>
             ))}
           </nav>
         </div>
         {!billingState(me!.member!.business!).hasDocuments ? (
           <Link href="/billing" className="rounded-lg bg-blue-50 px-4 py-2.5 text-sm font-medium text-brand-600">Quotes and invoices are on the Professional plan — upgrade</Link>
-        ) : (
+        ) : kind === "credit_note" ? null : (
         <Link href={`/invoices/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500">
           <Plus className="h-4 w-4" aria-hidden /> New {kind}
         </Link>
@@ -57,7 +58,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         </div>
       )}
 
-      <Card title={kind === "invoice" ? "Invoices" : "Quotes"} subtitle={`${docs.length} in total`}>
+      <Card title={kind === "invoice" ? "Invoices" : kind === "quote" ? "Quotes" : "Credit notes"} subtitle={kind === "credit_note" ? `${docs.length} in total. Make one from a sent invoice.` : `${docs.length} in total`}>
         <ul className="divide-y divide-slate-100">
           {docs.map((d) => {
             const status = overdue(d) ? "overdue" : d.status;
@@ -80,7 +81,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
               </li>
             );
           })}
-          {docs.length === 0 && <li className="py-6 text-center text-sm text-slate-500">No {kind}s yet.</li>}
+          {docs.length === 0 && <li className="py-6 text-center text-sm text-slate-500">No {kind === "credit_note" ? "credit note" : kind}s yet.</li>}
         </ul>
       </Card>
     </div>

@@ -23,8 +23,8 @@ export async function accountantPack(businessName: string, month: string) {
   const cisTax = cisMonth(`${month}-15`);
   const supabase = await createClient();
   const [inv, docs, customers, bills, expenses, pay, staff, received, billsPaid, owedToYou, youOwe, cisRows] = await Promise.all([
-    supabase.from("document_totals").select("id, number, issue_date, due_date, customer_id, net, vat, total, labour, cis_deduction, retention, amount_due, paid, balance, status").eq("kind", "invoice").not("status", "in", "(draft,void)").gte("issue_date", start).lte("issue_date", end).order("issue_date"),
-    supabase.from("documents").select("id, number, reverse_charge, cis_rate, customer_id").eq("kind", "invoice"),
+    supabase.from("document_totals").select("id, kind, number, issue_date, due_date, customer_id, net, vat, total, labour, cis_deduction, retention, amount_due, paid, balance, status").in("kind", ["invoice", "credit_note"]).not("status", "in", "(draft,void)").gte("issue_date", start).lte("issue_date", end).order("issue_date"),
+    supabase.from("documents").select("id, number, reverse_charge, cis_rate, customer_id").in("kind", ["invoice", "credit_note"]),
     supabase.from("customers").select("id, company_name"),
     supabase.from("bills").select("supplier, invoice_number, invoice_date, due_date, category, amount, vat, status, paid_date, job:jobs(name)").eq("archived", false).gte("invoice_date", start).lte("invoice_date", end).order("invoice_date"),
     supabase.from("expenses").select("date, description, category, supplier, amount, vat, paid_with, status, employee:employees(full_name), job:jobs(name)").eq("archived", false).neq("status", "rejected").gte("date", start).lte("date", end).order("date"),
@@ -41,14 +41,16 @@ export async function accountantPack(businessName: string, month: string) {
   const cust = new Map((customers.data ?? []).map((c) => [c.id, c.company_name]));
   const who = new Map((staff.data ?? []).map((e) => [e.id, e.full_name]));
   const name = (r: unknown) => (r as { name?: string; full_name?: string } | null)?.name ?? (r as { full_name?: string } | null)?.full_name ?? "";
-  const invoices = (inv.data ?? []).map((i) => ({ ...i, reverse_charge: Boolean(doc.get(i.id)?.reverse_charge), cis_rate: doc.get(i.id)?.cis_rate ?? null }));
+  // Credit notes count as negative sales in the month they're issued, so sales, VAT and CIS all come down.
+  const neg = (i: Record<string, unknown>) => i.kind !== "credit_note" ? i : { ...i, net: -num(i.net), vat: -num(i.vat), total: -num(i.total), labour: -num(i.labour), cis_deduction: -num(i.cis_deduction), retention: -num(i.retention), amount_due: -num(i.amount_due), paid: 0, balance: 0 };
+  const invoices = (inv.data ?? []).map((i) => ({ ...(neg(i) as typeof i), reverse_charge: Boolean(doc.get(i.id)?.reverse_charge), cis_rate: doc.get(i.id)?.cis_rate ?? null }));
   const billRows = bills.data ?? [], expRows = expenses.data ?? [], payRows = pay.data ?? [];
   const s = packSummary({ invoices, bills: billRows, expenses: expRows, pay: payRows, cis: cisRows, received: received.data ?? [], billsPaid: billsPaid.data ?? [] });
   const period = `${businessName} · ${start} to ${end}`;
 
   // Customers who took CIS off your invoices this month: what you can claim back.
   const suffered = new Map<string, { customer: string; invoices: number; labour: number; deducted: number }>();
-  for (const i of invoices.filter((x) => num(x.cis_deduction) > 0)) {
+  for (const i of invoices.filter((x) => num(x.cis_deduction) !== 0)) { // credit notes are negative
     const c = cust.get(i.customer_id) ?? "Unknown customer";
     const row = suffered.get(c) ?? { customer: c, invoices: 0, labour: 0, deducted: 0 };
     row.invoices++; row.labour = r2(row.labour + num(i.labour)); row.deducted = r2(row.deducted + num(i.cis_deduction));
