@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleAlert } from "lucide-react";
+import { CheckCircle2, CircleAlert, Download } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { docStatus, SAFETY_KINDS, type SafetyKind, type Section } from "@/lib/safety";
@@ -72,6 +72,7 @@ export async function JobSafety({ jobId }: { jobId: string }) {
                   </ul>
                 </div>
               )}
+              {doc && <a href={`/safety/export/signoffs/${doc.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-500"><Download className="h-4 w-4" aria-hidden />Download with sign-off sheet (PDF)</a>}
               {doc && <details><summary className="cursor-pointer text-sm font-semibold text-slate-700">Read it</summary><div className="mt-3"><DocBody doc={doc} /></div></details>}
               <details>
                 <summary className={doc ? "cursor-pointer text-sm font-semibold text-brand-600" : "inline-flex cursor-pointer list-none items-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500"}>{doc ? "Edit (everyone will need to sign again)" : `Write the ${SAFETY_KINDS[kind].label}`}</summary>

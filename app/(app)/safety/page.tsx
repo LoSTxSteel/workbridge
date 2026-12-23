@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardPen, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardPen, Download, Plus, Trash2 } from "lucide-react";
 import { Badge, Card, Stat, type Tone } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { formatDate } from "@/lib/dates";
@@ -140,6 +140,7 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
 
       {tab === "accidents" && (
         <Card title={admin ? "Accident book" : "Accidents you reported"} subtitle={admin ? "Keep records for at least 3 years. Entries can't be deleted. Tap one to see it in full." : "Tap one to see it in full."}>
+          {admin && <a href="/safety/export/accidents" className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden />Download accident book (PDF)</a>}
           <ul className="divide-y divide-slate-100">
             {accidents.map((a) => {
               const due = a.riddor_reported_on ? null : riddorDue(a.riddor, ukDate(a.happened_at));
@@ -188,6 +189,7 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
 
       {tab === "talks" && (
         <Card title={staff ? "Toolbox talks" : "Toolbox talks you attended"} subtitle="Tap one to see the points covered.">
+          {staff && <a href="/safety/export/talks" className="mb-3 inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden />Download talk register (PDF)</a>}
           <ul className="divide-y divide-slate-100">
             {talks.map((t) => {
               const names = ((t.toolbox_attendees ?? []) as Row[]).map((a) => a.employee?.full_name).filter(Boolean) as string[];
