@@ -9,6 +9,9 @@ import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
 import { createCreditNote, deleteDraft, quoteToInvoice, quoteToJob, recordPayment, setStatus, updateDraft } from "../actions";
 import { DocumentForm, PaymentForm } from "../DocumentForm";
+import { EmailForm } from "../EmailForm";
+import { emailDocument, setNoReminders } from "../emailActions";
+import { REMINDER_DAYS } from "@/lib/customerEmail";
 import { pickLists, STATUS_TONE } from "../data";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -26,7 +29,7 @@ export default async function DocumentPage({ params, searchParams }: { params: P
   if (!isUuid(id) || (role !== "owner" && role !== "admin")) notFound();
   const supabase = await createClient();
   const [docQ, linesQ, payQ, totalsQ] = await Promise.all([
-    supabase.from("documents").select("*, customer:customers(company_name), job:jobs(id, name)").eq("id", id).maybeSingle(),
+    supabase.from("documents").select("*, customer:customers(company_name, email), job:jobs(id, name)").eq("id", id).maybeSingle(),
     supabase.from("document_lines").select("description, quantity, unit_price, vat_rate, is_labour").eq("document_id", id).order("position"),
     supabase.from("document_payments").select("id, amount, paid_on, method").eq("document_id", id).order("paid_on"),
     supabase.from("document_totals").select("paid, balance, credited").eq("id", id).maybeSingle(),
@@ -36,6 +39,11 @@ export default async function DocumentPage({ params, searchParams }: { params: P
   // The data API can't follow the invoice → quote link directly, so look the quote up separately.
   if (doc.from_quote_id) doc.from_quote = (await supabase.from("documents").select("id, number").eq("id", doc.from_quote_id).maybeSingle()).data;
   if (doc.credit_for) doc.invoice = (await supabase.from("documents").select("id, number").eq("id", doc.credit_for).maybeSingle()).data;
+  const [emailsQ, bizQ] = await Promise.all([
+    supabase.from("document_emails").select("kind, step, to_email, sent_at").eq("document_id", id).order("sent_at", { ascending: false }).limit(20),
+    supabase.from("businesses").select("auto_reminders").eq("id", me!.member!.business!.id).maybeSingle(),
+  ]);
+  const emails = (emailsQ.data ?? []) as { kind: string; step: number | null; to_email: string; sent_at: string }[];
   const credits = doc.kind === "invoice"
     ? ((await supabase.from("document_totals").select("id, number, status, issue_date, amount_due").eq("credit_for", id).order("issue_date")).data ?? []) as { id: string; number: string; status: string; issue_date: string; amount_due: number }[]
     : [];
@@ -132,6 +140,27 @@ export default async function DocumentPage({ params, searchParams }: { params: P
             );
           })()}
         </section>
+      )}
+
+      {!draft && doc.status !== "void" && (
+        <Card title="Email to customer" subtitle={`Sent from Worksbridge as ${me!.member!.business!.name}, with the PDF attached. Replies go to your business email.`}>
+          <EmailForm action={emailDocument.bind(null, id)} defaultTo={doc.customer?.email ?? ""} label={`Email ${kindName}`} />
+          {doc.kind === "invoice" && doc.status === "sent" && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 text-sm">
+              <p className="text-slate-600">
+                {!bizQ.data?.auto_reminders ? <>Automatic overdue reminders are off. <Link href="/settings#reminders" className="font-medium text-brand-600">Turn them on in Settings</Link>.</>
+                  : doc.no_reminders ? "Automatic reminders are off for this invoice."
+                  : `If it's not paid, reminders go to the customer ${REMINDER_DAYS.join(", ")} days after the due date.`}
+              </p>
+              {bizQ.data?.auto_reminders && <form action={setNoReminders.bind(null, id, !doc.no_reminders)}><SubmitButton className="font-medium text-brand-600 hover:text-brand-500">{doc.no_reminders ? "Turn reminders back on" : "No reminders for this invoice"}</SubmitButton></form>}
+            </div>
+          )}
+          {emails.length > 0 && (
+            <ul className="mt-4 space-y-1 border-t border-slate-100 pt-4 text-sm text-slate-600">
+              {emails.map((e, i) => <li key={i}>{e.kind === "reminder" ? `Reminder ${e.step}` : "Emailed"} to {e.to_email} · {new Date(e.sent_at).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</li>)}
+            </ul>
+          )}
+        </Card>
       )}
 
       {credits.length > 0 && (

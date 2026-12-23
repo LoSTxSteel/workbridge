@@ -1,3 +1,4 @@
+import { REMINDER_DAYS } from "@/lib/customerEmail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Upload } from "lucide-react";
@@ -5,7 +6,7 @@ import { Card } from "@/components/ui";
 import { createClient, getCurrentMember } from "@/lib/supabase/server";
 import { BusinessForm, LogoForm } from "./BusinessForm";
 import { adminClient } from "@/lib/supabase/admin";
-import { setSupportAccess } from "./actions";
+import { setAutoReminders, setSupportAccess } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
 export default async function SettingsPage() {
@@ -15,7 +16,7 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const bid = me!.member!.business!.id;
   const [{ data }, { data: log }] = await Promise.all([
-    supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days, support_access_until, logo_path").eq("id", bid).maybeSingle(),
+    supabase.from("businesses").select("name, address, phone, email, vat_number, company_number, bank_details, payment_terms_days, support_access_until, logo_path, auto_reminders").eq("id", bid).maybeSingle(),
     supabase.from("support_actions").select("at, action, detail, by_support").eq("business_id", bid).order("at", { ascending: false }).limit(10),
   ]);
   const logoUrl = data?.logo_path ? (await adminClient()?.storage.from("job-documents").createSignedUrl(data.logo_path, 600))?.data?.signedUrl ?? null : null;
@@ -27,6 +28,19 @@ export default async function SettingsPage() {
       <h1 className="text-2xl font-semibold text-slate-900">Settings</h1>
       <Card title="Business details" subtitle="Shown on your quotes and invoices">
         <BusinessForm values={(data ?? {}) as Record<string, string | number | null>} />
+      </Card>
+      <div id="reminders" />
+      <Card title="Overdue reminders" subtitle="Automatic, polite emails to customers when an invoice isn't paid on time">
+        <p className="text-sm text-slate-700">
+          {data?.auto_reminders
+            ? <>On. Customers are emailed {REMINDER_DAYS.join(", ")} days after an invoice is due, with the invoice attached, until it&apos;s paid. You can leave out any invoice from its page.</>
+            : "Off. Turn on to email customers automatically when an invoice is overdue (it uses the customer's email address)."}
+        </p>
+        <form action={setAutoReminders.bind(null, !data?.auto_reminders)} className="mt-3">
+          <SubmitButton className={data?.auto_reminders ? "rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" : "rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500"}>
+            {data?.auto_reminders ? "Turn reminders off" : "Turn reminders on"}
+          </SubmitButton>
+        </form>
       </Card>
       <Card title="Logo" subtitle="Printed at the top of your quotes and invoices">
         <LogoForm logoUrl={logoUrl} />

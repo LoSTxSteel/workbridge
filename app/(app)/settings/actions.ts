@@ -81,3 +81,12 @@ export async function removeLogo() {
   if (data?.length && old?.logo_path) await adminClient()?.storage.from(LOGO_BUCKET).remove([old.logo_path]);
   revalidatePath("/settings");
 }
+
+/** Turn automatic overdue reminders to customers on or off (owners and admins). */
+export async function setAutoReminders(on: boolean) {
+  const me = await getCurrentMember();
+  const business = me?.member?.business;
+  if (!business || !["owner", "admin"].includes(me!.member!.role) || (await inDemo())) return;
+  await (await createClient()).from("businesses").update({ auto_reminders: on }).eq("id", business.id);
+  revalidatePath("/settings");
+}

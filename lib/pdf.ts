@@ -244,3 +244,6 @@ export async function buildPdf(d: PdfInput): Promise<Uint8Array> {
 
   return pdf.save();
 }
+
+// Shared with the statement PDF so both look the same.
+export { A4, M, NAVY, GREY, LINE, BRAND, TINT, SOFT, gbp, safe, wrap };
