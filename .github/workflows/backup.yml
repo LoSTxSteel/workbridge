@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.122.0 # pinned: "latest" needs a lookup GitHub sometimes rate-limits; a fixed version also keeps --db-url working
 
